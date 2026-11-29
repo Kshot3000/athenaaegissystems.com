@@ -67,6 +67,24 @@ try {
           for(const issue of violations) console.error("Accessibility",pathname,width,issue.rule,JSON.stringify(issue.nodes));
           assert.equal(violations.length,0,pathname+" automated accessibility findings");
         }
+        if ((width === 390 || width === 1440) && ["index.html", "terminal-preview.html"].includes(pathname)) {
+          const showcase = page.locator(pathname === "index.html" ? "#obelisk-showcase" : "#obelisk");
+          const mockups = await showcase.locator("img").all();
+          assert.equal(mockups.length, 2, "both Obelisk editions are visible");
+          const expectedSizes = [[1440, 880], [420, 888]];
+          for (const [index, mockup] of mockups.entries()) {
+            await mockup.scrollIntoViewIfNeeded();
+            const size = await mockup.evaluate(async (image) => {
+              await image.decode();
+              return [image.naturalWidth, image.naturalHeight];
+            });
+            assert.deepEqual(size, expectedSizes[index], "Obelisk mockup loaded at its source size");
+          }
+          await showcase.screenshot({
+            path: "qa-screenshots/obelisk-" + pathname.replace(".html", "") + "-" + width + ".png",
+            animations: "disabled"
+          });
+        }
         console.log("PASS",pathname,width+"px");
       } catch(err) {
         failures.push(pathname+" / "+width+": "+String(err.message).slice(0,400));
