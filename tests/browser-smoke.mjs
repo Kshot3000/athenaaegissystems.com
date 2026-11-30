@@ -69,9 +69,9 @@ try {
         }
         if ((width === 390 || width === 1440) && ["index.html", "terminal-preview.html"].includes(pathname)) {
           const showcase = page.locator(pathname === "index.html" ? "#obelisk-showcase" : "#obelisk");
-          const mockups = await showcase.locator("img").all();
+          const mockups = await showcase.locator(".obelisk-teaser-grid img, .obelisk-platform-grid img").all();
           assert.equal(mockups.length, 2, "both Obelisk editions are visible");
-          const expectedSizes = [[1440, 880], [420, 888]];
+          const expectedSizes = [[1440, 900], [824, 1830]];
           for (const [index, mockup] of mockups.entries()) {
             await mockup.scrollIntoViewIfNeeded();
             const size = await mockup.evaluate(async (image) => {
@@ -79,6 +79,17 @@ try {
               return [image.naturalWidth, image.naturalHeight];
             });
             assert.deepEqual(size, expectedSizes[index], "Obelisk mockup loaded at its source size");
+          }
+          if (pathname === "terminal-preview.html") {
+            for (const state of await showcase.locator(".obelisk-state-gallery details, .obelisk-dev-view").all()) {
+              await state.locator("summary").click();
+              assert.equal(await state.locator("img").evaluate(async image => {
+                await image.decode();
+                return image.naturalWidth;
+              }), 1440);
+              await state.locator("summary").click();
+            }
+            assert.equal(await page.locator("#obelisk-dev").count(), 1);
           }
           await showcase.screenshot({
             path: "qa-screenshots/obelisk-" + pathname.replace(".html", "") + "-" + width + ".png",
