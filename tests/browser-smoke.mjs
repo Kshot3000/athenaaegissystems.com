@@ -45,12 +45,17 @@ try {
         assert.equal(audit.images.length,0,pathname+" missing images "+audit.images.join(","));
         assert.ok(audit.scrollWidth<=width+5,pathname+" horizontal overflow "+audit.scrollWidth+" vs "+width);
         assert.deepEqual(errors,[],pathname+" uncaught JS");
-        if(pathname === "index.html" && width <= 680) {
-          const images = await page.evaluate(() => performance.getEntriesByType("resource").map(entry => new URL(entry.name).pathname));
-          for (const persona of ["athena","aegis"]) {
-            assert.ok(images.includes("/assets/"+persona+"-hero-mobile.webp"),"missing phone hero");
-            assert.ok(!images.includes("/assets/"+persona+"-canon.jpg"),"downloaded both sizes of the hero");
+        if (pathname === "index.html") {
+          const resources = await page.evaluate(() => performance.getEntriesByType("resource")
+            .map(entry => new URL(entry.name).pathname));
+          for (const asset of ["obelisk-water.webp", "constellation-pedestal.webp", "constellation-meander.webp"])
+            assert.ok(resources.includes("/assets/" + asset), "homepage orrery loads " + asset);
+          if (width <= 680) {
+            for (const persona of ["athena", "aegis"])
+              assert.ok(!resources.includes("/assets/" + persona + "-canon.jpg"), "mobile avoids the old full-size hero");
           }
+          const engraving = page.locator(".orrery-hero .orrery-engraving");
+          assert.equal(await engraving.evaluate(element => getComputedStyle(element).animationName), "none");
         }
         if((width===390||width===1440)&&["index.html","editions.html","terminal-preview.html","aegis.html"].includes(pathname)){
           await page.screenshot({path:"qa-screenshots/"+pathname.replace(".html","")+"-"+width+".png",animations:"disabled"});
