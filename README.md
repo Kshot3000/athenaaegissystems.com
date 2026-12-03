@@ -45,7 +45,7 @@ World animations are optional, capped and pause when out of view. The motion con
 
 The Python framework is a private developer preview. Desktop (planned **Qwen3.8-27B**) and Android (planned **Qwen3.5-4B**) applications are under development. The intention is a **Qwen-first experience** with locally available models and **direct downloads from this website**, subject to model licensing, installer security, bandwidth, device and performance validation. There is **no downloadable product bundle yet**.
 
-The $19.99 monthly subscription opens the owner’s Stripe checkout. Installation access is confirmed personally after purchase. The inquiry form prepares a local email draft that visitors can open in a mail app or copy into webmail.
+The $1.99 monthly subscription opens the owner’s Stripe checkout. Installation access is confirmed personally after purchase. The inquiry form prepares a local email draft that visitors can open in a mail app or copy into webmail.
 
 The Aegis gate example is a fixed demonstration, **not a live security verdict**. Aegis and Athena do not promise complete defense, universal accuracy, or autonomous authorization of financial and production actions.
 
