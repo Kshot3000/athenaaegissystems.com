@@ -27,7 +27,10 @@
   <script src="./worlds.js" defer></script>
   <script src="./terminal-preview.js?v=6" defer></script>
   <title>Explore the Athena & Aegis App — Desktop and Mobile Concepts</title>
-  <link rel="stylesheet" href="./obelisk-showcase.css?v=3">
+  <link rel="stylesheet" href="./obelisk-showcase.css?v=4">
+  <link rel="stylesheet" href="./orrery.css?v=1">
+  <link rel="stylesheet" href="./live-obelisk.css?v=1">
+  <script src="./live-obelisk.js?v=1" defer></script>
 </head>
 <body class="world-site terminal-preview-page" data-preview-mode="athena" data-preview-device="desktop">
 <a class="skip-link" href="#main">Skip to content</a>
@@ -50,6 +53,56 @@
   <h1 id="preview-title">Two forces.<br><em>One extraordinary workspace.</em></h1>
   <p class="preview-lede">A cinematic first look at Athena and Aegis across Windows and Android. Switch between sapphire intelligence and crimson defense; explore the planned Qwen-first interface, tools and sample conversations.</p>
   <div class="preview-note" role="note"><span aria-hidden="true">◇</span> Interactive <strong>design prototype</strong> with prepared examples—not a live AI model, installed application, threat scan or downloadable product.</div>
+</section>
+<section class="shell live-obelisk" id="live-obelisk" aria-labelledby="live-title">
+  <div class="live-intro">
+    <div>
+      <h2 id="live-title">Explore the living workspace.</h2>
+      <p>Inspect the example orbs and watch the constellation turn. This interactive preview uses six fictional workspace items.</p>
+    </div>
+    <a class="obelisk-demo-link" href="./index.html#pricing">Launch access · $1.99/month</a>
+  </div>
+  <div class="live-window">
+    <header class="live-toolbar">
+      <span class="live-wordmark"><img src="./assets/emblem.webp" alt="" width="30" height="30"> Obelisk</span>
+      <div class="live-filters" aria-label="Show example items">
+        <button type="button" data-filter="all" aria-pressed="true">All</button>
+        <button type="button" data-filter="file" aria-pressed="false"><span aria-hidden="true">▤</span> Files</button>
+        <button type="button" data-filter="folder" aria-pressed="false"><span aria-hidden="true">▱</span> Folders</button>
+        <button type="button" data-filter="system" aria-pressed="false"><span aria-hidden="true">◇</span> Systems</button>
+      </div>
+      <button type="button" id="live-motion" aria-pressed="false">Pause rotation</button>
+    </header>
+    <div class="live-scene">
+      <div class="live-field" id="live-field" aria-label="Example constellation">
+        <div class="athena-orrery live-orrery" aria-hidden="true">
+          <div class="orrery-light"></div>
+          <img class="orrery-plinth" src="./assets/constellation-pedestal.webp?v=3ff20f71" alt="" width="600" height="324">
+          <div class="orrery-dial">
+            <img class="orrery-engraving" src="./assets/constellation-meander.webp?v=4c5fbebc" alt="" width="512" height="512">
+            <img class="orrery-core" src="./assets/emblem.webp" alt="" width="512" height="512">
+            <i class="orrery-track"></i><i class="orrery-track"></i><i class="orrery-track"></i>
+          </div>
+        </div>
+        <svg class="live-lines" viewBox="0 0 1000 700" preserveAspectRatio="none" aria-hidden="true"></svg>
+        <div class="live-orbs"></div>
+      </div>
+      <aside class="live-inspector" aria-labelledby="live-inspector-title">
+        <div class="live-presence">
+          <div class="live-medallion"><img class="live-band" src="./assets/constellation-meander.webp?v=4c5fbebc" alt="" width="512" height="512"><img class="live-emblem" src="./assets/emblem.webp" alt="" width="512" height="512"></div>
+          <div><strong>Athena</strong><span>Interactive preview</span></div>
+        </div>
+        <div class="live-detail" aria-live="polite">
+          <p class="live-kind" id="live-kind">WORKSPACE</p>
+          <h3 id="live-inspector-title">Choose an orb</h3>
+          <p id="live-description">Select a file, folder or system to inspect it. The field holds still while you read.</p>
+        </div>
+        <button type="button" id="live-reset">Fit workspace</button>
+        <p class="live-model">Qwen-first local app <small>Example data · model inactive</small></p>
+      </aside>
+    </div>
+    <div class="live-footer"><span>Explore an example workspace. No files or messages leave your device.</span><a href="#preview-lab-title">Try the conversation preview</a></div>
+  </div>
 </section>
 <section class="shell obelisk-showcase" id="obelisk" aria-labelledby="obelisk-preview-title">
   <div class="obelisk-showcase-intro">
@@ -110,7 +163,7 @@
       </a>
     </details>
     <details>
-      <summary>View an Aegis denial</summary>
+      <summary id="denial-preview">View an Aegis denial</summary>
       <p>The Spartan delivers the verdict and a red segment marks it on the presence ring.</p>
       <a class="obelisk-fullsize" href="./assets/athena-constellation-aegis-denial.webp?v=fc5f8d81">
         <img src="./assets/athena-constellation-aegis-denial.webp?v=fc5f8d81" width="1440" height="900" alt="Opaque denial card with a bronze male Spartan and red crest beside the verdict, and a red segment on Athena’s presence ring." loading="lazy" decoding="async">
@@ -128,7 +181,7 @@
   </div>
   <aside class="obelisk-approval" aria-label="Aegis file approval">
     <strong>Review changes with Aegis</strong>
-    <p>The design shows the exact file change before you approve a write, move, or delete. If the file or destination changes, the app asks for a fresh review.</p>
+    <p>The review displays the exact proposed file change. The current workspace integration reads selected files, and file mutations await the native runner.</p>
   </aside>
 </section>
 <section class="preview-lab shell" aria-labelledby="preview-lab-title">

@@ -158,7 +158,7 @@ try {
     assert.ok(await page.locator("#preview-lab-title").evaluate(el=>el===document.activeElement));
     await page.locator("#terminal-input").fill("Hello, how much is the subscription?");
     await page.locator("#terminal-compose-form button[type=submit]").click();
-    assert.match(await page.locator("#terminal-response-text").innerText(),/\$19\.99/);
+    assert.match(await page.locator("#terminal-response-text").innerText(),/\$1\.99/);
     assert.match(await page.locator("#preview-access").getAttribute("href"),/interest=windows#contact$/);
     for (const mode of ["athena","aegis"]) {
       await page.locator("#mode-switch [data-mode="+mode+"]").click();
@@ -170,6 +170,19 @@ try {
     }
     console.log("PASS all four preview combinations, local drafts, history, shared URL, keyboard focus, pricing and both recorded voices");
   }catch(err){failures.push("terminal interactions: "+err.message);console.log("FAIL terminal interactions",err.message.slice(0,400));}
+  try {
+    await page.goto(ORIGIN+"/terminal-preview.html#live-obelisk",{waitUntil:"load"});
+    assert.equal(await page.locator(".live-orb:visible").count(),6);
+    await page.locator('#live-obelisk [data-filter="file"]').click();
+    assert.equal(await page.locator(".live-orb:visible").count(),2);
+    await page.getByRole("button",{name:"tides.md, file"}).click();
+    assert.equal(await page.locator("#live-inspector-title").innerText(),"tides.md");
+    assert.equal(await page.locator("#live-motion").isDisabled(),true);
+    await page.locator("#live-reset").click();
+    assert.equal(await page.locator(".live-orb:visible").count(),6);
+    assert.equal(await page.locator("#live-inspector-title").innerText(),"Choose an orb");
+    console.log("PASS live Obelisk filtering, inspection, reset, and reduced motion");
+  } catch(err) { failures.push("live Obelisk: "+err.message); console.log("FAIL live Obelisk",err.message); }
   try {
     await page.emulateMedia({reducedMotion:"no-preference"});
     await page.goto(ORIGIN+"/terminal-preview.html",{waitUntil:"load"});

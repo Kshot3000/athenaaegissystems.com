@@ -356,3 +356,11 @@
 .obelisk-dev-view { flex-basis:100%;min-width:0; }
 .obelisk-dev-view summary { min-height:48px;display:list-item;padding-block:.7rem;color:#eec96f;cursor:pointer; }
 .obelisk-dev-view summary:focus-visible { outline:2px solid #eec96f;outline-offset:3px; }
+.orrery-hero-copy .orrery-price{display:flex;flex-wrap:wrap;align-items:baseline;gap:.3em;max-width:none;margin:.8rem 0;color:#eef3ff;font-size:.9rem}
+.orrery-price strong{font:500 2rem/1 "Cinzel",Georgia,serif;color:#eec96f}
+.orrery-price span{color:#c0cce0}
+.product-captures{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:1rem}
+.product-captures a{display:grid;gap:.55rem;padding:.65rem;border:1px solid #405775;border-radius:10px;background:#0a1322;color:#eef3ff}
+.product-captures img{width:100%;height:auto;border-radius:5px}
+.product-captures span{padding:.25rem;font-size:15px;font-weight:700}
+@media(max-width:760px){.product-captures{grid-template-columns:1fr}}
