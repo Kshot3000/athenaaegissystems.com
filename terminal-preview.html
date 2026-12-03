@@ -27,7 +27,10 @@
   <script src="./worlds.js" defer></script>
   <script src="./terminal-preview.js?v=6" defer></script>
   <title>Explore the Athena & Aegis App — Desktop and Mobile Concepts</title>
-  <link rel="stylesheet" href="./obelisk-showcase.css?v=1">
+  <link rel="stylesheet" href="./obelisk-showcase.css?v=4">
+  <link rel="stylesheet" href="./orrery.css?v=1">
+  <link rel="stylesheet" href="./live-obelisk.css?v=1">
+  <script src="./live-obelisk.js?v=1" defer></script>
 </head>
 <body class="world-site terminal-preview-page" data-preview-mode="athena" data-preview-device="desktop">
 <a class="skip-link" href="#main">Skip to content</a>
@@ -51,12 +54,62 @@
   <p class="preview-lede">A cinematic first look at Athena and Aegis across Windows and Android. Switch between sapphire intelligence and crimson defense; explore the planned Qwen-first interface, tools and sample conversations.</p>
   <div class="preview-note" role="note"><span aria-hidden="true">◇</span> Interactive <strong>design prototype</strong> with prepared examples—not a live AI model, installed application, threat scan or downloadable product.</div>
 </section>
+<section class="shell live-obelisk" id="live-obelisk" aria-labelledby="live-title">
+  <div class="live-intro">
+    <div>
+      <h2 id="live-title">Explore the living workspace.</h2>
+      <p>Inspect the example orbs and watch the constellation turn. This interactive preview uses six fictional workspace items.</p>
+    </div>
+    <a class="obelisk-demo-link" href="./index.html#pricing">Launch access · $1.99/month</a>
+  </div>
+  <div class="live-window">
+    <header class="live-toolbar">
+      <span class="live-wordmark"><img src="./assets/emblem.webp" alt="" width="30" height="30"> Obelisk</span>
+      <div class="live-filters" aria-label="Show example items">
+        <button type="button" data-filter="all" aria-pressed="true">All</button>
+        <button type="button" data-filter="file" aria-pressed="false"><span aria-hidden="true">▤</span> Files</button>
+        <button type="button" data-filter="folder" aria-pressed="false"><span aria-hidden="true">▱</span> Folders</button>
+        <button type="button" data-filter="system" aria-pressed="false"><span aria-hidden="true">◇</span> Systems</button>
+      </div>
+      <button type="button" id="live-motion" aria-pressed="false">Pause rotation</button>
+    </header>
+    <div class="live-scene">
+      <div class="live-field" id="live-field" aria-label="Example constellation">
+        <div class="athena-orrery live-orrery" aria-hidden="true">
+          <div class="orrery-light"></div>
+          <img class="orrery-plinth" src="./assets/constellation-pedestal.webp?v=3ff20f71" alt="" width="600" height="324">
+          <div class="orrery-dial">
+            <img class="orrery-engraving" src="./assets/constellation-meander.webp?v=4c5fbebc" alt="" width="512" height="512">
+            <img class="orrery-core" src="./assets/emblem.webp" alt="" width="512" height="512">
+            <i class="orrery-track"></i><i class="orrery-track"></i><i class="orrery-track"></i>
+          </div>
+        </div>
+        <svg class="live-lines" viewBox="0 0 1000 700" preserveAspectRatio="none" aria-hidden="true"></svg>
+        <div class="live-orbs"></div>
+      </div>
+      <aside class="live-inspector" aria-labelledby="live-inspector-title">
+        <div class="live-presence">
+          <div class="live-medallion"><img class="live-band" src="./assets/constellation-meander.webp?v=4c5fbebc" alt="" width="512" height="512"><img class="live-emblem" src="./assets/emblem.webp" alt="" width="512" height="512"></div>
+          <div><strong>Athena</strong><span>Interactive preview</span></div>
+        </div>
+        <div class="live-detail" aria-live="polite">
+          <p class="live-kind" id="live-kind">WORKSPACE</p>
+          <h3 id="live-inspector-title">Choose an orb</h3>
+          <p id="live-description">Select a file, folder or system to inspect it. The field holds still while you read.</p>
+        </div>
+        <button type="button" id="live-reset">Fit workspace</button>
+        <p class="live-model">Qwen-first local app <small>Example data · model inactive</small></p>
+      </aside>
+    </div>
+    <div class="live-footer"><span>Explore an example workspace. No files or messages leave your device.</span><a href="#preview-lab-title">Try the conversation preview</a></div>
+  </div>
+</section>
 <section class="shell obelisk-showcase" id="obelisk" aria-labelledby="obelisk-preview-title">
   <div class="obelisk-showcase-intro">
     <div class="obelisk-copy">
       <p class="obelisk-eyebrow">Application design preview</p>
       <h2 id="obelisk-preview-title">Athena Obelisk</h2>
-      <p>Find a file, follow it to its folder, or check a local system in one connected workspace. These mockups show the Windows and Android apps in development.</p>
+      <p>Files, folders and local systems form a living constellation over deep blue water. Athena’s engraved presence ring sits beside the field, and the ask bar stays within reach.</p>
     </div>
     <a class="obelisk-demo-link" href="#preview-lab-title">Try the scripted terminal demo</a>
   </div>
@@ -68,10 +121,10 @@
   <div class="obelisk-platform-grid">
     <article class="obelisk-device" id="obelisk-windows" aria-labelledby="obelisk-windows-title">
       <h3 id="obelisk-windows-title">Windows</h3>
-      <p>Open Obelisk from a floating desktop entry. Pan or zoom the map, then select an orb to open its details in the side panel.</p>
+      <p>Open the floating desktop entry, follow a strand to its folder, then inspect a file from the side panel.</p>
       <figure>
-        <a class="obelisk-fullsize" href="./assets/athena-obelisk-windows.webp?v=c9f4d00e">
-          <img src="./assets/athena-obelisk-windows.webp?v=c9f4d00e" alt="Windows Obelisk design showing connected file, folder, and system orbs around a gold obelisk and a file summary in the right panel." width="1440" height="880" loading="lazy" decoding="async">
+        <a class="obelisk-fullsize" href="./assets/athena-constellation-windows-idle.webp?v=b96516a8">
+          <img src="./assets/athena-constellation-windows-idle.webp?v=b96516a8" alt="Windows constellation over dark water. Sapphire file orbs and gold folder orbs turn around an upright medallion, with a gold presence ring on the right." width="1440" height="900" loading="lazy" decoding="async">
           <span>View full-size Windows design</span>
         </a>
       </figure>
@@ -80,16 +133,55 @@
       <h3 id="obelisk-android-title">Android</h3>
       <p>Pinch to zoom and tap any orb to open its details. Use the bottom sheet to open a file or summarize it.</p>
       <figure>
-        <a class="obelisk-fullsize" href="./assets/athena-obelisk-android.webp?v=86eea285">
-          <img src="./assets/athena-obelisk-android.webp?v=86eea285" alt="Android Obelisk design with a touch map and a bottom sheet for opening or summarizing the selected file." width="420" height="888" loading="lazy" decoding="async">
+        <a class="obelisk-fullsize" href="./assets/athena-constellation-android-clusters.webp?v=3712effd">
+          <img src="./assets/athena-constellation-android-clusters.webp?v=3712effd" alt="Android constellation with two labeled file clusters and a bottom sheet for opening or summarizing a selected file." width="824" height="1830" loading="lazy" decoding="async">
           <span>View full-size Android design</span>
         </a>
       </figure>
     </article>
   </div>
+  <article class="obelisk-edition-dev" id="obelisk-dev" aria-labelledby="obelisk-dev-title">
+    <div>
+      <h3 id="obelisk-dev-title">Developer Edition for Windows</h3>
+      <p>Athena Dev shares the Windows constellation. Its model chip draws from the same catalog while inference uses the local runtime configured for the development app.</p>
+    </div>
+    <details class="obelisk-dev-view" id="developer-preview">
+      <summary>Open the Developer Edition preview</summary>
+      <a class="obelisk-fullsize" href="./assets/athena-constellation-developer.webp?v=de86a3c6">
+        <img src="./assets/athena-constellation-developer.webp?v=de86a3c6" width="1440" height="900" alt="Athena Developer Edition showing the gold-and-cyan workspace, the Developer Edition badge, and the local model catalog." loading="lazy" decoding="async">
+        <span>View full-size Developer Edition</span>
+      </a>
+    </details>
+  </article>
+  <div class="obelisk-state-gallery" aria-label="More Obelisk states">
+    <details>
+      <summary>Inspect a proposed move</summary>
+      <p>The file remains selected while the review shows the source, destination and exact action.</p>
+      <a class="obelisk-fullsize" href="./assets/athena-constellation-windows-review.webp?v=66e2ab14">
+        <img src="./assets/athena-constellation-windows-review.webp?v=66e2ab14" width="1440" height="900" alt="Windows constellation with tides.md selected and an exact move review with Cancel before Move file." loading="lazy" decoding="async">
+        <span>View full-size move review</span>
+      </a>
+    </details>
+    <details>
+      <summary id="denial-preview">View an Aegis denial</summary>
+      <p>The Spartan delivers the verdict and a red segment marks it on the presence ring.</p>
+      <a class="obelisk-fullsize" href="./assets/athena-constellation-aegis-denial.webp?v=fc5f8d81">
+        <img src="./assets/athena-constellation-aegis-denial.webp?v=fc5f8d81" width="1440" height="900" alt="Opaque denial card with a bronze male Spartan and red crest beside the verdict, and a red segment on Athena’s presence ring." loading="lazy" decoding="async">
+        <span>View full-size denial</span>
+      </a>
+    </details>
+    <details>
+      <summary>See the reduced-motion layout</summary>
+      <p>The field and presence ring hold still. Select, search and inspect items in the same layout.</p>
+      <a class="obelisk-fullsize" href="./assets/athena-constellation-reduced-motion.webp?v=8b029b34">
+        <img src="./assets/athena-constellation-reduced-motion.webp?v=8b029b34" width="1440" height="900" alt="Static Windows constellation with the Reduced motion label and the unloaded default model identified in the model chip." loading="lazy" decoding="async">
+        <span>View full-size static design</span>
+      </a>
+    </details>
+  </div>
   <aside class="obelisk-approval" aria-label="Aegis file approval">
     <strong>Review changes with Aegis</strong>
-    <p>The design shows the exact file change before you approve a write, move, or delete. If the file or destination changes, the app asks for a fresh review.</p>
+    <p>The review displays the exact proposed file change. The current workspace integration reads selected files, and file mutations await the native runner.</p>
   </aside>
 </section>
 <section class="preview-lab shell" aria-labelledby="preview-lab-title">

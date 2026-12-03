@@ -45,12 +45,17 @@ try {
         assert.equal(audit.images.length,0,pathname+" missing images "+audit.images.join(","));
         assert.ok(audit.scrollWidth<=width+5,pathname+" horizontal overflow "+audit.scrollWidth+" vs "+width);
         assert.deepEqual(errors,[],pathname+" uncaught JS");
-        if(pathname === "index.html" && width <= 680) {
-          const images = await page.evaluate(() => performance.getEntriesByType("resource").map(entry => new URL(entry.name).pathname));
-          for (const persona of ["athena","aegis"]) {
-            assert.ok(images.includes("/assets/"+persona+"-hero-mobile.webp"),"missing phone hero");
-            assert.ok(!images.includes("/assets/"+persona+"-canon.jpg"),"downloaded both sizes of the hero");
+        if (pathname === "index.html") {
+          const resources = await page.evaluate(() => performance.getEntriesByType("resource")
+            .map(entry => new URL(entry.name).pathname));
+          for (const asset of ["obelisk-water.webp", "constellation-pedestal.webp", "constellation-meander.webp"])
+            assert.ok(resources.includes("/assets/" + asset), "homepage orrery loads " + asset);
+          if (width <= 680) {
+            for (const persona of ["athena", "aegis"])
+              assert.ok(!resources.includes("/assets/" + persona + "-canon.jpg"), "mobile avoids the old full-size hero");
           }
+          const engraving = page.locator(".orrery-hero .orrery-engraving");
+          assert.equal(await engraving.evaluate(element => getComputedStyle(element).animationName), "none");
         }
         if((width===390||width===1440)&&["index.html","editions.html","terminal-preview.html","aegis.html"].includes(pathname)){
           await page.screenshot({path:"qa-screenshots/"+pathname.replace(".html","")+"-"+width+".png",animations:"disabled"});
@@ -69,9 +74,9 @@ try {
         }
         if ((width === 390 || width === 1440) && ["index.html", "terminal-preview.html"].includes(pathname)) {
           const showcase = page.locator(pathname === "index.html" ? "#obelisk-showcase" : "#obelisk");
-          const mockups = await showcase.locator("img").all();
+          const mockups = await showcase.locator(".obelisk-teaser-grid img, .obelisk-platform-grid img").all();
           assert.equal(mockups.length, 2, "both Obelisk editions are visible");
-          const expectedSizes = [[1440, 880], [420, 888]];
+          const expectedSizes = [[1440, 900], [824, 1830]];
           for (const [index, mockup] of mockups.entries()) {
             await mockup.scrollIntoViewIfNeeded();
             const size = await mockup.evaluate(async (image) => {
@@ -79,6 +84,17 @@ try {
               return [image.naturalWidth, image.naturalHeight];
             });
             assert.deepEqual(size, expectedSizes[index], "Obelisk mockup loaded at its source size");
+          }
+          if (pathname === "terminal-preview.html") {
+            for (const state of await showcase.locator(".obelisk-state-gallery details, .obelisk-dev-view").all()) {
+              await state.locator("summary").click();
+              assert.equal(await state.locator("img").evaluate(async image => {
+                await image.decode();
+                return image.naturalWidth;
+              }), 1440);
+              await state.locator("summary").click();
+            }
+            assert.equal(await page.locator("#obelisk-dev").count(), 1);
           }
           await showcase.screenshot({
             path: "qa-screenshots/obelisk-" + pathname.replace(".html", "") + "-" + width + ".png",
@@ -142,7 +158,7 @@ try {
     assert.ok(await page.locator("#preview-lab-title").evaluate(el=>el===document.activeElement));
     await page.locator("#terminal-input").fill("Hello, how much is the subscription?");
     await page.locator("#terminal-compose-form button[type=submit]").click();
-    assert.match(await page.locator("#terminal-response-text").innerText(),/\$19\.99/);
+    assert.match(await page.locator("#terminal-response-text").innerText(),/\$1\.99/);
     assert.match(await page.locator("#preview-access").getAttribute("href"),/interest=windows#contact$/);
     for (const mode of ["athena","aegis"]) {
       await page.locator("#mode-switch [data-mode="+mode+"]").click();
@@ -154,6 +170,19 @@ try {
     }
     console.log("PASS all four preview combinations, local drafts, history, shared URL, keyboard focus, pricing and both recorded voices");
   }catch(err){failures.push("terminal interactions: "+err.message);console.log("FAIL terminal interactions",err.message.slice(0,400));}
+  try {
+    await page.goto(ORIGIN+"/terminal-preview.html#live-obelisk",{waitUntil:"load"});
+    assert.equal(await page.locator(".live-orb:visible").count(),6);
+    await page.locator('#live-obelisk [data-filter="file"]').click();
+    assert.equal(await page.locator(".live-orb:visible").count(),2);
+    await page.getByRole("button",{name:"tides.md, file"}).click();
+    assert.equal(await page.locator("#live-inspector-title").innerText(),"tides.md");
+    assert.equal(await page.locator("#live-motion").isDisabled(),true);
+    await page.locator("#live-reset").click();
+    assert.equal(await page.locator(".live-orb:visible").count(),6);
+    assert.equal(await page.locator("#live-inspector-title").innerText(),"Choose an orb");
+    console.log("PASS live Obelisk filtering, inspection, reset, and reduced motion");
+  } catch(err) { failures.push("live Obelisk: "+err.message); console.log("FAIL live Obelisk",err.message); }
   try {
     await page.emulateMedia({reducedMotion:"no-preference"});
     await page.goto(ORIGIN+"/terminal-preview.html",{waitUntil:"load"});
