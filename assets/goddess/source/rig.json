@@ -1,0 +1,143 @@
+{
+  "version": 1,
+  "canvas": [
+    700,
+    820
+  ],
+  "atlas": {
+    "path": "athena-hologram-atlas.webp",
+    "size": [
+      1254,
+      1254
+    ],
+    "format": "lossless RGBA WebP",
+    "sharedDecodeRequired": true
+  },
+  "parts": {
+    "head": {
+      "crop": [
+        80,
+        0,
+        490,
+        710
+      ],
+      "frame": [
+        183,
+        0,
+        294,
+        426
+      ],
+      "pivot": [
+        333,
+        403
+      ],
+      "opacity": 1
+    },
+    "torso": {
+      "crop": [
+        620,
+        0,
+        634,
+        710
+      ],
+      "frame": [
+        170,
+        310,
+        390,
+        437
+      ],
+      "pivot": [
+        365,
+        750
+      ],
+      "opacity": 0.83
+    },
+    "presenting-arm": {
+      "crop": [
+        0,
+        700,
+        710,
+        554
+      ],
+      "frame": [
+        115,
+        400,
+        370,
+        289
+      ],
+      "pivot": [
+        170,
+        420
+      ],
+      "opacity": 0.8
+    },
+    "owl-head": {
+      "crop": [
+        750,
+        700,
+        430,
+        190
+      ],
+      "frame": [
+        470,
+        300,
+        158,
+        204
+      ],
+      "pivot": [
+        548,
+        375
+      ],
+      "clipSourceY": [
+        700,
+        890
+      ]
+    },
+    "owl-body": {
+      "crop": [
+        750,
+        876,
+        430,
+        378
+      ],
+      "frame": [
+        470,
+        300,
+        158,
+        204
+      ],
+      "pivot": [
+        548,
+        490
+      ],
+      "clipSourceY": [
+        876,
+        1254
+      ]
+    }
+  },
+  "coordinates": "x right, y down; source units; pivot in composite scene coordinates",
+  "limits": {
+    "headRotationDegrees": 1.5,
+    "headTurnPixels": 3,
+    "armRotationDegrees": 7,
+    "owlHeadRotationDegrees": 2,
+    "mouthEnvelopeHz": 12.5,
+    "motes": 4
+  },
+  "states": [
+    "idle",
+    "listening",
+    "thinking",
+    "speaking",
+    "blocked",
+    "paused",
+    "reduced",
+    "summon",
+    "opened",
+    "launch"
+  ],
+  "stageAuthority": "orb-stage.mjs; native audio events; owner pause; scene intersection",
+  "productionStatus": "design review; live inference/audio/camera events not wired",
+  "font": "existing repository Cinzel Decorative Bold, SIL Open Font License"
+}

@@ -126,16 +126,26 @@ class SiteIntegrity(unittest.TestCase):
         home = (ROOT / "index.html").read_text(encoding="utf-8")
         editions = (ROOT / "editions.html").read_text(encoding="utf-8")
         scenery = (ROOT / "living-realms.css").read_text(encoding="utf-8")
-        self.assertIn("athena-cybernetic.svg", home)
+        self.assertIn("assets/goddess/source/athena-launch.webp", home)
         self.assertIn("aegis-cybernetic.svg", home)
         self.assertIn("aegis-spartan-patrol.jpg", home)
-        self.assertIn("athena-goddess.webp", home)
+        self.assertIn("assets/goddess/stills/windows-idle.webp", home)
         self.assertIn("athena-water.webp", scenery)
         self.assertIn("aegis-fire.webp", scenery)
-        self.assertIn("Qwen3.8-27B", editions)
+        self.assertIn("Qwen4-35B-A3B", editions)
         self.assertIn("Qwen3.5-4B", editions)
         self.assertNotIn("Google Play release planned", editions)
         self.assertIn("not yet available", editions)
+
+    def test_current_gui_only(self):
+        for name, parser in self.pages.items():
+            for ref in parser.refs:
+                self.assertNotRegex(ref, r"athena-constellation-(windows|android|developer|aegis|reduced)|(?:athena|aegis)-(?:pc|mobile)-(?:concept|terminal|transparent)|athena-aegis-platform-promo")
+        preview = (ROOT / "terminal-preview.html").read_text()
+        for token in ('gw-app', 'goddess-workspace.js', 'windows-idle.webp', 'phone-idle.webp', 'windows-developer.webp'):
+            self.assertIn(token, preview)
+        self.assertNotIn("$1.99/month", preview)
+        self.assertIn("No microphone, camera or model connection", preview)
 
     def test_sitemap_and_vector_art(self):
         ET.parse(ROOT / "sitemap.xml")
