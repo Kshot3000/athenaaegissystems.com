@@ -48,14 +48,9 @@ try {
         if (pathname === "index.html") {
           const resources = await page.evaluate(() => performance.getEntriesByType("resource")
             .map(entry => new URL(entry.name).pathname));
-          for (const asset of ["obelisk-water.webp", "constellation-pedestal.webp", "constellation-meander.webp"])
-            assert.ok(resources.includes("/assets/" + asset), "homepage orrery loads " + asset);
-          if (width <= 680) {
-            for (const persona of ["athena", "aegis"])
-              assert.ok(!resources.includes("/assets/" + persona + "-canon.jpg"), "mobile avoids the old full-size hero");
-          }
-          const engraving = page.locator(".orrery-hero .orrery-engraving");
-          assert.equal(await engraving.evaluate(element => getComputedStyle(element).animationName), "none");
+          for (const asset of ["sanctuary-water.webp","athena-launch.webp","constellation-meander.webp"])
+            assert.ok(resources.includes("/assets/goddess/source/" + asset), "homepage goddess loads " + asset);
+          assert.equal(await page.locator(".gw-hero-art .gw-halo").evaluate(el=>getComputedStyle(el).animationName),"none");
         }
         if((width===390||width===1440)&&["index.html","editions.html","terminal-preview.html","aegis.html"].includes(pathname)){
           await page.screenshot({path:"qa-screenshots/"+pathname.replace(".html","")+"-"+width+".png",animations:"disabled"});
@@ -72,34 +67,14 @@ try {
           for(const issue of violations) console.error("Accessibility",pathname,width,issue.rule,JSON.stringify(issue.nodes));
           assert.equal(violations.length,0,pathname+" automated accessibility findings");
         }
-        if ((width === 390 || width === 1440) && ["index.html", "terminal-preview.html"].includes(pathname)) {
-          const showcase = page.locator(pathname === "index.html" ? "#obelisk-showcase" : "#obelisk");
-          const mockups = await showcase.locator(".obelisk-teaser-grid img, .obelisk-platform-grid img").all();
-          assert.equal(mockups.length, 2, "both Obelisk editions are visible");
-          const expectedSizes = [[1440, 900], [824, 1830]];
-          for (const [index, mockup] of mockups.entries()) {
-            await mockup.scrollIntoViewIfNeeded();
-            const size = await mockup.evaluate(async (image) => {
-              await image.decode();
-              return [image.naturalWidth, image.naturalHeight];
-            });
-            assert.deepEqual(size, expectedSizes[index], "Obelisk mockup loaded at its source size");
+        if ((width===390||width===1440)&&["index.html","terminal-preview.html","editions.html"].includes(pathname)){
+          const images=page.locator("img[src*='assets/goddess/stills/']");
+          assert.ok(await images.count()>=3);
+          for(const img of await images.all()){
+            await img.scrollIntoViewIfNeeded();
+            assert.ok(await img.evaluate(async image=>{await image.decode();return image.naturalWidth>0}));
           }
-          if (pathname === "terminal-preview.html") {
-            for (const state of await showcase.locator(".obelisk-state-gallery details, .obelisk-dev-view").all()) {
-              await state.locator("summary").click();
-              assert.equal(await state.locator("img").evaluate(async image => {
-                await image.decode();
-                return image.naturalWidth;
-              }), 1440);
-              await state.locator("summary").click();
-            }
-            assert.equal(await page.locator("#obelisk-dev").count(), 1);
-          }
-          await showcase.screenshot({
-            path: "qa-screenshots/obelisk-" + pathname.replace(".html", "") + "-" + width + ".png",
-            animations: "disabled"
-          });
+          assert.equal(await page.locator("img[src*='athena-constellation-'],img[src*='-pc-concept'],img[src*='-mobile-concept'],.mode-visual").count(),0);
         }
         console.log("PASS",pathname,width+"px");
       } catch(err) {
@@ -117,115 +92,59 @@ try {
   page.on("pageerror",error=>interactionErrors.push(error.message));
   try{
     await page.goto(ORIGIN+"/terminal-preview.html?device=mobile&mode=aegis",{waitUntil:"load"});
-    assert.equal(await page.locator("body").getAttribute("data-preview-mode"),"aegis");
-    assert.equal(await page.locator("body").getAttribute("data-preview-device"),"mobile");
-    await page.locator("#mode-switch [data-mode=athena]").click();
-    assert.equal(await page.locator("body").getAttribute("data-preview-mode"),"athena");
-    await page.locator("#device-switch [data-device=desktop]").click();
-    assert.equal(await page.locator("body").getAttribute("data-preview-device"),"desktop");
-    await page.locator('#terminal-actions [data-workflow="build"]').click();
-    assert.equal(await page.locator('#terminal-actions [data-workflow="build"]').getAttribute("aria-pressed"),"true","selected workflow button should be announced");
-    await page.locator("#terminal-input").fill("Plan a new desktop AI app");
-    await page.locator("#terminal-compose-form button[type=submit]").click();
-    const answer=await page.locator("#terminal-response-text").innerText();
-    assert.ok(answer.includes("model runner")||answer.includes("Architecture"),"plan should route to build: "+answer);
-    await page.locator("#mode-switch [data-mode=aegis]").click();
-    await page.locator("#terminal-input").fill("Which actions need human approval?");
-    await page.locator("#terminal-compose-form button[type=submit]").click();
-    const caution=await page.locator("#terminal-response-text").innerText();
-    assert.match(caution,/human approves/);
-    assert.match(await page.locator("#terminal-demo-note").innerText(),/scripted local preview/i);
-    await page.locator("#terminal-input").fill("A private draft");
-    await page.locator("#device-switch [data-device=mobile]").click();
-    assert.equal(await page.locator("#terminal-response-text").innerText(),caution);
-    assert.equal(await page.locator("#terminal-input").inputValue(),"A private draft");
-    assert.equal(await page.locator(".preview-matrix-card[aria-pressed=true]").count(),1);
-    const shared=new URL(page.url());
-    assert.equal(shared.searchParams.get("mode"),"aegis");
-    assert.equal(shared.searchParams.get("device"),"mobile");
-    assert.ok(!shared.href.includes("draft"));
-    assert.match(await page.locator("#preview-access").getAttribute("href"),/interest=android#contact$/);
-    await page.locator("#mode-switch [data-mode=athena]").click();
-    assert.equal(await page.locator("#terminal-response-text").innerText(),answer);
-    await page.goBack();
-    assert.equal(await page.locator("#terminal-input").inputValue(),"A private draft");
-    const fresh=await context.newPage();
-    await fresh.goto(shared.href);
-    assert.equal(await fresh.locator("body").getAttribute("data-preview-mode"),"aegis");
-    assert.equal(await fresh.locator("#terminal-input").inputValue(),"");
-    await fresh.close();
-    await page.locator(".preview-matrix-card[data-mode=athena][data-device=desktop]").click();
-    assert.ok(await page.locator("#preview-lab-title").evaluate(el=>el===document.activeElement));
-    await page.locator("#terminal-input").fill("Hello, how much is the subscription?");
-    await page.locator("#terminal-compose-form button[type=submit]").click();
-    assert.match(await page.locator("#terminal-response-text").innerText(),/\$1\.99/);
-    assert.match(await page.locator("#preview-access").getAttribute("href"),/interest=windows#contact$/);
-    for (const mode of ["athena","aegis"]) {
-      await page.locator("#mode-switch [data-mode="+mode+"]").click();
-      await page.locator("#terminal-voice").click();
-      await page.getByText("Playing prerecorded voice sample").waitFor({timeout:5000});
-      assert.equal(await page.locator("#terminal-voice").getAttribute("aria-pressed"),"true");
-      await page.locator("#terminal-voice").click();
-      await page.getByText("Voice sample stopped").waitFor();
-    }
-    console.log("PASS all four preview combinations, local drafts, history, shared URL, keyboard focus, pricing and both recorded voices");
-  }catch(err){failures.push("terminal interactions: "+err.message);console.log("FAIL terminal interactions",err.message.slice(0,400));}
-  try {
-    await page.goto(ORIGIN+"/terminal-preview.html#live-obelisk",{waitUntil:"load"});
-    assert.equal(await page.locator(".live-orb:visible").count(),6);
-    await page.locator('#live-obelisk [data-filter="file"]').click();
-    assert.equal(await page.locator(".live-orb:visible").count(),2);
+    const app=page.locator(".gw-app");
+    assert.equal(await app.getAttribute("data-edition"),"mobile");
+    assert.equal(await app.getAttribute("data-state"),"blocked");
+    assert.equal(await page.locator(".gw-orb:visible").count(),0);
+    assert.match(await page.locator("#gw-denial").innerText(),/Name withheld/);
+    await page.locator("#gw-denial-close").click();
+    await page.locator("[data-gw-edition=desktop],[data-gw-edition=windows]").click();
+    assert.equal(await app.getAttribute("data-edition"),"windows");
+    await page.locator("#gw-filters").click();
+    await page.locator("[data-kind-filter=file]").click();
+    assert.equal(await page.locator(".gw-orb:visible").count(),1);
     await page.getByRole("button",{name:"tides.md, file"}).click();
-    assert.equal(await page.locator("#live-inspector-title").innerText(),"tides.md");
-    assert.equal(await page.locator("#live-motion").isDisabled(),true);
-    await page.locator("#live-reset").click();
-    assert.equal(await page.locator(".live-orb:visible").count(),6);
-    assert.equal(await page.locator("#live-inspector-title").innerText(),"Choose an orb");
-    console.log("PASS live Obelisk filtering, inspection, reset, and reduced motion");
-  } catch(err) { failures.push("live Obelisk: "+err.message); console.log("FAIL live Obelisk",err.message); }
+    assert.equal(await page.locator("#gw-detail-title").innerText(),"tides.md");
+    await page.locator("#gw-open").click();
+    assert.match(await page.locator("#gw-detail-body").innerText(),/Harbor observations/);
+    assert.equal(await app.getAttribute("data-motion"),"held");
+    await page.locator("[data-gw-state=speaking]").click();
+    await page.locator("#gw-voice").click();
+    assert.equal(await app.getAttribute("data-state"),"idle");
+    await page.locator("#gw-look").click();
+    assert.match(await page.locator("#gw-state-note").innerText(),/No camera was accessed/);
+    await page.locator("#gw-input").fill("how much");
+    await page.locator(".gw-send").click();
+    assert.match(await page.locator("#gw-state-note").innerText(),/\$1\.99 one-time/);
+    await page.locator("[data-gw-edition=developer]").click();
+    assert.equal(await app.getAttribute("data-edition"),"developer");
+    assert.equal(await page.locator("#gw-model").innerText(),"Configured local model");
+    assert.equal(await page.locator("#gw-pause").isDisabled(),true);
+    console.log("PASS goddess device switch, admitted filter, inspection, interruption, snapshot simulation, price and reduced motion");
+  }catch(err){failures.push("goddess interactions: "+err.message);console.log("FAIL goddess interactions",err.message);}
   try {
     await page.emulateMedia({reducedMotion:"no-preference"});
-    await page.goto(ORIGIN+"/terminal-preview.html",{waitUntil:"load"});
-    const motion = page.locator("#world-motion-toggle");
-    const scene = page.locator(".terminal-scene");
-    const style = property => scene.evaluate((element,key) =>
-      getComputedStyle(element,"::before")[key],property);
-    const waitForMotion = state => page.waitForFunction(expected =>
-      getComputedStyle(document.querySelector(".terminal-scene"),"::before").animationPlayState===expected,state);
-    await waitForMotion("paused");
-    await scene.scrollIntoViewIfNeeded();
-    await waitForMotion("running");
-    assert.match(await style("backgroundImage"),/athena-current\.webp/);
-    assert.equal(await style("animationName"),"water-current");
-    await page.locator("#mode-switch [data-mode=aegis]").click();
-    await page.locator("#device-switch [data-device=mobile]").click();
-    assert.match(await style("backgroundImage"),/aegis-flame\.webp/);
-    assert.equal(await style("animationName"),"fire-current");
-    await motion.click();
-    assert.equal(await motion.getAttribute("aria-pressed"),"true");
-    await scene.scrollIntoViewIfNeeded();
-    await waitForMotion("paused");
-    await page.reload({waitUntil:"load"});
-    assert.equal(await motion.getAttribute("aria-pressed"),"true");
-    await motion.click();
-    await scene.scrollIntoViewIfNeeded();
-    await waitForMotion("running");
+    await page.goto(ORIGIN+"/terminal-preview.html");
+    await page.locator(".gw-stage").scrollIntoViewIfNeeded();
+    await page.bringToFront();
+    await page.waitForFunction(()=>document.querySelector(".gw-app").dataset.motion==="running");
+    const first=await page.locator(".gw-halo").evaluate(el=>getComputedStyle(el).transform);
+    await page.waitForTimeout(150);
+    assert.notEqual(await page.locator(".gw-halo").evaluate(el=>getComputedStyle(el).transform),first);
+    await page.locator("#gw-pause").click();
+    assert.equal(await page.locator(".gw-app").getAttribute("data-motion"),"held");
+    await page.locator("#gw-pause").click();
     await page.emulateMedia({reducedMotion:"reduce"});
-    assert.equal(await style("animationName"),"none");
-    await page.locator("#world-motion-toggle:disabled").waitFor();
+    await page.waitForFunction(()=>document.querySelector(".gw-app").dataset.motion==="held");
     for (const [persona, art] of [["athena","athena-current.webp"],["aegis","aegis-flame.webp"]]) {
       await page.goto(ORIGIN+"/"+persona+".html",{waitUntil:"load"});
       const sky = await page.locator(".site-sky.elemental-scene").evaluate(element =>
         getComputedStyle(element,"::before").backgroundImage);
       assert.ok(sky.includes(art),sky);
     }
-    console.log("PASS shared persona backgrounds, mode switch, off-screen pause, persisted pause, and reduced motion");
-  } catch(err) {
-    failures.push("elemental scenes: "+err.message);
-    console.log("FAIL elemental scenes",err.message.slice(0,400));
-  } finally {
-    await page.emulateMedia({reducedMotion:"reduce"});
-  }
+    console.log("PASS scene motion and pause, reduced motion, shared persona backgrounds");
+  } catch(err){failures.push("scene motion: "+err.message);console.log("FAIL scene motion",err.message);}
+  finally{await page.emulateMedia({reducedMotion:"reduce"});}
   try{
     await page.goto(ORIGIN+"/index.html",{waitUntil:"load"});
     await page.locator(".nav-toggle").click();
@@ -317,7 +236,7 @@ try {
     assert.equal(await page.locator("#inquiry-plan").inputValue(),"Aegis Security");
     await page.goto(ORIGIN+"/experience.html");
     await page.locator("[data-topic=integrations]").click();
-    assert.match(await page.locator("#script-body").innerText(),/Subscriptions are available through Stripe/);
+    assert.match(await page.locator("#script-body").innerText(),/sales remain paused/);
     await page.locator("[data-topic=trust]").click();
     assert.equal(await page.locator("#script-title").innerText(),"Trust must be earned.");
     console.log("PASS Aegis example and pilot destination, Athena transcripts and pricing");
