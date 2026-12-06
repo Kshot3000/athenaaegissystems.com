@@ -57,7 +57,7 @@
   function edition(value,history=true){
     if(!['windows','mobile','developer'].includes(value))value='windows';
     app.dataset.edition=value;$('#gw-edition').textContent=value==='developer'?'Developer Edition':value==='mobile'?'Android':'Windows';
-    $('#gw-model').textContent=value==='mobile'?'Qwen3.5-4B':value==='developer'?'Configured local model':'Qwen3.8-27B';
+    $('#gw-model').textContent=value==='mobile'?'Qwen3.5-4B':value==='developer'?'Configured local model':'Qwen3.5-4B';
     $('#gw-tier').textContent=value==='windows'?'Default · Not loaded':'Preview · Not loaded';
     document.querySelectorAll('[data-gw-edition]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.gwEdition===value)));
     if(history){const url=new URL(location.href);url.searchParams.set('device',value==='windows'?'desktop':value);historyReplace(url)}
