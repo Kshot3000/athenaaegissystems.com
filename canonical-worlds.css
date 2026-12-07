@@ -212,7 +212,7 @@
    with the voice implementation remaining untouched. */
 .experience-page .oracle-portrait img {
   filter:none;
-  object-position:50% 25%;
+  object-position:50% 0%;
   transform:none;
   image-rendering:auto;
 }

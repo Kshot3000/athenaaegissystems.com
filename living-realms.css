@@ -226,7 +226,7 @@
   border-color:rgba(50,203,255,.55);
 }
 .experience-page .oracle-portrait img {
-  object-position:50% 30%;
+  object-position:50% 0%;
   filter:none;
 }
 .experience-page .oracle-glow {
