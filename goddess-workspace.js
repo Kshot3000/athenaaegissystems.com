@@ -55,10 +55,10 @@
   function reset(){selected=null;detailTitle.textContent='Choose an object';detailNote.textContent='Select a chat, file, folder, model, skill or tool to inspect it.';detailBody.hidden=true;open.hidden=true;renderState('idle')}
   function openItem(){if(!selected||!items[selected])return;let item=items[selected];renderState('reading');detailTitle.textContent=item.name;detailNote.textContent=item.description;detailBody.hidden=false;open.hidden=true;detailBody.focus({preventScroll:true});}
   function edition(value,history=true){
-    if(!['windows','mobile','developer'].includes(value))value='windows';
-    app.dataset.edition=value;$('#gw-edition').textContent=value==='developer'?'Developer Edition':value==='mobile'?'Android':'Windows';
-    $('#gw-model').textContent=value==='mobile'?'Qwen3.5-4B':value==='developer'?'Configured local model':'Qwen4-35B-A3B';
-    $('#gw-tier').textContent=value==='windows'?'Default · Not loaded':'Preview · Not loaded';
+    if(!['windows','mobile'].includes(value))value='windows';
+    app.dataset.edition=value;$('#gw-edition').textContent=value==='mobile'?'Android':'Windows';
+    $('#gw-model').textContent='Qwen3.5-4B';
+    $('#gw-tier').textContent='Default · Not loaded';
     document.querySelectorAll('[data-gw-edition]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.gwEdition===value)));
     if(history){const url=new URL(location.href);url.searchParams.set('device',value==='windows'?'desktop':value);historyReplace(url)}
     sync()

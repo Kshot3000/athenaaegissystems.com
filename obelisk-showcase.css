@@ -325,11 +325,16 @@
   border:1px solid #445871;
   border-left:2px solid #b29562;
   border-radius:12px;
+  container-type:inline-size;
+  min-width:0;
 }
 .orrery-hero-copy .obelisk-eyebrow { margin:0;color:#eec96f;font-weight:750;font-size:.9rem; }
 .orrery-hero h1 {
+  /* Sized to the copy card, so "Intelligence." never spills behind the art. */
   font:500 clamp(2.85rem,6.5vw,6.8rem)/1 "Cinzel",Georgia,serif;
-  letter-spacing:-.06em;
+  font-size:min(clamp(2.85rem,6.5vw,6.8rem),15cqi);
+  letter-spacing:-.04em;
+  overflow-wrap:normal;
   margin:.35em 0 .24em;
 }
 .orrery-hero h1 em { display:block;color:#eec96f;font-style:normal; }

@@ -132,17 +132,27 @@ class SiteIntegrity(unittest.TestCase):
         self.assertIn("assets/goddess/stills/windows-idle.webp", home)
         self.assertIn("athena-water.webp", scenery)
         self.assertIn("aegis-fire.webp", scenery)
-        self.assertIn("Qwen4-35B-A3B", editions)
         self.assertIn("Qwen3.5-4B", editions)
         self.assertNotIn("Google Play release planned", editions)
         self.assertIn("not yet available", editions)
+
+    def test_claims_match_current_app_plan(self):
+        # Kyle 2026-12-06: Windows and Android both ship Qwen3.5-4B.
+        # Kyle 2026-12-07: the Developer Edition app was abolished.
+        for name in self.pages:
+            text = (ROOT / name).read_text(encoding="utf-8")
+            self.assertNotIn("Qwen4-35B-A3B", text, name)
+            self.assertNotIn("Developer Edition", text, name)
+        script = (ROOT / "goddess-workspace.js").read_text(encoding="utf-8")
+        self.assertNotIn("Qwen4-35B-A3B", script)
+        self.assertNotIn("Developer Edition", script)
 
     def test_current_gui_only(self):
         for name, parser in self.pages.items():
             for ref in parser.refs:
                 self.assertNotRegex(ref, r"athena-constellation-(windows|android|developer|aegis|reduced)|(?:athena|aegis)-(?:pc|mobile)-(?:concept|terminal|transparent)|athena-aegis-platform-promo")
         preview = (ROOT / "terminal-preview.html").read_text()
-        for token in ('gw-app', 'goddess-workspace.js', 'windows-idle.webp', 'phone-idle.webp', 'windows-developer.webp'):
+        for token in ('gw-app', 'goddess-workspace.js', 'windows-idle.webp', 'phone-idle.webp', 'windows-review.webp'):
             self.assertIn(token, preview)
         self.assertNotIn("$1.99/month", preview)
         self.assertIn("No microphone, camera or model connection", preview)
