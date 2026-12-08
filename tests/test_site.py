@@ -166,5 +166,17 @@ class SiteIntegrity(unittest.TestCase):
         self.assertEqual("athenaaegissystems.com", content)
 
 
+    def test_windows_previews_carry_truthful_pixels_cache_bust(self):
+        # 2026-12-08: the Windows preview stills had "Qwen4-35B-A3B" and
+        # "Developer Edition" baked into their pixels; the text was repainted
+        # to Qwen3.5-4B / Windows - Android. Every reference must carry the new
+        # cache-bust so browsers and the CDN stop serving the old pixels.
+        import re
+        for page in ("index.html", "editions.html", "terminal-preview.html"):
+            text = (ROOT / page).read_text(encoding="utf-8")
+            for ref in re.findall(r"goddess/stills/windows-(?:idle|blocked|reading|review)\.webp[^\"' )]*", text):
+                self.assertTrue(ref.endswith("?v=20261208-qwen35"), f"{page}: {ref}")
+
+
 if __name__ == "__main__":
     unittest.main()
