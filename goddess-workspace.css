@@ -13,3 +13,54 @@
 
 .gw-hero-art{width:100%;min-width:0;max-width:100%}
 @media(max-width:680px){.gw-hero-art{min-height:280px;aspect-ratio:1.03}}
+/* Canonical stage (Kyle's go-to GUI reference, Athena docs/GUI_BASE_DESIGN.md):
+   painted ring stage + marble columns + full-body goddess on her Ionic plinth,
+   halo behind the crown, orbs seated on the ring tracks. Same assets as the app. */
+.gw-stage{background:#061729 url("./assets/goddess/source/sanctuary-stage.webp") center 62%/cover no-repeat}
+.gw-stage .gw-current{inset:62% 4% 2%;opacity:.28}
+.gw-column{position:absolute;top:0;height:86%;width:auto;aspect-ratio:196/1090;z-index:1;pointer-events:none;filter:brightness(1.25) drop-shadow(0 12px 24px #02091480);-webkit-mask-image:linear-gradient(to bottom,#000 70%,transparent 98%);mask-image:linear-gradient(to bottom,#000 70%,transparent 98%)}
+.gw-column-left{left:0}.gw-column-right{right:0}
+.gw-stage .gw-halo{top:36%;left:50%;width:34%;height:auto;aspect-ratio:1;margin:0;transform:translate(-50%,-50%);border-color:#eec96f99;box-shadow:0 0 22px #eec96f40,inset 0 0 18px #eec96f2e;z-index:1}
+.gw-stage .gw-halo img{opacity:.85}
+.gw-stage .gw-halo{animation-name:gw-turn-c}
+@keyframes gw-turn-c{from{transform:translate(-50%,-50%) rotate(0)}to{transform:translate(-50%,-50%) rotate(360deg)}}
+.gw-stage img.gw-figure{position:absolute;top:4%;left:50%;height:86%;width:auto;margin:0;translate:-50% 0;z-index:2;pointer-events:none;filter:drop-shadow(0 0 16px #6ddaf140);animation:gw-breath 6.4s ease-in-out infinite paused}
+.gw-app[data-motion=running] .gw-stage img.gw-figure{animation-play-state:running}
+.gw-stage .gw-plinth{width:16%;max-width:none;bottom:4%;z-index:3}
+.gw-stage .gw-block-arc{top:36%;left:50%;width:38%;height:auto;aspect-ratio:1;margin:0;transform:translate(-50%,-50%)}
+.gw-orb[aria-pressed=true]{left:64%;top:60%}
+.gw-app[data-edition=mobile] .gw-stage img.gw-figure{width:auto;margin:0}
+.gw-app[data-edition=mobile] .gw-stage .gw-halo{width:46%;height:auto;margin:0}
+.gw-app[data-edition=mobile] .gw-stage .gw-plinth{width:24%}
+.gw-app[data-edition=mobile] .gw-stage .gw-block-arc{width:50%;height:auto;margin:0}
+.gw-app[data-edition=mobile] .gw-column{height:78%}
+@media (prefers-reduced-motion:reduce){.gw-stage img.gw-figure,.gw-stage .gw-halo{animation:none!important}}
+.gw-aegis-card img{width:76px;height:76px;object-fit:contain;object-position:center;border-radius:8px}
+.gw-app[data-state=blocked] .gw-stage .gw-block-arc{width:37%;border:2px solid #e2525c;box-shadow:0 0 18px #e2525c99,inset 0 0 12px #e2525c55;opacity:1;animation:none}
+.gw-stage img.gw-figure{top:3%;height:85%}
+.gw-stage .gw-plinth{bottom:3%;width:17%;transform:translateX(-50%) scaleY(.62);transform-origin:50% 100%}
+.gw-column{height:96%;filter:brightness(1.3) drop-shadow(0 12px 24px #02091480)}
+.gw-app[data-edition=mobile] .gw-column{height:80%}
+/* Phone: the approved phone still keeps her large, with orbs seated at the ring's left and right ends. */
+.gw-app[data-edition=mobile] .gw-stage img.gw-figure{top:2%;height:84%}
+.gw-app[data-edition=mobile] .gw-stage{background-size:auto 100%;background-position:center bottom}
+.gw-app[data-edition=mobile] .gw-orb[data-object=chat]{--x:13%!important;--y:47%!important}
+.gw-app[data-edition=mobile] .gw-orb[data-object=skill]{--x:13%!important;--y:62%!important}
+.gw-app[data-edition=mobile] .gw-orb[data-object=folder]{--x:13%!important;--y:77%!important}
+.gw-app[data-edition=mobile] .gw-orb[data-object=model]{--x:87%!important;--y:47%!important}
+.gw-app[data-edition=mobile] .gw-orb[data-object=file]{--x:87%!important;--y:62%!important}
+.gw-app[data-edition=mobile] .gw-orb[data-object=tool]{--x:87%!important;--y:77%!important}
+.gw-app[data-edition=mobile] .gw-orb span{max-width:84px}
+.gw-app[data-edition=mobile] .gw-stage-label{bottom:6px;font-size:10px}
+/* Homepage hero: same canonical stage as the app (broad rings, columns, no medallion over her feet). */
+.gw-hero-art{background:#061729 url("./assets/goddess/source/sanctuary-stage.webp") center 70%/cover no-repeat}
+.gw-hero-art .gw-column{height:92%}
+.gw-hero-art img.gw-launch-figure{top:3%;height:85%;max-height:85%}
+.gw-hero-art .gw-plinth{bottom:2%;width:17%;transform:translateX(-50%) scaleY(.62);transform-origin:50% 100%}
+.gw-hero-art .gw-halo{top:6%;width:36%;margin-left:-18%}
+.gw-hero-art .gw-current{inset:64% 4% 2%;opacity:.28}
+/* Column art is opaque navy around the marble: lighten-blend it so only the marble shows. */
+.gw-column{filter:none;mix-blend-mode:lighten}
+/* Seat her feet on the plinth top. */
+.gw-stage .gw-plinth,.gw-hero-art .gw-plinth{top:86%;bottom:auto;transform:translateX(-50%) scaleY(.62);transform-origin:50% 0}
+.gw-app[data-edition=mobile] .gw-stage .gw-plinth{top:84%}

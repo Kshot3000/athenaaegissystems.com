@@ -48,7 +48,7 @@ try {
         if (pathname === "index.html") {
           const resources = await page.evaluate(() => performance.getEntriesByType("resource")
             .map(entry => new URL(entry.name).pathname));
-          for (const asset of ["sanctuary-water.webp","athena-launch.webp","constellation-meander.webp"])
+          for (const asset of ["sanctuary-stage.webp","athena-launch.webp","constellation-meander.webp"])
             assert.ok(resources.includes("/assets/goddess/source/" + asset), "homepage goddess loads " + asset);
           assert.equal(await page.locator(".gw-hero-art .gw-halo").evaluate(el=>getComputedStyle(el).animationName),"none");
         }
