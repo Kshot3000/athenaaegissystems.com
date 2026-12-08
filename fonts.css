@@ -1,0 +1,6 @@
+/* Self-hosted brand type (SIL OFL 1.1, licences in assets/fonts/).
+   Served from this site, so visitors make no request to a third-party font CDN. */
+@font-face{font-family:"Cinzel";font-style:normal;font-weight:400 900;font-display:swap;src:url("./assets/fonts/cinzel-latin-wght-normal.woff2") format("woff2")}
+@font-face{font-family:"Cinzel Decorative";font-style:normal;font-weight:700;font-display:swap;src:url("./assets/fonts/cinzel-decorative-latin-700-normal.woff2") format("woff2")}
+@font-face{font-family:"Manrope";font-style:normal;font-weight:200 800;font-display:swap;src:url("./assets/fonts/manrope-latin-wght-normal.woff2") format("woff2")}
+@font-face{font-family:"DM Sans";font-style:normal;font-weight:100 1000;font-display:swap;src:url("./assets/fonts/dm-sans-latin-wght-normal.woff2") format("woff2")}

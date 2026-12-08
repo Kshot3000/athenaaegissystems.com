@@ -43,7 +43,7 @@ World animations are optional, capped and pause when out of view. The motion con
 
 ## Product and purchase status
 
-The Python framework is a private developer preview. Desktop (planned **Qwen4-35B-A3B**) and Android (planned **Qwen3.5-4B**) applications are under development. The intention is a **Qwen-first experience** with locally available models and **direct downloads from this website**, subject to model licensing, installer security, bandwidth, device and performance validation. There is **no downloadable product bundle yet**.
+The Python framework is a private developer preview. Desktop and Android applications (both planned on **Qwen3.5-4B**) are under development. The intention is a **Qwen-first experience** with locally available models and **direct downloads from this website**, subject to model licensing, installer security, bandwidth, device and performance validation. There is **no downloadable product bundle yet**.
 
 The $1.99 one-time launch purchase includes lifetime free updates. Sales remain paused; no checkout is open. The inquiry form prepares a local email draft that visitors can open in a mail app or copy into webmail.
 

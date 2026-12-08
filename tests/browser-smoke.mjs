@@ -116,9 +116,10 @@ try {
     await page.locator("#gw-input").fill("how much");
     await page.locator(".gw-send").click();
     assert.match(await page.locator("#gw-state-note").innerText(),/\$1\.99 one-time/);
-    await page.locator("[data-gw-edition=developer]").click();
-    assert.equal(await app.getAttribute("data-edition"),"developer");
-    assert.equal(await page.locator("#gw-model").innerText(),"Configured local model");
+    await page.locator("[data-gw-edition=mobile]").click();
+    assert.equal(await app.getAttribute("data-edition"),"mobile");
+    assert.equal(await page.locator("#gw-model").innerText(),"Qwen3.5-4B");
+    assert.equal(await page.locator("[data-gw-edition=developer]").count(),0);
     assert.equal(await page.locator("#gw-pause").isDisabled(),true);
     console.log("PASS goddess device switch, admitted filter, inspection, interruption, snapshot simulation, price and reduced motion");
   }catch(err){failures.push("goddess interactions: "+err.message);console.log("FAIL goddess interactions",err.message);}
