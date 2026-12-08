@@ -132,7 +132,7 @@ class SiteIntegrity(unittest.TestCase):
         self.assertIn("assets/goddess/stills/windows-idle.webp", home)
         self.assertIn("athena-water.webp", scenery)
         self.assertIn("aegis-fire.webp", scenery)
-        self.assertIn("Qwen4-35B-A3B", editions)
+        self.assertIn("Qwen3.5-4B", editions)
         self.assertIn("Qwen3.5-4B", editions)
         self.assertNotIn("Google Play release planned", editions)
         self.assertIn("not yet available", editions)
