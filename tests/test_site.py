@@ -137,7 +137,8 @@ class SiteIntegrity(unittest.TestCase):
         self.assertIn("not yet available", editions)
 
     def test_claims_match_current_app_plan(self):
-        # Kyle 2026-12-06: Windows and Android both ship Qwen3.5-4B.
+        # Kyle 2026-12-06: Qwen3.5-4B is the PC model (the phone moved to
+        # Qwen3.5-2B on 2026-12-08, pinned below).
         # Kyle 2026-12-07: the Developer Edition app was abolished.
         for name in self.pages:
             text = (ROOT / name).read_text(encoding="utf-8")
@@ -146,6 +147,35 @@ class SiteIntegrity(unittest.TestCase):
         script = (ROOT / "goddess-workspace.js").read_text(encoding="utf-8")
         self.assertNotIn("Qwen4-35B-A3B", script)
         self.assertNotIn("Developer Edition", script)
+
+    def test_phone_edition_names_the_phone_model(self):
+        # Kyle 2026-12-08 (PHONE-FAST-TIER-1 in the Athena repo): the
+        # Android bundle carries Qwen3.5-2B for speed; Windows keeps
+        # Qwen3.5-4B. The site must not tell phone buyers otherwise.
+        import re
+        home = (ROOT / "index.html").read_text(encoding="utf-8")
+        editions = (ROOT / "editions.html").read_text(encoding="utf-8")
+        athena = (ROOT / "athena.html").read_text(encoding="utf-8")
+        self.assertIn("<span>ANDROID / PLANNED</span><strong>Qwen3.5-2B</strong>", home)
+        self.assertIn("ATHENA FOR MOBILE</strong><small>Qwen3.5-2B + Aegis", home)
+        self.assertIn("ATHENA MOBILE</strong><small>Planned: Qwen3.5-2B + Aegis", athena)
+        self.assertIn('<p class="edition-model">Qwen3.5-2B', editions)
+        self.assertIn("https://huggingface.co/Qwen/Qwen3.5-2B", editions)
+        for name, text in (("index.html", home), ("editions.html", editions)):
+            self.assertNotRegex(text, r"Android edition uses the same Qwen3\.5-4B|Same compact local model as Android", name)
+        script = (ROOT / "goddess-workspace.js").read_text(encoding="utf-8")
+        self.assertIn("value==='mobile'?'Qwen3.5-2B':'Qwen3.5-4B'", script)
+
+    def test_pricing_is_one_time_everywhere(self):
+        # Owner, 2026-12-10: "its one time pricing". No page or script may
+        # describe a subscription, a monthly charge or a plan.
+        import re
+        files = [*self.pages, *(p.name for p in ROOT.glob("*.js"))]
+        for name in files:
+            text = (ROOT / name).read_text(encoding="utf-8")
+            self.assertNotRegex(text, r"(?i)\$1\.99\s*(/|a|per)\s*month|\$1\.99 (subscription|plan)|while you subscribe|One subscription", name)
+            for price in re.findall(r"\$1\.99[^<\"]{0,24}", text):
+                self.assertNotIn("month", price, name)
 
     def test_current_gui_only(self):
         for name, parser in self.pages.items():
