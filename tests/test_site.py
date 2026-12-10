@@ -166,6 +166,17 @@ class SiteIntegrity(unittest.TestCase):
         script = (ROOT / "goddess-workspace.js").read_text(encoding="utf-8")
         self.assertIn("value==='mobile'?'Qwen3.5-2B':'Qwen3.5-4B'", script)
 
+    def test_pricing_is_one_time_everywhere(self):
+        # Owner, 2026-12-10: "its one time pricing". No page or script may
+        # describe a subscription, a monthly charge or a plan.
+        import re
+        files = [*self.pages, *(p.name for p in ROOT.glob("*.js"))]
+        for name in files:
+            text = (ROOT / name).read_text(encoding="utf-8")
+            self.assertNotRegex(text, r"(?i)\$1\.99\s*(/|a|per)\s*month|\$1\.99 (subscription|plan)|while you subscribe|One subscription", name)
+            for price in re.findall(r"\$1\.99[^<\"]{0,24}", text):
+                self.assertNotIn("month", price, name)
+
     def test_current_gui_only(self):
         for name, parser in self.pages.items():
             for ref in parser.refs:
