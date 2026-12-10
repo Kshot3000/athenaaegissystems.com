@@ -46,3 +46,5 @@
   .edition-model span { margin:.4rem 0 0; }
 }
 :where(.edition-actions a,.edition-card a):focus-visible { outline:3px solid #f2c14e;outline-offset:3px; }
+/* The hero now holds the 16:9 Windows screenshot, not a portrait: size the frame to it instead of leaving an empty band under it (was a fixed 480/410px). */
+.edition-hero-art:has(> img.gw-product-image) { height:auto; align-self:center; }
