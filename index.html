@@ -39,7 +39,7 @@
   {"@context":"https://schema.org","@graph":[
     {"@type":"Organization","@id":"https://athenaaegissystems.com/#org","name":"Athena Aegis Systems","url":"https://athenaaegissystems.com/","logo":"https://athenaaegissystems.com/assets/emblem.png"},
     {"@type":"WebSite","@id":"https://athenaaegissystems.com/#site","name":"Athena Aegis Systems","url":"https://athenaaegissystems.com/","publisher":{"@id":"https://athenaaegissystems.com/#org"}},
-    {"@type":"SoftwareApplication","name":"Athena","alternateName":"Athena + Aegis","url":"https://athenaaegissystems.com/","applicationCategory":"ProductivityApplication","operatingSystem":"Windows, Android","description":"A local-first AI assistant in development for Windows and Android, designed to run a Qwen3.5 model on your own device: Qwen3.5-4B on Windows, Qwen3.5-2B on Android. Aegis screens inputs, checks outputs and holds consequential actions for your confirmation.","publisher":{"@id":"https://athenaaegissystems.com/#org"},"image":"https://athenaaegissystems.com/assets/goddess/athena-social-card-v2.jpg"}
+    {"@type":"SoftwareApplication","name":"Athena","alternateName":"Athena + Aegis","url":"https://athenaaegissystems.com/","applicationCategory":"ProductivityApplication","operatingSystem":"Windows, Android","description":"A local-first AI assistant in development for Windows and Android, designed to run a Qwen model on your own device: Qwen4-35B-A3B on capable Windows PCs, Qwen3.5-4B on lighter PCs and on Android. Aegis screens inputs, checks outputs and holds consequential actions for your confirmation.","publisher":{"@id":"https://athenaaegissystems.com/#org"},"image":"https://athenaaegissystems.com/assets/goddess/athena-social-card-v2.jpg"}
   ]}
   </script>
 </head>
@@ -117,8 +117,8 @@
         <p>Local-first by design, with a model selected for each device. The interfaces below are interactive design previews, not live model sessions.</p>
       </div>
       <div class="edition-portal-grid">
-        <a class="edition-portal" href="./editions.html#desktop"><span>WINDOWS / PLANNED</span><strong>Qwen3.5-4B</strong><small>Compact local model · about 8 GB RAM, GPU optional · validation pending</small><i aria-hidden="true">↗</i></a>
-        <a class="edition-portal" href="./editions.html#mobile"><span>ANDROID / PLANNED</span><strong>Qwen3.5-2B</strong><small>Smaller model for faster phone answers · signed installation and device testing pending</small><i aria-hidden="true">↗</i></a>
+        <a class="edition-portal" href="./editions.html#desktop"><span>WINDOWS / PLANNED</span><strong>Qwen4-35B-A3B</strong><small>Capable PCs · Qwen3.5-4B on lighter PCs · validation pending</small><i aria-hidden="true">↗</i></a>
+        <a class="edition-portal" href="./editions.html#mobile"><span>ANDROID / PLANNED</span><strong>Qwen3.5-4B</strong><small>On the phone&#8217;s AI processor where available · signed installation and device testing pending</small><i aria-hidden="true">↗</i></a>
       </div>
       <p><a class="world-text-link" href="./terminal-preview.html#live-obelisk">Explore the holographic workspace and Aegis review states <span aria-hidden="true">↗</span></a></p>
     </section>
@@ -234,8 +234,8 @@
     <section class="world-section shell editions-world" id="platforms" aria-labelledby="editions-title">
       <div class="world-section-head reveal"><div><p class="world-kicker">VI / FOR EVERY FRONTIER</p><h2 id="editions-title">One philosophy.<br><em>Two planned editions.</em></h2></div><p>Dedicated PC and Android experiences are in development. Their models, requirements and launch readiness remain under verification.</p></div>
       <div class="edition-portal-grid">
-        <a class="edition-portal reveal" href="./editions.html#desktop"><span>DESKTOP / IN DEVELOPMENT</span><strong>ATHENA FOR PC</strong><small>Qwen3.5-4B + Aegis</small><i aria-hidden="true">↗</i></a>
-        <a class="edition-portal reveal" href="./editions.html#mobile"><span>ANDROID / IN DEVELOPMENT</span><strong>ATHENA FOR MOBILE</strong><small>Qwen3.5-2B + Aegis</small><i aria-hidden="true">↗</i></a>
+        <a class="edition-portal reveal" href="./editions.html#desktop"><span>DESKTOP / IN DEVELOPMENT</span><strong>ATHENA FOR PC</strong><small>Qwen4-35B-A3B or Qwen3.5-4B + Aegis</small><i aria-hidden="true">↗</i></a>
+        <a class="edition-portal reveal" href="./editions.html#mobile"><span>ANDROID / IN DEVELOPMENT</span><strong>ATHENA FOR MOBILE</strong><small>Qwen3.5-4B + Aegis</small><i aria-hidden="true">↗</i></a>
       </div>
     </section>
 
@@ -248,7 +248,7 @@
         <details><summary>Is the digital goddess a live, fully animated AI?<span aria-hidden="true">+</span></summary><p>The new character is designed as a lightweight layered hologram. <a href="./experience.html">Meet Athena</a> offers browser narration and a written transcript. The <a href="./terminal-preview.html#preview-lab-title">app preview</a> also includes prerecorded voice samples for both modes.</p></details>
         <details><summary>Can Aegis guarantee my system is secure?<span aria-hidden="true">+</span></summary><p>No. Aegis is defense in depth: pattern screens, instruction boundaries, action gates and output checks. No security tool should be described as invulnerable or a replacement for architecture and independent testing.</p></details>
         <details><summary>How do I integrate Athena with my software?<span aria-hidden="true">+</span></summary><p>Approved pilots use the private Python package and command-line interface with compatible providers. A public hosted API, automatic deployment, and production integrations are not generally available yet. <a href="./integration.html">Read the developer guide</a>.</p></details>
-        <details><summary>Are the Windows and Android editions released?<span aria-hidden="true">+</span></summary><p>Both editions are in development. The standard PC release will be one signed Windows installer containing Athena, Aegis, the Qwen3.5-4B model and its local inference runtime. The Android edition uses the smaller Qwen3.5-2B model so answers arrive quickly on phone hardware. We will post download details after testing the release packages on supported devices.</p></details>
+        <details><summary>Are the Windows and Android editions released?<span aria-hidden="true">+</span></summary><p>Both editions are in development. The PC release will be a signed Windows installer containing Athena, Aegis, a local Qwen model and its inference runtime: Qwen4-35B-A3B for capable PCs, Qwen3.5-4B for lighter ones. The Android edition runs Qwen3.5-4B, on the phone&#8217;s AI processor where the phone has one, with a smaller model for phones that need it. We will post download details after testing the release packages on supported devices.</p></details>
       </div>
     </section>
 

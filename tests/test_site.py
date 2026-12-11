@@ -137,34 +137,37 @@ class SiteIntegrity(unittest.TestCase):
         self.assertIn("not yet available", editions)
 
     def test_claims_match_current_app_plan(self):
-        # Kyle 2026-12-06: Qwen3.5-4B is the PC model (the phone moved to
-        # Qwen3.5-2B on 2026-12-08, pinned below).
         # Kyle 2026-12-07: the Developer Edition app was abolished.
         for name in self.pages:
             text = (ROOT / name).read_text(encoding="utf-8")
-            self.assertNotIn("Qwen4-35B-A3B", text, name)
             self.assertNotIn("Developer Edition", text, name)
         script = (ROOT / "goddess-workspace.js").read_text(encoding="utf-8")
-        self.assertNotIn("Qwen4-35B-A3B", script)
         self.assertNotIn("Developer Edition", script)
 
-    def test_phone_edition_names_the_phone_model(self):
-        # Kyle 2026-12-08 (PHONE-FAST-TIER-1 in the Athena repo): the
-        # Android bundle carries Qwen3.5-2B for speed; Windows keeps
-        # Qwen3.5-4B. The site must not tell phone buyers otherwise.
-        import re
+    def test_model_tiers_match_the_locked_plan(self):
+        # Kyle 2026-12-11 (docs/MODEL_POLICY.md in the Athena repo):
+        # capable PC = Qwen4-35B-A3B, lighter PC = Qwen3.5-4B, phone =
+        # Qwen3.5-4B (on the NPU where available), Qwen3.5-2B fallback.
         home = (ROOT / "index.html").read_text(encoding="utf-8")
         editions = (ROOT / "editions.html").read_text(encoding="utf-8")
         athena = (ROOT / "athena.html").read_text(encoding="utf-8")
-        self.assertIn("<span>ANDROID / PLANNED</span><strong>Qwen3.5-2B</strong>", home)
-        self.assertIn("ATHENA FOR MOBILE</strong><small>Qwen3.5-2B + Aegis", home)
-        self.assertIn("ATHENA MOBILE</strong><small>Planned: Qwen3.5-2B + Aegis", athena)
-        self.assertIn('<p class="edition-model">Qwen3.5-2B', editions)
-        self.assertIn("https://huggingface.co/Qwen/Qwen3.5-2B", editions)
-        for name, text in (("index.html", home), ("editions.html", editions)):
-            self.assertNotRegex(text, r"Android edition uses the same Qwen3\.5-4B|Same compact local model as Android", name)
+        self.assertIn("<span>WINDOWS / PLANNED</span><strong>Qwen4-35B-A3B</strong><small>Capable PCs · Qwen3.5-4B on lighter PCs", home)
+        self.assertIn("<span>ANDROID / PLANNED</span><strong>Qwen3.5-4B</strong>", home)
+        self.assertIn("ATHENA FOR MOBILE</strong><small>Qwen3.5-4B + Aegis", home)
+        self.assertIn("ATHENA MOBILE</strong><small>Planned: Qwen3.5-4B + Aegis", athena)
+        self.assertIn('<p class="edition-model">Qwen4-35B-A3B <span>planned for capable PCs · Qwen3.5-4B on lighter PCs', editions)
+        self.assertIn('<p class="edition-model">Qwen3.5-4B <span>planned model', editions)
+        self.assertIn("Qwen4-35B-A3B on capable Windows PCs, Qwen3.5-4B on lighter PCs and on Android", home)
+        # The superseded plans must not come back: 2B as the phone
+        # model, 27B on PC, or one 4B for every PC.
+        for name, text in (("index.html", home), ("editions.html", editions), ("athena.html", athena)):
+            self.assertNotRegex(text, r"<strong>Qwen3\.5-2B</strong>|Qwen3\.5-2B \+ Aegis|edition-model\">Qwen3\.5-2B|27B", name)
+            self.assertNotIn("The standard PC release will be one signed Windows installer containing Athena, Aegis, the Qwen3.5-4B model", text, name)
         script = (ROOT / "goddess-workspace.js").read_text(encoding="utf-8")
-        self.assertIn("value==='mobile'?'Qwen3.5-2B':'Qwen3.5-4B'", script)
+        self.assertIn("value==='mobile'?'Qwen3.5-4B':'Qwen4-35B-A3B'", script)
+        preview = (ROOT / "terminal-preview.js").read_text(encoding="utf-8")
+        self.assertNotIn("27B", preview)
+        self.assertIn("Qwen4-35B-A3B on capable PCs, Qwen3.5-4B on lighter PCs and on phones", preview)
 
     def test_pricing_is_one_time_everywhere(self):
         # Owner, 2026-12-10: "its one time pricing". No page or script may
