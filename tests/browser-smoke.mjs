@@ -118,9 +118,9 @@ try {
     assert.match(await page.locator("#gw-state-note").innerText(),/\$1\.99 one-time/);
     await page.locator("[data-gw-edition=mobile]").click();
     assert.equal(await app.getAttribute("data-edition"),"mobile");
-    assert.equal(await page.locator("#gw-model").innerText(),"Qwen3.5-2B");
-    await page.locator("[data-gw-edition=windows]").click();
     assert.equal(await page.locator("#gw-model").innerText(),"Qwen3.5-4B");
+    await page.locator("[data-gw-edition=windows]").click();
+    assert.equal(await page.locator("#gw-model").innerText(),"Qwen4-35B-A3B");
     await page.locator("[data-gw-edition=mobile]").click();
     assert.equal(await page.locator("[data-gw-edition=developer]").count(),0);
     assert.equal(await page.locator("#gw-pause").isDisabled(),true);
