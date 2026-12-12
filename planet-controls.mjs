@@ -40,7 +40,7 @@ export function orbControls(host, destinations, redraw) {
     return el;
   });
   group.append(dock);
-  button(dock,'Previous shortcut','‹',() => move(-1));
+  const prev = button(dock,'Previous shortcut','‹',() => move(-1));
   const action = button(dock,null,'Shortcuts',() => {
     if (selected < 0) return select(0);
     const [, open] = destinations[selected];
@@ -50,9 +50,47 @@ export function orbControls(host, destinations, redraw) {
   });
   action.className = 'solar-open';
   action.setAttribute('aria-live','polite');
-  button(dock,'Next shortcut','›',() => move(1));
+  const next = button(dock,'Next shortcut','›',() => move(1));
   const clear = button(dock,'Clear selection','×',reset);
-  clear.hidden = true;
+  // A stationary equivalent for every moving target. Choosing an icon
+  // reveals the action by name before anything opens.
+  const strip = document.createElement('div');
+  strip.className = 'solar-strip';
+  const icons = destinations.map(([name,,path],i) => {
+    const el = button(strip,'Preview '+name,'',() => {
+      select(i);
+      action.focus({preventScroll:true});
+    });
+    el.setAttribute('data-name',name);
+    const ns = 'http://www.w3.org/2000/svg';
+    const svg = document.createElementNS(ns,'svg');
+    svg.setAttribute('viewBox','0 0 24 24');
+    svg.setAttribute('aria-hidden','true');
+    const shape = document.createElementNS(ns,'path');
+    shape.setAttribute('d',path);
+    svg.append(shape);
+    el.append(svg);
+    el.addEventListener('pointerenter',e => {
+      if(e.pointerType==='mouse') preview(i);
+    });
+    el.addEventListener('pointerleave',() => preview(-1));
+    el.addEventListener('focus',() => preview(i));
+    el.addEventListener('blur',() => preview(-1));
+    return el;
+  });
+  let hovered = -1;
+  function preview(i) {
+    if(hovered === i || selected >= 0) return;
+    hovered = i;
+    redraw();
+  }
+  dock.append(strip);
+  function mode(picking) {
+    strip.hidden = !picking;
+    prev.hidden = next.hidden = action.hidden = clear.hidden = picking;
+  }
+  mode(true);
+
   host.append(group);
 
   function select(i) {
@@ -61,7 +99,8 @@ export function orbControls(host, destinations, redraw) {
     action.textContent = i < 0 ? 'Shortcuts' : destinations[i][0]+' ↗';
     action.setAttribute('data-selected',String(i >= 0));
     action.style.setProperty("--shortcut-tint", i < 0 ? "transparent" : centres[i].color);
-    clear.hidden = i < 0;
+    hovered = -1;
+    mode(i < 0);
     redraw();
   }
   function move(step) {
@@ -69,14 +108,20 @@ export function orbControls(host, destinations, redraw) {
     select(((selected < 0 && step < 0 ? 0 : selected) + n + step) % n);
   }
   function reset() {
+    const restore = selected;
     select(-1);
-    action.focus({preventScroll:true});
+    icons[Math.max(0,restore)].focus({preventScroll:true});
   }
   group.addEventListener('keydown',e => {
-    if (e.key === 'Escape') reset();
+    if (e.key === 'Escape' && selected >= 0) reset();
     else if (e.key === 'ArrowLeft' || e.key === 'ArrowRight') {
-      move(e.key === 'ArrowRight' ? 1 : -1);
-      action.focus({preventScroll:true});
+      const step = e.key === 'ArrowRight' ? 1 : -1;
+      const i = icons.indexOf(e.target);
+      if (i >= 0) icons[(i+step+icons.length)%icons.length].focus({preventScroll:true});
+      else {
+        move(step);
+        action.focus({preventScroll:true});
+      }
     } else return;
     e.preventDefault();
   });
@@ -88,12 +133,13 @@ export function orbControls(host, destinations, redraw) {
       if (!visible) select(-1);
     },
     frame(x,y,radius) {
-      return { active:selected, holdOrbs:selected >= 0 || focused,
+      return { active:selected >= 0 ? selected : hovered, holdOrbs:selected >= 0 || focused || hovered >= 0,
         onPositions(points) {
           for (const p of points) {
             const centre = centres[p.id];
             if (centre.color !== p.color) {
               centre.color = p.color;
+              icons[p.id].style.setProperty('--shortcut-tint',p.color);
               if (selected === p.id) action.style.setProperty("--shortcut-tint",p.color);
             }
             const left = x+p.x*radius, top = y+p.y*radius;
