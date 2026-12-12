@@ -17,8 +17,23 @@ export function planetControls(host, destinations, redraw) {
     return el;
   }
   let selected = -1, focused = false;
+  const centres = destinations.map(() => ({x:0,y:0}));
+  function pick(event, index) {
+    // Two 44px targets may overlap on a small screen. Prefer the
+    // closest visible planet for pointers, the focused one for keys.
+    if (event?.detail > 0) {
+      const rect = group.getBoundingClientRect();
+      const x = event.clientX - rect.left, y = event.clientY - rect.top;
+      const distance = p => (p.x-x)**2 + (p.y-y)**2;
+      centres.forEach((p,i) => {
+        if (distance(p) < distance(centres[index])) index = i;
+      });
+    }
+    select(index);
+    action.focus({preventScroll:true});
+  }
   const targets = destinations.map(([name],i) => {
-    const el = button(group,'Select '+name,'',() => select(i));
+    const el = button(group,'Select '+name,'',event => pick(event,i));
     el.className = 'solar-target';
     el.setAttribute('aria-pressed','false');
     return el;
@@ -73,7 +88,12 @@ export function planetControls(host, destinations, redraw) {
       return { active:selected, holdPlanets:selected >= 0 || focused,
         onPositions(points) {
           for (const p of points) {
-            targets[p.id].style.transform = 'translate3d('+(x+p.x*radius-22)+'px,'+(y+p.y*radius-22)+'px,0)';
+            const centre = centres[p.id];
+            const left = x+p.x*radius, top = y+p.y*radius;
+            if (centre.x === left && centre.y === top) continue;
+            centre.x = left;
+            centre.y = top;
+            targets[p.id].style.transform = 'translate3d('+(left-22)+'px,'+(top-22)+'px,0)';
           }
         }
       };
