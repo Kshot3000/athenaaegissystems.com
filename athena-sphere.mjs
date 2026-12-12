@@ -330,28 +330,67 @@ export function pulsePose(seconds, energy=0) {
   return { rings, size:CORE*(.97+.096*pulse), pulse };
 }
 
-function drawShortcut(c, p, selected) {
+// Tint the light passing through the marble. A narrow, more saturated
+// edge keeps the shortcuts identifiable even at phone scale.
+function drawShortcut(c, p, selected, stars, orbit) {
   c.save();
   c.translate(p.x,p.y);c.scale(p.r,p.r);
   const color=p.color;
-  const halo=selected?2.35:1.92;
-  disc(c,0,0,halo,stops(c.createRadialGradient(0,0,.72,0,0,halo),[
-    [0,color+'c9'],[.27,color+'50'],[.71,color+'10'],[1,color+'00']
+  const halo=selected?2.35:1.78;
+  disc(c,0,0,halo,stops(c.createRadialGradient(0,0,.88,0,0,halo),[
+    [0,color+'00'],[.14,color+'62'],[.48,color+'1c'],[1,color+'00']
   ]));
-  // Polished glass with a soft luminous centre, a dark internal rim
-  // and two reflected light sources. The small catch faces Athena.
-  disc(c,0,0,1,stops(c.createRadialGradient(-.16,-.3,.04,0,0,1),[
-    [0,'#f4ffff'],[.32,color],[.66,color],[.9,'#061335'],[1,color]
+
+  // Magnify this shortcut's patch of the cached star field. The real
+  // moving grains and orbital trail remain visible through the tint.
+  c.save();
+  c.beginPath();c.arc(0,0,.965,0,tau);c.clip();
+  const unit=stars.width/2.6, half=p.r*unit*.61;
+  c.globalAlpha=.76;
+  c.drawImage(stars,(p.x+1.3)*unit-half,(p.y+1.3)*unit-half,2*half,2*half,-1,-1,2,2);
+  c.restore();
+  // Continue the track through the lens along its projected tangent.
+  c.save();
+  c.rotate(orbit.bank+Math.atan2(orbit.tilt*cos(p.angle),-sin(p.angle)));
+  c.beginPath();c.moveTo(-1,0);c.bezierCurveTo(-.5,.32,.53,.2,1,0);
+  c.strokeStyle=color+'90';c.lineWidth=.041;c.stroke();
+  c.strokeStyle='#e8ffff93';c.lineWidth=.016;c.stroke();
+  c.restore();
+  disc(c,0,0,1,stops(c.createRadialGradient(-.08,-.1,0,0,0,1),[
+    [0,color+'32'],[.53,color+'51'],[.76,color+'bb'],
+    [.86,'#02112b9c'],[.94,color+'dd'],[1,'#e3ffffa8']
   ]));
-  disc(c,0,0,.995,stops(c.createRadialGradient(.16,.65,.02,0,0,1),[
-    [0,'#ffffffb0'],[.26,color+'c0'],[.83,color+'15'],[1,'#ffffff74']
-  ]));
-  c.beginPath();c.ellipse(-.26,-.53,.39,.17,-.43,0,tau);
-  c.fillStyle='#ffffffbd';c.fill();
-  disc(c,-.43,-.53,.093,'#fff');
+
+  // Athena's light is reflected on the near rim and concentrated on
+  // the opposite wall. Both follow the direction to Athena.
   const a=Math.atan2(-p.y,-p.x);
-  c.beginPath();c.arc(0,0,.95,a-.77,a+.77);
-  c.lineWidth=.071;c.strokeStyle='#ffffffdf';c.stroke();
+  c.save();c.rotate(a);
+  disc(c,0,0,.98,stops(c.createRadialGradient(-.68,0,0,-.31,0,.93),[
+    [0,'#f0feffd9'],[.12,color+'ee'],[.44,color+'63'],[1,color+'00']
+  ]));
+  c.lineCap='round';
+  function arc(r,from,to,width,ink) {
+    c.beginPath();c.arc(0,0,r,from,to);
+    c.lineWidth=width;c.strokeStyle=ink;c.stroke();
+  }
+  arc(.947,-.81,.81,.052,'#dcfbffb3');
+  arc(.921,-.39,.27,.083,'#f7ffffee');
+  arc(.745,PI-.48,PI+.48,.068,color+'ed');
+  arc(.741,PI-.23,PI+.17,.04,'#faffffb5');
+  // A curved secondary reflection from the two gold bands.
+  arc(.675,-.57,.29,.033,'#ffdf96b0');
+  c.restore();
+
+  // Fixed studio reflection and a second pin of light on the glass.
+  const gloss=stops(c.createLinearGradient(0,-.94,0,-.05),[
+    [0,'#ffffffc7'],[.36,'#f6ffff55'],[1,'#baedff00']
+  ]);
+  c.beginPath();c.ellipse(-.085,-.44,.76,.44,-.23,0,tau);
+  c.fillStyle=gloss;c.fill();
+  c.beginPath();c.ellipse(-.4,-.59,.244,.097,-.56,0,tau);
+  c.fillStyle='#ffffffef';c.fill();
+  disc(c,-.648,-.322,.063,'#ffffffed');
+  disc(c,.48,.49,.042,'#ffffffba');
   if(selected) {
     c.lineWidth=.083;c.strokeStyle='#ffe09a';
     for(let i=0;i<4;i++) {
@@ -430,22 +469,32 @@ function space(c) {
   c.restore();
 }
 
-function orbitGuide(c, orbit, index, t) {
+function orbitGuide(c, orbit, index, points) {
+  // The two marbles are opposite on the same track. Convert each
+  // radius to an angular gap using the local projected speed.
+  const pair=points.slice(index*2,index*2+2);
+  const gaps=pair.map(p=>p.r/(orbit.radius*Math.hypot(sin(p.angle),orbit.tilt*cos(p.angle))));
   c.save();c.rotate(orbit.bank);
-  c.beginPath();c.ellipse(0,0,orbit.radius,orbit.radius*orbit.tilt,0,0,tau);
+  c.beginPath();
+  if (!pair.length) {
+    // The object map supplies its own targets.
+    c.ellipse(0,0,orbit.radius,orbit.radius*orbit.tilt,0,0,tau);
+  }
+  pair.forEach((p,j)=>{
+    const start=p.angle+gaps[j], end=p.angle+PI-gaps[1-j];
+    c.moveTo(orbit.radius*cos(start),orbit.radius*orbit.tilt*sin(start));
+    c.ellipse(0,0,orbit.radius,orbit.radius*orbit.tilt,0,start,end);
+  });
   c.lineWidth=.0024;c.strokeStyle=['#6db9e05f','#96d3fa6a','#bae0ff71'][index];c.stroke();
   c.restore();
-  if(t===null)return;
-  const angle=t*.137*orbit.speed+PHASES[index];
-  for(let j=0;j<2;j++){
-    const a=angle+j*PI;
-    const p=orbitPoint(orbit,a), q=orbitPoint(orbit,a-.72);
+  pair.forEach((p,j)=>{
+    const a=p.angle, q=orbitPoint(orbit,a-.72);
     const trail=stops(c.createLinearGradient(q.x,q.y,p.x,p.y),
-      [[0,'#abe3ff00'],[1,COLORS[index*2+j]+'db']]);
+      [[0,'#abe3ff00'],[.7,p.color+'d4'],[1,p.color+'30']]);
     c.save();c.rotate(orbit.bank);c.beginPath();
-    c.ellipse(0,0,orbit.radius,orbit.radius*orbit.tilt,0,a-.72,a);
+    c.ellipse(0,0,orbit.radius,orbit.radius*orbit.tilt,0,a-.72,a-gaps[j]);
     c.lineWidth=.005;c.strokeStyle=trail;c.stroke();c.restore();
-  }
+  });
 }
 function sky(c) {
   space(c);
@@ -486,7 +535,7 @@ export function spherePainter(canvas, makeCanvas) {
     const lift=map?0:.014*sin(clock*1.13);
     orbits.forEach((orbit,i)=>{
       dustLane(c,orbit,i,clock);
-      orbitGuide(c,orbit,i,map?null:time);
+      orbitGuide(c,orbit,i,points);
     });
     c.save();c.translate(0,lift);
     c.save();c.scale(size/CORE,size/CORE);corona(c,clock);c.restore();
@@ -497,7 +546,7 @@ export function spherePainter(canvas, makeCanvas) {
     ringShade(c,rings,size);
     rings.forEach(ring=>drawHalf(c,ring,true,ring.bank,clock));
     c.restore();
-    for(const point of points)drawShortcut(c,point,active===point.id);
+    for(const point of points)drawShortcut(c,point,active===point.id,stars,orbits[point.lane]);
     onPositions?.(points);
     c.restore();
   };
