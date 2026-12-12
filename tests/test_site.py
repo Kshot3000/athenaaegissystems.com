@@ -127,11 +127,14 @@ class SiteIntegrity(unittest.TestCase):
         editions = (ROOT / "editions.html").read_text(encoding="utf-8")
         scenery = (ROOT / "living-realms.css").read_text(encoding="utf-8")
         self.assertIn("assets/goddess/source/athena-launch.webp", home)
-        self.assertIn("aegis-cybernetic.svg", home)
-        self.assertIn("aegis-spartan-patrol.jpg", home)
-        self.assertIn("assets/goddess/stills/windows-idle.webp", home)
+        # 2026-12-11: Aegis is the flaming Spartan shield, not a warrior,
+        # and the app imagery is real captures, not prototype stills.
+        self.assertIn("assets/aegis-flaming-shield.webp", home)
+        self.assertIn("assets/app-20261211/desktop-main.webp", home)
         self.assertIn("athena-water.webp", scenery)
-        self.assertIn("aegis-fire.webp", scenery)
+        for warrior in ("aegis-cybernetic", "aegis-spartan-patrol", "aegis-fire.webp", "aegis-spartan-guardian"):
+            self.assertNotIn(warrior, home + scenery)
+            self.assertNotIn(warrior, (ROOT / "aegis.html").read_text(encoding="utf-8"))
         self.assertIn("Qwen3.5-4B", editions)
         self.assertNotIn("Google Play release planned", editions)
         self.assertIn("not yet available", editions)
@@ -163,8 +166,9 @@ class SiteIntegrity(unittest.TestCase):
         for name, text in (("index.html", home), ("editions.html", editions), ("athena.html", athena)):
             self.assertNotRegex(text, r"<strong>Qwen3\.5-2B</strong>|Qwen3\.5-2B \+ Aegis|edition-model\">Qwen3\.5-2B|27B", name)
             self.assertNotIn("The standard PC release will be one signed Windows installer containing Athena, Aegis, the Qwen3.5-4B model", text, name)
+        # The scripted prototype (and its model chip) was removed 2026-12-11.
         script = (ROOT / "goddess-workspace.js").read_text(encoding="utf-8")
-        self.assertIn("value==='mobile'?'Qwen3.5-4B':'Qwen4-35B-A3B'", script)
+        self.assertNotIn("gw-orb", script)
         preview = (ROOT / "terminal-preview.js").read_text(encoding="utf-8")
         self.assertNotIn("27B", preview)
         self.assertIn("Qwen4-35B-A3B on capable PCs, Qwen3.5-4B on lighter PCs and on phones", preview)
@@ -185,10 +189,15 @@ class SiteIntegrity(unittest.TestCase):
             for ref in parser.refs:
                 self.assertNotRegex(ref, r"athena-constellation-(windows|android|developer|aegis|reduced)|(?:athena|aegis)-(?:pc|mobile)-(?:concept|terminal|transparent)|athena-aegis-platform-promo")
         preview = (ROOT / "terminal-preview.html").read_text()
-        for token in ('gw-app', 'goddess-workspace.js', 'windows-idle.webp', 'phone-idle.webp', 'windows-review.webp'):
+        for token in ('assets/app-20261211/desktop-main.webp', 'assets/app-20261211/phone-main.webp',
+                      'assets/app-20261211/desktop-tools.webp', 'assets/app-20261211/desktop-conversation.webp'):
             self.assertIn(token, preview)
+        # No scripted prototype, floating orbs or fictional data may return.
+        for fiction in ('gw-app', 'gw-orb', 'tides.md', 'Harbor study', 'goddess/stills/'):
+            self.assertNotIn(fiction, preview)
         self.assertNotIn("$1.99/month", preview)
-        self.assertIn("No microphone, camera or model connection", preview)
+        self.assertIn("Real current app interface captured in development, before the on-device model loads", preview)
+        self.assertIn("6 tools are available in the app today and 55 are planned", preview)
 
     def test_sitemap_and_vector_art(self):
         ET.parse(ROOT / "sitemap.xml")
@@ -199,16 +208,17 @@ class SiteIntegrity(unittest.TestCase):
         self.assertEqual("athenaaegissystems.com", content)
 
 
-    def test_windows_previews_carry_truthful_pixels_cache_bust(self):
-        # 2026-12-08: the Windows preview stills had "Qwen4-35B-A3B" and
-        # "Developer Edition" baked into their pixels; the text was repainted
-        # to Qwen3.5-4B / Windows - Android. Every reference must carry the new
-        # cache-bust so browsers and the CDN stop serving the old pixels.
+    def test_real_captures_carry_cache_bust(self):
+        # 2026-12-11: prototype stills (with repainted pixels) are gone from
+        # every page; real captures and every changed CSS/JS carry the new
+        # cache-bust so browsers and the CDN stop serving the old site.
         import re
-        for page in ("index.html", "editions.html", "terminal-preview.html"):
+        for page in self.pages:
             text = (ROOT / page).read_text(encoding="utf-8")
-            for ref in re.findall(r"goddess/stills/windows-(?:idle|blocked|reading|review)\.webp[^\"' )]*", text):
-                self.assertTrue(ref.endswith("?v=20261208-qwen35"), f"{page}: {ref}")
+            self.assertNotIn("goddess/stills/", text, page)
+            self.assertNotIn("prerecorded voice samples", text, page)
+            for ref in re.findall(r"(?:assets/app-20261211/[a-z0-9-]+\.webp|assets/aegis-flaming-shield\.webp|goddess-workspace\.(?:css|js)|guardian\.css|living-realms\.css)[^\"' )]*", text):
+                self.assertTrue(ref.endswith("?v=20261211-real-app"), f"{page}: {ref}")
 
 
 if __name__ == "__main__":

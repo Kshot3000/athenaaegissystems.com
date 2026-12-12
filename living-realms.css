@@ -64,7 +64,7 @@
   right:0;
   background-image:
     linear-gradient(to left,rgba(31,6,12,.06),rgba(31,6,12,.16) 47%,rgba(17,7,15,.75)),
-    url('./assets/aegis-fire.webp');
+    linear-gradient(130deg,#2b0d19,#0d0d1a);
   background-position:center,50% 29%;
   animation-direction:alternate-reverse;
 }
@@ -110,7 +110,7 @@
 .realm-card-aegis::before {
   background:linear-gradient(0deg,rgba(22,7,14,.99) 0%,rgba(24,8,16,.97) 32%,rgba(28,10,17,.56) 64%,rgba(33,10,14,.03) 91%);
 }
-.realm-card-warrior {background-image:url('./assets/aegis-cybernetic.svg');}
+.realm-card-warrior {background-image:linear-gradient(130deg,#2b0d19,#0d0d1a);}
 .realm-card-aegis .realm-card-warrior img,
 .citadel-art-warrior picture img {
   filter:none;
@@ -146,7 +146,7 @@
 }
 .philosophy-art .art-caption {z-index:8;text-shadow:0 3px 16px #00172a;}
 .citadel-art-warrior {
-  background:url('./assets/aegis-spartan-guardian.avif') center 35%/cover;
+  background:radial-gradient(circle at 70% 28%,rgba(229,64,45,.36),transparent 62%),#140a11;
   border-color:rgba(249,98,61,.55);
   box-shadow:0 28px 80px #0009,0 0 80px rgba(251,60,48,.14);
 }

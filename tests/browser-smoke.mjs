@@ -68,7 +68,7 @@ try {
           assert.equal(violations.length,0,pathname+" automated accessibility findings");
         }
         if ((width===390||width===1440)&&["index.html","terminal-preview.html","editions.html"].includes(pathname)){
-          const images=page.locator("img[src*='assets/goddess/stills/']");
+          const images=page.locator("img[src*='assets/app-20261211/']");
           assert.ok(await images.count()>=3);
           for(const img of await images.all()){
             await img.scrollIntoViewIfNeeded();
@@ -91,62 +91,34 @@ try {
   const interactionErrors=[];
   page.on("pageerror",error=>interactionErrors.push(error.message));
   try{
-    await page.goto(ORIGIN+"/terminal-preview.html?device=mobile&mode=aegis",{waitUntil:"load"});
-    const app=page.locator(".gw-app");
-    assert.equal(await app.getAttribute("data-edition"),"mobile");
-    assert.equal(await app.getAttribute("data-state"),"blocked");
-    assert.equal(await page.locator(".gw-orb:visible").count(),0);
-    assert.match(await page.locator("#gw-denial").innerText(),/Name withheld/);
-    await page.locator("#gw-denial-close").click();
-    await page.locator("[data-gw-edition=desktop],[data-gw-edition=windows]").click();
-    assert.equal(await app.getAttribute("data-edition"),"windows");
-    await page.locator("#gw-filters").click();
-    await page.locator("[data-kind-filter=file]").click();
-    assert.equal(await page.locator(".gw-orb:visible").count(),1);
-    await page.getByRole("button",{name:"tides.md, file"}).click();
-    assert.equal(await page.locator("#gw-detail-title").innerText(),"tides.md");
-    await page.locator("#gw-open").click();
-    assert.match(await page.locator("#gw-detail-body").innerText(),/Harbor observations/);
-    assert.equal(await app.getAttribute("data-motion"),"held");
-    await page.locator("[data-gw-state=speaking]").click();
-    await page.locator("#gw-voice").click();
-    assert.equal(await app.getAttribute("data-state"),"idle");
-    await page.locator("#gw-look").click();
-    assert.match(await page.locator("#gw-state-note").innerText(),/No camera was accessed/);
-    await page.locator("#gw-input").fill("how much");
-    await page.locator(".gw-send").click();
-    assert.match(await page.locator("#gw-state-note").innerText(),/\$1\.99 one-time/);
-    await page.locator("[data-gw-edition=mobile]").click();
-    assert.equal(await app.getAttribute("data-edition"),"mobile");
-    assert.equal(await page.locator("#gw-model").innerText(),"Qwen3.5-4B");
-    await page.locator("[data-gw-edition=windows]").click();
-    assert.equal(await page.locator("#gw-model").innerText(),"Qwen4-35B-A3B");
-    await page.locator("[data-gw-edition=mobile]").click();
-    assert.equal(await page.locator("[data-gw-edition=developer]").count(),0);
-    assert.equal(await page.locator("#gw-pause").isDisabled(),true);
-    console.log("PASS goddess device switch, admitted filter, inspection, interruption, snapshot simulation, price and reduced motion");
-  }catch(err){failures.push("goddess interactions: "+err.message);console.log("FAIL goddess interactions",err.message);}
+    await page.goto(ORIGIN+"/terminal-preview.html",{waitUntil:"load"});
+    // 2026-12-11: real captures only — no scripted prototype, orbs or fiction.
+    assert.equal(await page.locator(".gw-app,.gw-orb,#gw-voice,#gw-look,#gw-form").count(),0);
+    assert.ok(await page.locator("img[src*='assets/app-20261211/']").count()>=4);
+    for(const img of await page.locator("img[src*='assets/app-20261211/']").all()){
+      await img.scrollIntoViewIfNeeded();
+      assert.ok(await img.evaluate(async image=>{await image.decode();return image.naturalWidth>0}));
+    }
+    assert.match(await page.locator("#live-obelisk figcaption").innerText(),/Real current app interface captured in development, before the on-device model loads/);
+    assert.match(await page.locator("#app-tools figcaption").innerText(),/6 tools are available in the app today and 55 are planned/);
+    assert.match(await page.locator("main").innerText(),/Native app required/);
+    assert.ok(!(await page.locator("main").innerText()).includes("tides.md"));
+    console.log("PASS real app captures, honest captions, no prototype fiction");
+  }catch(err){failures.push("real captures: "+err.message);console.log("FAIL real captures",err.message);}
   try {
     await page.emulateMedia({reducedMotion:"no-preference"});
-    await page.goto(ORIGIN+"/terminal-preview.html");
-    await page.locator(".gw-stage").scrollIntoViewIfNeeded();
-    await page.bringToFront();
-    await page.waitForFunction(()=>document.querySelector(".gw-app").dataset.motion==="running");
-    const first=await page.locator(".gw-halo").evaluate(el=>getComputedStyle(el).transform);
-    await page.waitForTimeout(150);
-    assert.notEqual(await page.locator(".gw-halo").evaluate(el=>getComputedStyle(el).transform),first);
-    await page.locator("#gw-pause").click();
-    assert.equal(await page.locator(".gw-app").getAttribute("data-motion"),"held");
-    await page.locator("#gw-pause").click();
-    await page.emulateMedia({reducedMotion:"reduce"});
-    await page.waitForFunction(()=>document.querySelector(".gw-app").dataset.motion==="held");
+    await page.goto(ORIGIN+"/aegis.html",{waitUntil:"load"});
+    const shield=page.locator(".guardian-portrait img");
+    assert.match(await shield.getAttribute("src"),/aegis-flaming-shield\.webp/);
+    assert.ok(await shield.evaluate(async image=>{await image.decode();return image.naturalWidth>0}));
+    assert.equal(await page.locator("img[src*='aegis-fire'],img[src*='aegis-cybernetic'],img[src*='spartan-patrol']").count(),0);
     for (const [persona, art] of [["athena","athena-current.webp"],["aegis","aegis-flame.webp"]]) {
       await page.goto(ORIGIN+"/"+persona+".html",{waitUntil:"load"});
       const sky = await page.locator(".site-sky.elemental-scene").evaluate(element =>
         getComputedStyle(element,"::before").backgroundImage);
       assert.ok(sky.includes(art),sky);
     }
-    console.log("PASS scene motion and pause, reduced motion, shared persona backgrounds");
+    console.log("PASS Aegis shield art and shared persona backgrounds");
   } catch(err){failures.push("scene motion: "+err.message);console.log("FAIL scene motion",err.message);}
   finally{await page.emulateMedia({reducedMotion:"reduce"});}
   try{
