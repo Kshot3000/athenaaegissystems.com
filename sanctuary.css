@@ -270,11 +270,11 @@ body:has(#capture-viewer[open]) {overflow:hidden}
   mask-composite:intersect;
 }
 .orrery-hero .gw-hero-art[data-frame=close] img.gw-launch-figure {
-  top:4.5%;left:50%;translate:-50% 0;width:min(206cqh,216cqw);height:auto;
+  top:4.5%;left:50%;translate:-50% 0;width:min(206cqh,187cqw);height:auto;
   max-width:none;max-height:none;filter:none;animation:none;transform:none;
 }
 .orrery-hero .gw-hero-art[data-frame=close] .gw-halo {
-  width:min(67cqh,70cqw);left:50%;margin:0;translate:-50% 0;top:4%;opacity:.58;
+  width:min(67cqh,61cqw);left:50%;margin:0;translate:-50% 0;top:4%;opacity:.58;
 }
 .gw-hero-art[data-frame=close] .gw-plinth {display:none}
 .gw-hero-art .portrait-live {display:none;position:absolute;inset:0;width:100%;height:100%;z-index:2;pointer-events:none}
@@ -288,3 +288,75 @@ body:has(#capture-viewer[open]) {overflow:hidden}
   border-radius:2rem;border:1px solid #cbaa72;background:#071932ed;color:#ffeabe;
 }
 #athena-framing:hover,#athena-framing:focus-visible {border-color:#ffe8b8;color:white}
+
+/* Six fixed stars in two arcs. Keep the flare separate from its hit box. */
+.portrait-stars {
+ position:absolute;inset:0;z-index:6;pointer-events:none;container-type:size;
+}
+.portrait-stars[hidden] {display:none}
+.portrait-stars .star-shortcut {
+ --edge:max(31px,9.5cqw,calc(50cqw - 56cqh));
+ --bend:min(5cqw,7cqh);
+ --inset:calc(var(--edge) + var(--bend));
+ position:absolute;box-sizing:border-box;
+ top:50%;left:var(--inset);translate:-50% -50%;
+ width:clamp(60px,13cqw,90px);height:clamp(46px,15cqh,78px);
+ display:flex;align-items:center;justify-content:center;flex-direction:column;
+ pointer-events:auto;touch-action:manipulation;cursor:pointer;appearance:none;
+ color:#fff;background:transparent;border:0;padding:0;margin:0;box-shadow:none;
+ border-radius:12px;text-decoration:none;overflow:visible;
+}
+.portrait-stars .star-shortcut:nth-child(n+4) {left:calc(100% - var(--inset))}
+.portrait-stars .star-shortcut:nth-child(3n+2) {--inset:var(--edge)}
+.portrait-stars .star-shortcut:nth-child(3n+1) {top:calc(50% - var(--spread))}
+.portrait-stars .star-shortcut:nth-child(3n) {top:calc(50% + var(--spread))}
+.star-shortcut .star-name {
+ position:relative;white-space:nowrap;color:#f5fbff;letter-spacing:.018em;
+ font:600 clamp(11px,1.9cqw,13px)/1.4 system-ui,sans-serif;
+ text-shadow:0 1px 3px #010a19,0 0 6px #010a19;
+ background:radial-gradient(ellipse,#041327f5 24%,#051428bc 58%,transparent 74%);
+ padding:3px 10px;
+}
+.star-shortcut .star-light {
+ display:grid;place-items:center;position:relative;flex:none;
+ width:clamp(24px,9cqh,46px);aspect-ratio:1;
+ color:var(--tint);isolation:isolate;
+}
+.star-light::before,.star-light::after {content:"";position:absolute;pointer-events:none}
+.star-light::before {
+ inset:-66%;
+ background:radial-gradient(circle,#fff 2%,currentColor 6%,transparent 19%),
+ radial-gradient(ellipse 49% 2% at center,#fff9,currentColor 20%,transparent),
+ radial-gradient(ellipse 2% 44% at center,#fff9,currentColor 16%,transparent),
+ radial-gradient(circle,currentColor,transparent 56%);
+ opacity:.78;animation:starlight 4.8s ease-in-out var(--phase) infinite alternate paused;
+}
+.star-light::after {
+ inset:-9%;background:radial-gradient(circle,#fff 10%,#fffbe9 15%,currentColor 53%,transparent 73%);
+ clip-path:polygon(50% 0,54% 34%,58% 41%,75% 25%,60% 44%,67% 47%,100% 50%,67% 53%,60% 56%,75% 75%,58% 59%,54% 66%,50% 100%,46% 66%,42% 59%,25% 75%,40% 56%,33% 53%,0 50%,33% 47%,40% 44%,25% 25%,42% 41%,46% 34%);
+}
+@keyframes starlight {
+ from {opacity:.53;transform:scale(.79)}
+ to {opacity:.96;transform:scale(1.13)}
+}
+.portrait-stars .star-shortcut:is(:hover,:focus-visible,:active) .star-light {filter:drop-shadow(0 0 5px currentColor)}
+.portrait-stars .star-shortcut:is(:hover,:focus-visible,:active) .star-name {color:white;background:#06182d;border-radius:10px;box-shadow:0 0 0 1px var(--tint)}
+.portrait-stars .star-shortcut:focus-visible {outline:2px solid #fff1bd;outline-offset:0}
+.portrait-stars .star-status:not(:empty) {
+ position:absolute;bottom:20%;left:50%;translate:-50% 0;
+ background:#041327;color:white;padding:6px 10px;border-radius:10px;font-size:13px;
+}
+@media (prefers-reduced-motion:reduce) {
+ .star-light::before {animation:none}
+}
+@media (forced-colors:active) {
+ .portrait-stars .star-shortcut {border:1px solid ButtonText}
+ .star-light::after {background:ButtonText;forced-color-adjust:none}
+}
+.orrery-hero-visual .portrait-stars {bottom:40px}
+.orrery-hero-visual .star-shortcut {--spread:29cqh}
+.orrery-hero-visual .star-name {padding-inline:6px}
+@container (max-width:360px) {
+ .orrery-hero-visual .star-shortcut:nth-child(3) {--inset:42px}
+}
+body:not(.world-paused) .gw-hero-art[data-motion=running] ~ .portrait-stars .star-light::before {animation-play-state:running}

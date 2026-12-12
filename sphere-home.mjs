@@ -1,3 +1,4 @@
+import { portraitStars, prefersPortrait } from "./portrait-stars.mjs?v=1";
 import { mountPortrait } from "./portrait-view.mjs?v=1";
 import { orbControls } from './planet-controls.mjs?v=3';
 let controls;
@@ -42,12 +43,11 @@ function selectView(portrait) {
   scene.setAttribute('aria-label', portrait ? portraitLabel :
     'Athena as a floating blue sphere surrounded by gold Greek-key rings and six colored glass shortcut orbs in lanes of stardust');
   button.textContent = portrait ? 'Show orb' : 'Show portrait';
-  controls.show(!portrait);
-  renderer.sync();
+  stars.hidden=!portrait;
+  controls?.show(!portrait);
+  renderer?.sync();
 }
-if (renderer) {
-  mountPortrait(scene);
-  controls = orbControls(scene.parentElement, [
+const destinations = [
     ['Athena','./athena.html',
       'm12 2 2.8 7.2L22 12l-7.2 2.8L12 22l-2.8-7.2L2 12l7.2-2.8z'],
     ['Aegis','./aegis.html',
@@ -60,10 +60,12 @@ if (renderer) {
       'M3 3h9l10 10-9 9L3 12zM9 8a1 1 0 1 1-2 0 1 1 0 1 1 2 0Z'],
     ['FAQ','#faq',
       'M22 12a10 10 0 1 1-20 0 10 10 0 1 1 20 0ZM9 9a3 3 0 1 1 4 3q-1 0-1 2m0 3v.1']
-  ], renderer.sync);
-  let portrait = false;
-  try { portrait = localStorage.getItem(key) === 'true'; } catch { /* Optional preference. */ }
-  selectView(portrait);
+  ];
+const stars = portraitStars(scene.parentElement,destinations);
+mountPortrait(scene);
+if (renderer) {
+  controls = orbControls(scene.parentElement,destinations,renderer.sync);
+  selectView(prefersPortrait(key));
   button.hidden = false;
   button.addEventListener('click', () => {
     const next = scene.dataset.view !== 'portrait';
@@ -73,4 +75,4 @@ if (renderer) {
   const motion = new MutationObserver(renderer.sync);
   motion.observe(scene,{attributes:true, attributeFilter:['data-motion']});
   motion.observe(document.body,{attributes:true, attributeFilter:['class']});
-}
+} else selectView(true);
