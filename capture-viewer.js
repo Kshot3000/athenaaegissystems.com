@@ -8,7 +8,6 @@
   const title = viewer.querySelector('#capture-title');
   const zoom = viewer.querySelector('[data-action="zoom"]');
   const image = new Image();
-  stage.append(image);
   let index = 0;
   let opener;
 
@@ -24,12 +23,13 @@
     index = (position + links.length) % links.length;
     const link = links[index];
     const original = link.querySelector('img');
-    const name = link.closest('figure').querySelector('strong').textContent;
+    const name = link.querySelector('strong').textContent;
     title.textContent = (index + 1) + ' / ' + links.length + ' · ' + name;
     image.alt = original.alt;
     image.width = Number(original.getAttribute('width'));
     image.height = Number(original.getAttribute('height'));
     image.src = link.href;
+    if (!image.isConnected) stage.append(image);
     setZoom(false);
   }
 

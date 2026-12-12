@@ -88,7 +88,9 @@ try {
             const grid = page.locator("#why .realm-grid");
             await grid.scrollIntoViewIfNeeded();
             for (const img of await grid.locator("img").all()) await img.evaluate(el=>el.decode());
-            await grid.screenshot({path:"qa-screenshots/pair-"+width+".png",animations:"disabled"});
+            // A tall screenshot stitched across scroll offsets can duplicate the sticky header.
+            await grid.evaluate(el=>el.scrollIntoView({block:"start",behavior:"instant"}));
+            await page.screenshot({path:"qa-screenshots/pair-"+width+".png",animations:"disabled"});
           }
         }
         console.log("PASS",pathname,width+"px");

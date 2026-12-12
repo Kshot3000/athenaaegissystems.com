@@ -61,9 +61,10 @@
 .orrery-hero-visual::after {display:none}
 .orrery-hero .gw-hero-art {
   border:0;border-radius:0;min-height:0;
-  mask-image:linear-gradient(90deg,transparent,#000 10% 90%,transparent),
-             linear-gradient(transparent,#000 4% 93%,transparent);
-  mask-composite:intersect;
+  mask-image:radial-gradient(ellipse 63% 73%,#000 60%,transparent 99%),
+             linear-gradient(90deg,transparent,#000 8% 92%,transparent),
+             linear-gradient(transparent,#000 8% 89%,transparent);
+  mask-composite:intersect,intersect;
 }
 .orrery-hero .gw-column {opacity:.58}
 .orrery-hero .gw-hero-art .gw-halo {width:29%;margin-left:-14.5%;top:2%}
@@ -124,14 +125,18 @@
 .gw-main .gw-gallery {grid-template-columns:minmax(0,1fr) minmax(0,1.65fr)}
 .gw-main .gw-phone-shot {grid-row:span 2}
 .gw-capture .capture-link {position:relative;display:block;cursor:zoom-in;border:0;border-radius:0}
-.gw-capture .capture-link span {
-  display:block;position:absolute;right:.7rem;top:.7rem;padding:.42rem .75rem;
-  border:1px solid #809ebe;border-radius:6px;background:#071324ed;color:#fff;font-size:.8rem;
+.capture-bar {
+  display:flex;align-items:center;justify-content:space-between;gap:.75rem;
+  padding:.75rem 1rem;min-height:48px;color:#ffdda0;background:#0d2137;
 }
-.gw-capture .capture-link:hover span {background:#ffe0a0;color:#091525}
+.capture-bar strong {font-size:1rem}
+.gw-capture .capture-link span {
+  flex:none;padding:0;color:#bee8fa;font-size:.85rem;font-weight:700;
+}
+.gw-capture .capture-link:hover .capture-bar {background:#193450}
 .gw-capture .capture-link:focus-visible {outline-offset:-4px}
 .gw-main .gw-capture figcaption {padding:1.2rem}
-.gw-main .gw-capture figcaption p,.gw-main .gw-note {font-size:.94rem}
+.gw-main .gw-capture figcaption p,.gw-main .gw-note {font-size:.94rem;margin-top:0}
 .gw-main .gw-note {max-width:68ch;margin-top:1.6rem}
 body:has(#capture-viewer[open]) {overflow:hidden}
 #capture-viewer {
@@ -146,7 +151,7 @@ body:has(#capture-viewer[open]) {overflow:hidden}
 .viewer-stage {overflow:auto;background:#030912;overscroll-behavior:contain}
 .viewer-stage:focus-visible {outline:2px solid #ffdf9f;outline-offset:-3px}
 .viewer-stage img {display:block;width:100%;height:100%;object-fit:contain}
-.viewer-stage.enlarged img {width:auto;height:auto;max-width:none;min-width:150%;margin:auto}
+.viewer-stage.enlarged img {width:auto;height:auto;max-width:none;min-width:min(150%,1800px);margin:auto}
 @media(max-width:850px) {
   #why .realm-grid,.gw-main .gw-gallery {grid-template-columns:minmax(0,1fr)}
   .gw-main .gw-phone-shot {grid-row:auto}
@@ -163,6 +168,7 @@ body:has(#capture-viewer[open]) {overflow:hidden}
   .chapter-links {column-gap:.85rem}
 }
 @media(max-width:480px) {
+  .capture-bar strong {font-size:.9rem}
   .viewer-bar {padding:6px;font-size:.875rem}
   .viewer-bar button {padding-inline:8px;font-size:.8rem}
   .chapter-links a {font-size:.82rem;padding-inline:0}
