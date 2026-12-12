@@ -368,17 +368,20 @@ function drawShortcut(c, p, selected, stars, orbit) {
   disc(c,0,0,.98,stops(c.createRadialGradient(-.68,0,0,-.31,0,.93),[
     [0,'#f0feffd9'],[.12,color+'ee'],[.44,color+'63'],[1,color+'00']
   ]));
-  c.lineCap='round';
-  function arc(r,from,to,width,ink) {
-    c.beginPath();c.arc(0,0,r,from,to);
-    c.lineWidth=width;c.strokeStyle=ink;c.stroke();
+  // Taper both ends of each reflected arc into the surface.
+  function crescent(r,angle,span,width,ink) {
+    c.save();c.rotate(angle);
+    const x=r*cos(span),y=r*sin(span);
+    c.beginPath();c.moveTo(x,-y);
+    c.quadraticCurveTo(2*r-x+width,0,x,y);
+    c.quadraticCurveTo(2*r-x-width,0,x,-y);
+    c.fillStyle=ink;c.fill();c.restore();
   }
-  arc(.947,-.81,.81,.052,'#dcfbffb3');
-  arc(.921,-.39,.27,.083,'#f7ffffee');
-  arc(.745,PI-.48,PI+.48,.068,color+'ed');
-  arc(.741,PI-.23,PI+.17,.04,'#faffffb5');
-  // A curved secondary reflection from the two gold bands.
-  arc(.675,-.57,.29,.033,'#ffdf96b0');
+  crescent(.946,0,.82,.069,'#dcfbffbc');
+  crescent(.922,-.08,.43,.104,'#f7fffff5');
+  crescent(.745,PI,.62,.077,color+'ed');
+  crescent(.737,PI-.03,.24,.051,'#faffffc7');
+  crescent(.675,-.14,.5,.036,'#ffdf969c');
   c.restore();
 
   // Fixed studio reflection and a second pin of light on the glass.
@@ -412,25 +415,28 @@ function dustBand(c, orbit, index) {
   for(let i=0;i<3200;i++) {
     const a=tau*rng(),r=1+(rng()+rng()+rng()-1.5)*.082;
     const w=.0018+.004*rng()**4;
-    c.fillStyle=i%7===0?'#ffdb9057':'#9ad8ff45';
-    c.fillRect(r*cos(a),r*sin(a),w,w);
+    const tint=i%7===0?'#ffdb9057':'#9ad8ff45';
+    if (w>.0038) disc(c,r*cos(a),r*sin(a),w*.53,tint);
+    else { c.fillStyle=tint;c.fillRect(r*cos(a),r*sin(a),w,w); }
   }
   c.restore();
 }
 
-function dustLane(c, orbit, index, seconds) {
+function dustLane(c, orbit, index, seconds, pixels) {
   const rng=random(88+index);
   c.save();c.rotate(orbit.bank);c.scale(orbit.radius,orbit.radius*orbit.tilt);
   for (let layer=0;layer<2;layer++) {
-    c.beginPath();
+    c.fillStyle=layer===0?'#c3e4ff7c':'#ffedbcd9';
     const drift=seconds*orbit.speed*(layer===0?.101:.073);
     for(let i=0;i<(layer===0?460:66);i++) {
       const a=tau*rng()+drift;
       const r=1+(rng()+rng()-1)*(layer===0?.045:.015);
       const w=.002+rng()**3*.004+layer*.0026;
-      c.rect(r*cos(a),r*sin(a),w,w);
+      const x=r*cos(a),y=r*sin(a);
+      // Keep subpixel motes cheap. Only resolve the shape when visible.
+      if (pixels*orbit.radius*w<1.8) c.fillRect(x-w/2,y-w/2,w,w);
+      else { c.beginPath();c.arc(x,y,w*.52,0,tau);c.fill(); }
     }
-    c.fillStyle=layer===0?'#c3e4ff7c':'#ffedbcd9';c.fill();
   }
   c.restore();
 }
@@ -534,7 +540,7 @@ export function spherePainter(canvas, makeCanvas) {
     const points=map?[]:shortcutPositions(orbits,time);
     const lift=map?0:.014*sin(clock*1.13);
     orbits.forEach((orbit,i)=>{
-      dustLane(c,orbit,i,clock);
+      dustLane(c,orbit,i,clock,pixelRadius);
       orbitGuide(c,orbit,i,points);
     });
     c.save();c.translate(0,lift);
