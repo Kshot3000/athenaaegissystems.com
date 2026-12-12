@@ -1,10 +1,10 @@
 // The painter reports unit coordinates. Keep hit areas in CSS pixels
 // so display scale, canvas resolution and the orbit clock cannot drift.
-export function planetControls(host, destinations, redraw) {
+export function orbControls(host, destinations, redraw) {
   const group = document.createElement('div');
   group.className = 'solar-nav';
   group.setAttribute('role','group');
-  group.setAttribute('aria-label','Planet shortcuts');
+  group.setAttribute('aria-label','Orb shortcuts');
   const dock = document.createElement('div');
   dock.className = 'solar-dock';
   function button(parent, label, text, run) {
@@ -20,7 +20,7 @@ export function planetControls(host, destinations, redraw) {
   const centres = destinations.map(() => ({x:0,y:0}));
   function pick(event, index) {
     // Two 44px targets may overlap on a small screen. Prefer the
-    // closest visible planet for pointers, the focused one for keys.
+    // closest visible orb for pointers, the focused one for keys.
     if (event?.detail > 0) {
       const rect = group.getBoundingClientRect();
       const x = event.clientX - rect.left, y = event.clientY - rect.top;
@@ -35,12 +35,13 @@ export function planetControls(host, destinations, redraw) {
   const targets = destinations.map(([name],i) => {
     const el = button(group,'Select '+name,'',event => pick(event,i));
     el.className = 'solar-target';
+    el.title = name;
     el.setAttribute('aria-pressed','false');
     return el;
   });
   group.append(dock);
-  button(dock,'Previous planet','‹',() => move(-1));
-  const action = button(dock,null,'Explore planets',() => {
+  button(dock,'Previous shortcut','‹',() => move(-1));
+  const action = button(dock,null,'Shortcuts',() => {
     if (selected < 0) return select(0);
     const [, open] = destinations[selected];
     if (typeof open === 'function') {
@@ -49,7 +50,7 @@ export function planetControls(host, destinations, redraw) {
   });
   action.className = 'solar-open';
   action.setAttribute('aria-live','polite');
-  button(dock,'Next planet','›',() => move(1));
+  button(dock,'Next shortcut','›',() => move(1));
   const clear = button(dock,'Clear selection','×',reset);
   clear.hidden = true;
   host.append(group);
@@ -57,7 +58,9 @@ export function planetControls(host, destinations, redraw) {
   function select(i) {
     selected = i;
     targets.forEach((el,id) => el.setAttribute('aria-pressed',String(id === i)));
-    action.textContent = i < 0 ? 'Explore planets' : destinations[i][0]+' ↗';
+    action.textContent = i < 0 ? 'Shortcuts' : destinations[i][0]+' ↗';
+    action.setAttribute('data-selected',String(i >= 0));
+    action.style.setProperty("--shortcut-tint", i < 0 ? "transparent" : centres[i].color);
     clear.hidden = i < 0;
     redraw();
   }
@@ -85,10 +88,14 @@ export function planetControls(host, destinations, redraw) {
       if (!visible) select(-1);
     },
     frame(x,y,radius) {
-      return { active:selected, holdPlanets:selected >= 0 || focused,
+      return { active:selected, holdOrbs:selected >= 0 || focused,
         onPositions(points) {
           for (const p of points) {
             const centre = centres[p.id];
+            if (centre.color !== p.color) {
+              centre.color = p.color;
+              if (selected === p.id) action.style.setProperty("--shortcut-tint",p.color);
+            }
             const left = x+p.x*radius, top = y+p.y*radius;
             if (centre.x === left && centre.y === top) continue;
             centre.x = left;
