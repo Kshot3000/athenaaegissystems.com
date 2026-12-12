@@ -23,7 +23,7 @@ export function expressionTrack() {
       turn=approach(turn,x,445);
       lift=approach(lift,engaged ? 1 : 0,325);
       // The owl closes its eyes on its own, independently of Athena.
-      const phase=(t+3.21)%6.47;
+      const phase=(t+3.21+.15*Math.sin((t-3.375)*.82))%6.47;
       const owlLid=phase<.23 ? Math.sin(Math.PI*phase/.23)**2 : 0;
       return {gaze,pitch,turn,lift,nod,owlLid};
     }
@@ -124,8 +124,16 @@ vec3 finishFace(vec3 rgb,vec2 coord,float closure,float time) {
  vec2 o=p-vec2(p.x<388.?374.5:402.5,224.8);
  if(abs(o.x)<8. && abs(o.y)<8.){
    float disc=1.-smoothstep(4.,6.,length(o));
-   float lid=1.-smoothstep(owlLid*12.-6.,owlLid*12.-4.5,o.y);
-   rgb=mix(rgb,vec3(.35,.25,.12)+.18*(1.-o.y*.13),disc*lid);
+   // Two curved shutters meet along a bronze seam.
+   float arc=o.y+.075*o.x*o.x;
+   float upper=owlLid*7.4-6.;
+   float lower=7.-owlLid*5.6;
+   float lid=1.-smoothstep(upper-.5,upper+.5,arc)*(1.-smoothstep(lower-.5,lower+.5,arc));
+   vec3 enamel=mix(vec3(.9,.83,.69),vec3(.51,.36,.19),smoothstep(-4.,1.,arc));
+   enamel+=.22*smoothstep(lower,lower+1.,arc);
+   float seam=1.-smoothstep(.27,1.13,abs(arc-upper));
+   enamel=mix(enamel,vec3(.17,.10,.045),seam);
+   rgb=mix(rgb,enamel,disc*max(lid,seam)*smoothstep(0.,.18,owlLid));
    rgb+=vec3(.05,.22,.28)*disc*(1.-owlLid)*(.62+.38*sin(2.1*time));
  }
  // Blue reflected light on the cheek facing the water. Keep the
