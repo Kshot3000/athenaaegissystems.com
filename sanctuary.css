@@ -1,0 +1,173 @@
+/* Homepage and screenshot tour */
+.world-header .primary-nav a[aria-current=page] {color:#ffde9e}
+.world-header .primary-nav a:not(.button) {
+  display:flex;align-items:center;min-height:44px;
+}
+.chapter-links {
+  display:flex;flex-wrap:wrap;align-items:center;justify-content:center;
+  column-gap:clamp(.75rem,4vw,4rem);padding-block:.6rem;
+}
+.chapter-links a {
+  padding:.7rem .25rem;min-height:44px;display:inline-flex;align-items:center;
+  color:#c1deef;font-size:.9rem;font-weight:700;text-decoration:none;
+}
+.chapter-links a:hover,.chapter-links a:focus-visible {color:#ffdf9f;text-decoration:underline;text-underline-offset:.4em}
+
+/* The sanctuary and text share one uninterrupted background. */
+.orrery-hero {
+  grid-template-columns:minmax(0,1fr);
+  padding-block:clamp(1.5rem,3vw,3.5rem);
+  min-height:0;
+  background:
+    linear-gradient(90deg,#040c18f7 4%,#071323e8 35%,#05243aa6 70%,#04111ba8),
+    url("./assets/obelisk-water.webp?v=3bca06be") center/cover,#061321;
+}
+.orrery-hero-grid {grid-template-columns:minmax(0, .86fr) minmax(0,1.14fr);gap:2%}
+.orrery-hero-copy {background:none;border:0;padding:0 0 0 3%}
+.orrery-hero-copy .obelisk-eyebrow {
+  font-size:clamp(.68rem,1.05vw,.82rem);letter-spacing:.16em;
+  text-transform:uppercase;color:#a0e4ef;
+}
+.orrery-hero h1 {
+  font-size:min(21cqi,7.5rem);letter-spacing:-.055em;
+  line-height:1.1;margin:.18em 0 .04em;color:#ffecd0;
+}
+.orrery-hero .orrery-hero-copy .hero-promise {
+  font:400 clamp(1.5rem,6.8cqi,2.5rem)/1.28 Georgia,serif;
+  color:#ebc389;letter-spacing:-.02em;
+}
+.orrery-hero .orrery-hero-copy .hero-summary {
+  margin-top:1.25rem;max-width:42ch;font-size:clamp(1rem,1.24vw,1.14rem);color:#d0dbe7;
+}
+.orrery-hero-actions {margin:1.8rem 0 1rem;gap:.75rem}
+.home-world .obelisk-primary,.orrery-hero-actions .obelisk-demo-link {
+  min-height:50px;padding-inline:1.4rem;text-decoration:none;gap:.85rem;
+  border-radius:7px;font-size:1rem;
+}
+.home-world .obelisk-primary {
+  background:linear-gradient(110deg,#ffe7b5,#e8bd73);border-color:#ffdf9f;
+  box-shadow:0 6px 28px #e8b76719;
+}
+.home-world .obelisk-primary:hover {background:#ffe9bf}
+.orrery-hero-actions .obelisk-demo-link {color:#e8f6ff;background:#10263c80;border-color:#7394ab}
+.orrery-hero-actions .obelisk-demo-link:hover {background:#193451}
+.orrery-hero .orrery-hero-copy .orrery-price {max-width:none;font-size:.875rem;display:block}
+.orrery-price strong {font:750 1em Manrope,sans-serif;color:#f6d295;margin-right:.15em}
+.orrery-hero-copy .world-motion-toggle {
+  font-size:.75rem;min-height:44px;letter-spacing:.025em;
+  padding:0 .5rem 0 0;margin-top:.35rem;border:0;border-radius:4px;color:#afc6dc;
+}
+.world-motion-toggle:disabled {display:none}
+.orrery-hero-visual::after {display:none}
+.orrery-hero .gw-hero-art {
+  border:0;border-radius:0;min-height:0;
+  mask-image:linear-gradient(90deg,transparent,#000 10% 90%,transparent),
+             linear-gradient(transparent,#000 4% 93%,transparent);
+  mask-composite:intersect;
+}
+.orrery-hero .gw-column {opacity:.58}
+.orrery-hero .gw-hero-art .gw-halo {width:29%;margin-left:-14.5%;top:2%}
+.orrery-hero .gw-hero-art img.gw-launch-figure {top:5%;height:83%;max-height:83%}
+.orrery-hero .gw-hero-art .gw-current {opacity:.16}
+.home-world .world-section {padding-block:clamp(3rem,6vw,6rem)}
+.home-world .obelisk-teaser {text-decoration:none}
+.home-world .obelisk-teaser span {font-size:.875rem;letter-spacing:.02em}
+
+/* Keep portraits, shield and particle canvases out of the reading area. */
+#why .realm-card {
+  --glow:#19516d;--accent:#99e8fa;
+  display:grid;grid-template-rows:auto 1fr;align-items:stretch;
+  min-height:0;background:#091525;border:1px solid #36526a;border-radius:16px;
+}
+#why .realm-card-aegis {--glow:#65251d;--accent:#ffc697;background:#190f16;border-color:#68443c}
+#why .realm-card::before {content:none}
+#why .realm-card:is(:hover,:focus-within) {border-color:var(--accent)}
+.realm-art {
+  isolation:isolate;position:relative;overflow:hidden;
+  height:clamp(240px,23vw,326px);
+  background:radial-gradient(circle at 50% 48%,var(--glow),transparent 74%);
+}
+.realm-art::before {
+  content:"";position:absolute;inset:0;margin:auto;
+  height:84%;aspect-ratio:1;border-radius:50%;border:1px solid var(--accent);
+  box-shadow:0 0 0 8px var(--glow),0 0 0 9px var(--accent),0 0 0 54px var(--glow),0 0 0 55px var(--accent);
+  opacity:.25;
+}
+.realm-art::after {
+  content:"";position:absolute;inset:0;z-index:2;
+  background:linear-gradient(transparent 78%,#091525);
+}
+.realm-card-aegis .realm-art::after {background:linear-gradient(transparent 78%,#190f16)}
+#why .realm-art .realm-card-athena-portrait {
+  inset:4% 0 auto;margin:auto;z-index:0;
+  width:auto;max-width:none;height:224%;object-fit:contain;
+}
+#why .realm-art .aegis-shield-art {
+  position:absolute;inset:0;z-index:0;padding:0;background:none;place-items:center;
+}
+#why .realm-art .aegis-shield-art img {position:static;opacity:1}
+#why .realm-art canvas {position:absolute;inset:0;width:100%;height:100%;opacity:.36}
+#why .realm-card-content {display:flex;flex-direction:column;align-items:start;padding:1rem clamp(1.4rem,3vw,3rem) 2rem}
+#why .realm-index {font-size:.74rem;color:var(--accent);letter-spacing:.16em}
+#why h3 {margin:.35rem 0 .65rem}
+#why .realm-card-content p {margin:0 0 1.6rem;line-height:1.65;font-size:1rem;max-width:48ch}
+#why .world-button {margin-top:auto}
+#local-editions .world-text-link {display:inline-flex;margin-top:.9rem}
+
+/* Preview. Each image is also a regular link to the full-size capture. */
+.gw-main {background:radial-gradient(ellipse 80% 28% at 50% 0,#103451,transparent),#060e1a}
+.gw-main .gw-shell {width:min(92%,1180px)}
+.gw-heading h1 {color:#ffebca}
+.gw-heading .gw-kicker {font-size:.77rem;color:#a0e4ef;letter-spacing:.16em}
+.gw-heading p {max-width:53ch;margin-inline:auto}
+.gw-heading .chapter-links {border-block:1px solid #8ac3de40;padding-block:.2rem;margin-top:1.4rem}
+.gw-main .gw-gallery {grid-template-columns:minmax(0,1fr) minmax(0,1.65fr)}
+.gw-main .gw-phone-shot {grid-row:span 2}
+.gw-capture .capture-link {position:relative;display:block;cursor:zoom-in;border:0;border-radius:0}
+.gw-capture .capture-link span {
+  display:block;position:absolute;right:.7rem;top:.7rem;padding:.42rem .75rem;
+  border:1px solid #809ebe;border-radius:6px;background:#071324ed;color:#fff;font-size:.8rem;
+}
+.gw-capture .capture-link:hover span {background:#ffe0a0;color:#091525}
+.gw-capture .capture-link:focus-visible {outline-offset:-4px}
+.gw-main .gw-capture figcaption {padding:1.2rem}
+.gw-main .gw-capture figcaption p,.gw-main .gw-note {font-size:.94rem}
+.gw-main .gw-note {max-width:68ch;margin-top:1.6rem}
+body:has(#capture-viewer[open]) {overflow:hidden}
+#capture-viewer {
+  width:min(98vw,1600px);height:96vh;height:96dvh;
+  max-width:100%;max-height:100%;padding:0;margin:auto;
+  border:1px solid #526d83;border-radius:14px;color:#ffebca;background:#091525;
+}
+#capture-viewer::backdrop {background:#030912ed}
+#capture-viewer[open] {display:grid;grid-template-rows:auto minmax(0,1fr) auto}
+.viewer-bar {display:flex;justify-content:space-between;align-items:center;gap:6px;padding:10px}
+.viewer-bar button:hover {border-color:#ffdf9f;color:#ffdf9f}
+.viewer-stage {overflow:auto;background:#030912;overscroll-behavior:contain}
+.viewer-stage:focus-visible {outline:2px solid #ffdf9f;outline-offset:-3px}
+.viewer-stage img {display:block;width:100%;height:100%;object-fit:contain}
+.viewer-stage.enlarged img {width:auto;height:auto;max-width:none;min-width:150%;margin:auto}
+@media(max-width:850px) {
+  #why .realm-grid,.gw-main .gw-gallery {grid-template-columns:minmax(0,1fr)}
+  .gw-main .gw-phone-shot {grid-row:auto}
+  .orrery-hero {padding-block:0 1.25rem}
+  .orrery-hero-grid {grid-template-columns:minmax(0,1fr);gap:0}
+  .orrery-hero-visual {grid-row:1;width:min(100%,480px);justify-self:center}
+  .orrery-hero .gw-hero-art {aspect-ratio:1.22}
+  .orrery-hero-copy {text-align:center;padding:0;margin-top:.6rem}
+  .orrery-hero h1 {font-size:clamp(3rem,18cqi,5.3rem);margin:.12em 0 0}
+  .orrery-hero .orrery-hero-copy .hero-summary {margin:.8rem auto 0;font-size:.96rem;line-height:1.5}
+  .orrery-hero-actions {justify-content:center;margin:1rem 0 .75rem;gap:.55rem}
+  .orrery-hero-actions a:is(.obelisk-primary,.obelisk-demo-link) {font-size:.91rem;padding-inline:.75rem;min-height:46px;gap:.4rem}
+  .orrery-hero-copy .world-motion-toggle {margin-inline:auto}
+  .chapter-links {column-gap:.85rem}
+}
+@media(max-width:480px) {
+  .viewer-bar {padding:6px;font-size:.875rem}
+  .viewer-bar button {padding-inline:8px;font-size:.8rem}
+  .chapter-links a {font-size:.82rem;padding-inline:0}
+  .orrery-hero .orrery-hero-copy .orrery-price {font-size:.8rem}
+  .home-world .obelisk-teaser span {font-size:.75rem}
+}
+/* The page restores a saved pause before the hero observer runs. */
+.world-paused .gw-hero-art[data-motion] :is(.gw-halo,.gw-current) {animation-play-state:paused}

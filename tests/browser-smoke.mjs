@@ -76,6 +76,21 @@ try {
           }
           assert.equal(await page.locator("img[src*='athena-constellation-'],img[src*='-pc-concept'],img[src*='-mobile-concept'],.mode-visual").count(),0);
         }
+        if (pathname === "index.html") {
+          const action = await page.locator(".orrery-hero-actions a").first().boundingBox();
+          assert.ok(action.y + await page.evaluate(()=>scrollY) + action.height <= page.viewportSize().height, "primary action above the fold");
+          for (const card of await page.locator("#why .realm-card").all()) {
+            const art = await card.locator(".realm-art").boundingBox();
+            const copy = await card.locator(".realm-card-content").boundingBox();
+            assert.ok(art.y + art.height <= copy.y + 1, "portrait clear of card text");
+          }
+          if ([390,960,1440].includes(width)) {
+            const grid = page.locator("#why .realm-grid");
+            await grid.scrollIntoViewIfNeeded();
+            for (const img of await grid.locator("img").all()) await img.evaluate(el=>el.decode());
+            await grid.screenshot({path:"qa-screenshots/pair-"+width+".png",animations:"disabled"});
+          }
+        }
         console.log("PASS",pathname,width+"px");
       } catch(err) {
         failures.push(pathname+" / "+width+": "+String(err.message).slice(0,400));
@@ -103,6 +118,23 @@ try {
     assert.match(await page.locator("#app-tools figcaption").innerText(),/6 tools are available in the app today and 55 are planned/);
     assert.match(await page.locator("main").innerText(),/Native app required/);
     assert.ok(!(await page.locator("main").innerText()).includes("tides.md"));
+    const trigger = page.locator("#obelisk-windows .capture-link");
+    const viewer = page.locator("#capture-viewer");
+    await trigger.focus();
+    await page.keyboard.press("Enter");
+    assert.ok(await viewer.isVisible());
+    await viewer.locator("[data-action=zoom]").click();
+    assert.ok(await viewer.locator(".viewer-stage").evaluate(el=>el.scrollWidth > el.clientWidth));
+    await viewer.locator("[data-action=next]").click();
+    assert.match(await viewer.locator("img").getAttribute("src"), /phone-main\.webp/);
+    assert.equal(await viewer.locator(".enlarged").count(),0);
+    await viewer.locator("img").evaluate(el=>el.decode());
+    await page.screenshot({path:"qa-screenshots/viewer-390.png"});
+    await page.keyboard.press("ArrowLeft");
+    assert.match(await viewer.locator("img").getAttribute("src"), /desktop-main\.webp/);
+    await page.keyboard.press("Escape");
+    assert.ok(!await viewer.isVisible());
+    assert.ok(await trigger.evaluate(el=>el===document.activeElement));
     console.log("PASS real app captures, honest captions, no prototype fiction");
   }catch(err){failures.push("real captures: "+err.message);console.log("FAIL real captures",err.message);}
   try {
