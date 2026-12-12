@@ -53,6 +53,8 @@ try {
           assert.equal(await scene.getAttribute("data-frame"),"close");
           const stars=page.locator(".portrait-stars .star-shortcut");
           assert.equal(await stars.count(),6);
+          assert.equal(await stars.nth(2).getAttribute("aria-label"),"App preview");
+          assert.equal(await stars.nth(2).innerText(),"Preview");
           assert.deepEqual(await stars.evaluateAll(els=>els.map(el=>el.getAttribute("href"))),
             ["./athena.html","./aegis.html","./terminal-preview.html","./editions.html","#pricing","#faq"]);
           for(const star of await stars.all()) {
@@ -224,6 +226,13 @@ try {
     await page.goto(ORIGIN+"/index.html",{waitUntil:"load"});
     const portrait=page.locator(".gw-hero-art");
     await page.waitForFunction(()=>document.querySelector(".gw-hero-art").dataset.motion==="running",null,{timeout:4000});
+    const glow=()=>page.locator(".portrait-stars .star-light").first()
+      .evaluate(el=>getComputedStyle(el,"::before").animationPlayState);
+    assert.equal(await glow(),"running");
+    await page.locator("#world-motion-toggle").click();
+    assert.equal(await glow(),"paused");
+    await page.locator("#world-motion-toggle").click();
+    assert.equal(await glow(),"running");
     const glAvailable=await page.evaluate(()=>!!document.createElement("canvas").getContext("webgl"));
     if(glAvailable) {
       await portrait.locator(".portrait-live").waitFor({state:"visible",timeout:5000});

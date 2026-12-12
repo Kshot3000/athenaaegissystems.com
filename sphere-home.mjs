@@ -61,7 +61,7 @@ const destinations = [
     ['FAQ','#faq',
       'M22 12a10 10 0 1 1-20 0 10 10 0 1 1 20 0ZM9 9a3 3 0 1 1 4 3q-1 0-1 2m0 3v.1']
   ];
-const stars = portraitStars(scene.parentElement,destinations);
+const stars = portraitStars(scene.parentElement,destinations,{"App preview":"Preview"});
 mountPortrait(scene);
 if (renderer) {
   controls = orbControls(scene.parentElement,destinations,renderer.sync);

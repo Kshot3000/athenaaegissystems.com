@@ -313,15 +313,21 @@ body:has(#capture-viewer[open]) {overflow:hidden}
 .star-shortcut .star-name {
  position:relative;white-space:nowrap;color:#f5fbff;letter-spacing:.018em;
  font:600 clamp(11px,1.9cqw,13px)/1.4 system-ui,sans-serif;
- text-shadow:0 1px 3px #010a19,0 0 6px #010a19;
- background:radial-gradient(ellipse,#041327f5 24%,#051428bc 58%,transparent 74%);
+ text-shadow:0 1px 2px #010916,0 0 4px #010916,0 0 8px #010916;
+ background:radial-gradient(ellipse,#021126a6 16%,transparent 74%);
  padding:3px 10px;
 }
 .star-shortcut .star-light {
  display:grid;place-items:center;position:relative;flex:none;
  width:clamp(24px,9cqh,46px);aspect-ratio:1;
  color:var(--tint);isolation:isolate;
+ background:
+  radial-gradient(circle at 13% 17%,white .55px,transparent 1.1px),
+  radial-gradient(circle at 92% 68%,currentColor .9px,transparent 1.65px),
+  radial-gradient(circle at 83% 8%,currentColor .5px,transparent 1px),
+  radial-gradient(circle at 20% 87%,currentColor .7px,transparent 1.4px);
 }
+.star-shortcut:nth-child(even) .star-light {transform:scaleX(-1)}
 .star-light::before,.star-light::after {content:"";position:absolute;pointer-events:none}
 .star-light::before {
  inset:-66%;
@@ -336,7 +342,7 @@ body:has(#capture-viewer[open]) {overflow:hidden}
  clip-path:polygon(50% 0,54% 34%,58% 41%,75% 25%,60% 44%,67% 47%,100% 50%,67% 53%,60% 56%,75% 75%,58% 59%,54% 66%,50% 100%,46% 66%,42% 59%,25% 75%,40% 56%,33% 53%,0 50%,33% 47%,40% 44%,25% 25%,42% 41%,46% 34%);
 }
 @keyframes starlight {
- from {opacity:.53;transform:scale(.79)}
+ from {opacity:.53;transform:scale(.76)}
  to {opacity:.96;transform:scale(1.13)}
 }
 .portrait-stars .star-shortcut:is(:hover,:focus-visible,:active) .star-light {filter:drop-shadow(0 0 5px currentColor)}
@@ -356,7 +362,5 @@ body:has(#capture-viewer[open]) {overflow:hidden}
 .orrery-hero-visual .portrait-stars {bottom:40px}
 .orrery-hero-visual .star-shortcut {--spread:29cqh}
 .orrery-hero-visual .star-name {padding-inline:6px}
-@container (max-width:360px) {
- .orrery-hero-visual .star-shortcut:nth-child(3) {--inset:42px}
-}
+.orrery-hero-visual .star-shortcut:nth-child(3) {--inset:max(36px,calc(var(--edge) + .5 * var(--bend)))}
 body:not(.world-paused) .gw-hero-art[data-motion=running] ~ .portrait-stars .star-light::before {animation-play-state:running}

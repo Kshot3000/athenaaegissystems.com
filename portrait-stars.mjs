@@ -7,7 +7,7 @@ export function prefersPortrait(key) {
   catch { return true; }
 }
 
-export function portraitStars(host, destinations) {
+export function portraitStars(host, destinations, shortNames = {}) {
   const stars = document.createElement("div");
   stars.className = "portrait-stars";
   stars.hidden = true;
@@ -37,7 +37,8 @@ export function portraitStars(host, destinations) {
     light.setAttribute("aria-hidden","true");
     const caption = document.createElement("span");
     caption.className = "star-name";
-    caption.textContent = name;
+    caption.textContent = shortNames[name] ?? name;
+    if (caption.textContent !== name) target.setAttribute("aria-label",name);
     target.append(light,caption);
     stars.append(target);
   });
