@@ -85,6 +85,15 @@ try {
           await toggle.click();
           assert.ok(await icons.first().isHidden());
           assert.ok(await scene.locator(".gw-launch-figure").isVisible());
+          const framing = page.locator("#athena-framing");
+          assert.equal(await scene.getAttribute("data-frame"),"close");
+          assert.equal(await scene.locator(".portrait-live").count(),0);
+          if(width===390||width===1440) {
+            await page.screenshot({path:"qa-screenshots/portrait-"+width+".png",animations:"disabled"});
+          }
+          await framing.click();
+          assert.equal(await scene.getAttribute("data-frame"),"full");
+          await framing.click();
           await toggle.click();
           assert.ok(await sphere.isVisible());
           await toggle.evaluate(el=>el.blur());
@@ -188,6 +197,23 @@ try {
     console.log("PASS real app captures, honest captions, no prototype fiction");
   }catch(err){failures.push("real captures: "+err.message);console.log("FAIL real captures",err.message);}
   try {
+    await page.emulateMedia({reducedMotion:"no-preference"});
+    await page.goto(ORIGIN+"/index.html",{waitUntil:"load"});
+    const portrait=page.locator(".gw-hero-art");
+    await page.locator("#athena-view").click();
+    await page.waitForFunction(()=>document.querySelector(".gw-hero-art").dataset.motion==="running",null,{timeout:4000});
+    const glAvailable=await page.evaluate(()=>!!document.createElement("canvas").getContext("webgl"));
+    if(glAvailable) {
+      await portrait.locator(".portrait-live").waitFor({state:"visible",timeout:5000});
+      await page.mouse.move(135,194);
+      await page.waitForFunction(()=>document.querySelector(".gw-hero-art").hasAttribute("data-animated"),null,{timeout:4000});
+      await page.screenshot({path:"qa-screenshots/portrait-live.png"});
+    } else assert.ok(await portrait.locator(".gw-launch-figure").isVisible());
+    console.log("Portrait WebGL available",glAvailable);
+    await page.emulateMedia({reducedMotion:"reduce"});
+    await portrait.locator(".gw-launch-figure").waitFor({state:"visible",timeout:3500});
+    await page.locator("#athena-view").click();
+    assert.ok(await page.locator("#athena-framing").isHidden());
     await page.emulateMedia({reducedMotion:"no-preference"});
     await page.goto(ORIGIN+"/aegis.html",{waitUntil:"load"});
     const shield=page.locator(".guardian-portrait img");
