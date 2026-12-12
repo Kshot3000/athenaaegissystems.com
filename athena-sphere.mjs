@@ -1,0 +1,316 @@
+// Athena's celestial instrument. All sizes are relative to the outer
+// orbit. The same projection positions a painted moon or a DOM control.
+const tau = Math.PI * 2;
+const { sin, cos, sqrt, max, min, abs, PI } = Math;
+export const CORE = .412;
+export const HOOPS = Object.freeze([
+  { radius: .765, bank: 1.06, tilt: .68, keys: 26, speed: 1 },
+  { radius: .91, bank: -.62, tilt: .55, keys: 30, speed: -1 },
+  { radius: 1, bank: .216, tilt: .372, keys: 34, speed: 1 },
+].map(Object.freeze));
+
+export function orbitPoint(hoop, theta, bank = hoop.bank) {
+  const u = hoop.radius * cos(theta), v = hoop.radius * hoop.tilt * sin(theta);
+  return { x: u*cos(bank) - v*sin(bank), y: u*sin(bank) + v*cos(bank),
+    z: hoop.radius * sqrt(1-hoop.tilt**2) * sin(theta) };
+}
+
+function stops(gradient, colors) {
+  for (const [offset, color] of colors) gradient.addColorStop(offset, color);
+  return gradient;
+}
+function disc(c, x, y, r, fill) {
+  c.fillStyle = fill;
+  c.beginPath(); c.arc(x,y,r,0,tau); c.fill();
+}
+function light(c, x, y, r, rgb, power) {
+  disc(c,x,y,r,stops(c.createRadialGradient(x,y,0,x,y,r),[
+    [0,'rgba('+rgb+','+power+')'],[.35,'rgba('+rgb+','+power*.35+')'],[1,'rgba('+rgb+',0)']
+  ]));
+}
+function random(seed) {
+  return () => ((seed = Math.imul(1664525,seed)+1013904223 >>> 0) / 4294967296);
+}
+function glint(c,x,y,r,tint) {
+  light(c,x,y,r*2,tint,.45);
+  c.save(); c.translate(x,y);
+  c.fillStyle = '#fffbee'; c.beginPath();
+  c.moveTo(0,-r*1.4); c.quadraticCurveTo(.05*r,-.07*r,r,0);
+  c.quadraticCurveTo(.05*r,.07*r,0,r*1.4);
+  c.quadraticCurveTo(-.05*r,.07*r,-r,0);
+  c.quadraticCurveTo(-.05*r,-.07*r,0,-r*1.4); c.fill(); c.restore();
+}
+
+// A seeded cloud texture wrapped around a sphere. Bake once on resize,
+// never sample noise per pixel on the animation path.
+function clouds(canvas) {
+  const n = canvas.width, c = canvas.getContext('2d');
+  const rng = random(7413);
+  const grid = Float32Array.from({length:65536},rng);
+  const lerp = (a,b,t) => a+(b-a)*t;
+  const smooth = t => t*t*(3-2*t);
+  function noise(x,y) {
+    const a = Math.floor(x), b = Math.floor(y);
+    const u = smooth(x-a), v = smooth(y-b);
+    const i = ((b<<8)+a)&65535;
+    return lerp(lerp(grid[i],grid[(i+1)&65535],u),
+      lerp(grid[(i+256)&65535],grid[(i+257)&65535],u),v);
+  }
+  function mist(x,y) {
+    let sum=0;
+    for(let i=0,w=.53;i<5;i++,w*=.49) {
+      sum += w * noise(x,y);
+      const u=x*1.72+y*1.1;
+      y = y*1.72-x*1.1; x=u;
+    }
+    return sum;
+  }
+  const pixels = c.createImageData(n,n), d=pixels.data;
+  for (let j=0;j<n;j++) for (let i=0;i<n;i++) {
+    const x=(i+.5)*2/n-1, y=(j+.5)*2/n-1;
+    const radius=x*x+y*y;
+    if (radius>1) continue;
+    const z=sqrt(1-radius), u=x/(z+.84), v=y/(z+.84);
+    const bow=v+.08*sin(u*5)-.11*u;
+    const vortex=mist(3*u+5,3*bow);
+    const billow=mist(u*4+vortex*2.9,bow*6+vortex*3.5);
+    const curl=mist(u*6-billow*1.7,bow*13+billow*3.5);
+    const cloud=.53*billow+.34*curl+.13*vortex;
+    const height=.41-bow*1.28+.94*(cloud-.5);
+    const lum=min(1,max(0,height));
+    const frost=smooth(min(1,max(0,(height-.43)*2.1)));
+    const rim=(1-z)**3, lower=max(0,y);
+    const flash=max(0,-x*.45-y*.71+z*.54)**12;
+    const thread=max(0,1-abs(bow+.265-cloud*.47)*7);
+    const edge=38*thread*curl+46*flash;
+    const k=(j*n+i)*4;
+    d[k]=3+29*lum+196*frost+edge+91*rim;
+    d[k+1]=42+118*lum+85*frost+edge+132*rim+43*lower+22*curl;
+    d[k+2]=157+92*lum+28*frost+edge+110*rim+60*cloud;
+    d[k+3]=255;
+  }
+  c.putImageData(pixels,0,0);
+  return canvas;
+}
+
+function drawCore(c, texture, t, size, state, energy) {
+  c.save();
+  c.scale(size,size);
+  const alert=state==='blocked', hearing=state==='listening';
+  const tint=alert?'255,115,58':hearing?'75,255,240':'33,163,255';
+  light(c,0,0,1.61,tint,.73+energy*.24);
+  light(c,0,0,1.18,'79,224,255',.83);
+  c.beginPath(); c.arc(0,0,1,0,tau); c.clip();
+  c.save(); c.rotate(.085*sin(t*.39));
+  c.drawImage(texture,-1.007,-1.007,2.014,2.014); c.restore();
+  // Layered translucent caustics. The opposing wave fronts move
+  // independently so the horizon folds, instead of spinning like a logo.
+  c.globalCompositeOperation='screen';
+  for (let layer=0;layer<4;layer++) {
+    const a=layer*1.88+t*(layer%2?.46:-.36);
+    const level=layer*.078-.12+sin(a)*.091;
+    const ink=stops(c.createLinearGradient(0,level-.26,0,level+.38),[
+      [0,'#cbfcff04'],[.46,'#8fe8ff40'],[1,'#138fff00']
+    ]);
+    for(let band=0;band<8;band++) {
+      c.beginPath();
+      for(let i=0;i<=72;i++) {
+        const x=i/36-1, edge=sqrt(max(0,1-x*x));
+        const f=band/8;
+        const y=(level + (.12+energy*.08)*sin(3.6*x+a+f*.72)
+            + .05*cos(6.2*x-a*.7+f) + .017*sin(x*10+a*1.5)
+            + .055*f)*edge-.14*x;
+        if(!i)c.moveTo(x,y);else c.lineTo(x,y);
+      }
+      c.lineWidth=band===0?.009:.004;
+      c.strokeStyle=band===0?'#c9fdff62':'#acfaff24'; c.stroke();
+      if(!band) {
+        c.lineTo(1,1);c.lineTo(-1,1);c.closePath();c.fillStyle=ink;c.fill();
+      }
+    }
+  }
+  light(c,-.29,-.42,.79,'255,255,255',.58);
+  light(c,.28,.63,.55,'14,170,255',.74);
+  const rng=random(812);
+  for(let i=0;i<110;i++){
+    const x=rng()*2-1,y=rng()*2-1;
+    disc(c,x+.02*cos(t+i),y+.04*sin(.7*t+i),.002+rng()*.006,'#cafaff9a');
+  }
+  c.globalCompositeOperation='source-over';
+  disc(c,0,0,1,stops(c.createRadialGradient(0,0,.67,0,0,1),[
+    [0,'#004aca00'],[.66,'#003bb820'],[.91,'#77dfff44'],[1,'#dcffffd9']
+  ]));
+  c.beginPath();c.arc(0,0,.988,0,tau);
+  c.strokeStyle=alert?'#ffb580':hearing?'#93ffef':'#e2ffff';c.lineWidth=.015;c.stroke();
+  c.restore();
+}
+
+// Square spiral repeat in unwrapped band coordinates. Its two rails
+// share exact angular seams at +/- pi. The normal tapers at the poles.
+const meander=[[0,3],[7,3],[7,-1],[5,-1],[5,1],[2,1],[2,-3],[9,-3],[9,3],[10,3]];
+function drawHalf(c, ring, front, bank, t) {
+  c.save(); c.rotate(bank);
+  const r=ring.radius, k=ring.tilt, width=.030;
+  const shift=front?0:PI;
+  const metal=stops(c.createLinearGradient(-r,0,r,0),[
+    [0,'#a76b2c'],[.09,'#fff7c6'],[.18,'#df9c3b'],[.31,'#fff2b4'],
+    [.47,'#db9336'],[.61,'#ffdf85'],[.73,'#fffcea'],[.84,'#cd842c'],[1,'#ffea97']
+  ]);
+  function line(angle,offset,start=false){
+    const x=cos(angle),y=sin(angle);
+    const normal=offset*width*(.48+.52*abs(y))/sqrt(k*k*x*x+y*y);
+    const px=r*x+normal*k*x, py=r*k*y+normal*y;
+    if(start)c.moveTo(px,py);else c.lineTo(px,py);
+  }
+  function rail(offset, color, weight) {
+    c.beginPath();
+    for(let n=0;n<=100;n++)line(shift+n*PI/100,offset,n===0);
+    c.strokeStyle=color;c.lineWidth=weight;c.stroke();
+  }
+  if(!front)c.globalAlpha=.72;
+  rail(0,'#030c1bab',.073);
+  c.beginPath();
+  for(let i=0;i<=100;i++)line(shift+i*PI/100,1,i===0);
+  for(let i=100;i>=0;i--)line(shift+i*PI/100,-1);
+  c.closePath();c.fillStyle=front?'#654018':'#48341f';c.fill();
+  rail(1.02,'#6e3b0d',.012);
+  rail(1,metal,.008);rail(-1,metal,.008);
+  rail(-.86,'#ffdb8777',.003);
+  // Clip the first and last repeat at the shared depth seam.
+  const step=tau/ring.keys, travel=(t*.12*ring.speed)%1;
+  c.beginPath();
+  for(let j=-1;j<=ring.keys/2+1;j++) {
+    let last=null;
+    for (const [u,v] of meander) {
+      const angle=step*(j+travel+u/10);
+      if (last && angle>=0 && last.angle<=PI) {
+        if(last.angle<0)line(shift,last.v/4.4,true);
+        line(shift+min(PI,angle),v/4.4);
+      } else if(angle>=0 && angle<=PI)line(shift+angle,v/4.4,true);
+      last={ angle,v };
+    }
+  }
+  c.lineJoin='miter';c.lineWidth=.008;c.strokeStyle=metal;c.stroke();
+  rail(1.57,'#e6c88480',.0023);
+  const phase=t*.17*ring.speed+ring.bank;
+  if((sin(phase)>0)===front)glint(c,r*cos(phase),r*k*sin(phase),.034,'255,205,95');
+  c.restore();
+}
+const jewels=['#66efff','#8d9eff','#ffd89a','#65ffdb','#75beff','#eeb7ff','#62f5ff','#ffe2ab','#8cd4ff'];
+function moon(c,point,index) {
+  const {x,y,z}=point;
+  const r=(.034+.012*(index%3))*(1+.32*z);
+  const color=jewels[index%jewels.length];
+  c.save();c.translate(x,y);
+  light(c,0,0,r*2.6,'91,194,255',.48);
+  const paint=stops(c.createRadialGradient(-.36*r,-.48*r,.01*r,0,0,r),[
+    [0,'#ffffff'],[.17,'#eeffff'],[.35,color],[.73,'#123971'],[.9,'#091933'],[1,color]
+  ]);
+  disc(c,0,0,r,paint);
+  c.lineWidth=.003;c.strokeStyle=color;c.stroke();
+  c.restore();
+}
+
+function sky(c) {
+  const rng=random(5987);
+  light(c,0,0,1.25,'0,104,245',.36);
+  for(let i=0;i<540;i++){
+    const a=rng()*tau, r=.43+sqrt(rng())*.84;
+    const x=r*cos(a), y=r*sin(a);
+    if(i%39===0) glint(c,x,y,.009+rng()*.014,'156,229,255');
+    else disc(c,x,y,.0009+rng()**3*.004,i%3?'#bbe9ff90':'#ffdfaeb5');
+  }
+}
+
+// Static sky and cloud base are cached per surface. The map supplies
+// its own interactive satellites and fixed planes.
+export function spherePainter(canvas, makeCanvas) {
+  const c=canvas.getContext('2d');
+  if (!c) return null;
+  let texture, stars;
+  return function paint({x,y,radius,t=0,state='idle',energy=0,map=false,rotate=true}) {
+    const pixelRadius=radius;
+    if(!texture) texture=clouds(makeCanvas(pixelRadius<200?192:316));
+    if(!stars) {
+      stars=makeCanvas(min(1400,max(400,Math.ceil(pixelRadius*2.5))));
+      const s=stars.getContext('2d'), unit=stars.width/2.6;
+      s.setTransform(unit,0,0,unit,stars.width*.5,stars.width*.5); sky(s);
+    }
+    c.clearRect(0,0,canvas.width,canvas.height);
+    c.save();c.translate(x,y);c.scale(radius,radius);
+    c.drawImage(stars,-1.3,-1.3,2.6,2.6);
+    const clock=rotate?t:0;
+    const banks=HOOPS.map((ring,i)=>ring.bank+(map?0:.13*sin(clock*.095+i*2)));
+    const moons=[];
+    if(!map)HOOPS.forEach((ring,i)=>{
+      for(let j=0;j<3;j++){
+        const angle=[.39,2.79,4.87][i]+tau*j/3+clock*ring.speed*(.16-i*.023);
+        moons.push(orbitPoint(ring,angle,banks[i]));
+      }
+    });
+    for(const front of [false,true]) {
+      if(front) {
+        const lift=map?0:.021*sin(t*1.13);
+        c.save();c.translate(0,lift);
+        drawCore(c,texture,state==='thinking'?t*1.5:t,CORE*(1+.015*sin(t*1.65)+.06*energy),state,energy);
+        c.restore();
+      }
+      HOOPS.forEach((ring,i)=>drawHalf(c,ring,front,banks[i],clock));
+      moons.forEach((p,i)=>{if((p.z>=0)===front)moon(c,p,i)});
+    }
+    c.restore();
+  };
+}
+
+// Public and native surfaces share only the painting and clock. State,
+// controls and any interactive satellite positions belong to the host.
+export function mountSphere(canvas, frameState) {
+  const paint=spherePainter(canvas, size => {
+    const layer=document.createElement('canvas');
+    layer.width=layer.height=size;
+    return layer;
+  });
+  if(!paint) return null;
+  let raf=0, last=null, visible=false, elapsed=0, stopped=false;
+  let width=0, height=0, dpr=1;
+  const reduce=matchMedia('(prefers-reduced-motion: reduce)');
+  function render(now, force=false) {
+    raf=0;
+    if(stopped || !visible || !width || !height || document.hidden) { last=null; return; }
+    const frame=frameState(width,height);
+    if(!frame) { last=null; return; }
+    const moving=frame.live && !reduce.matches && document.hasFocus();
+    if(moving) raf=requestAnimationFrame(render);
+    if(!force && last!==null && now-last<32) return;
+    if(moving && last!==null) elapsed+=min(.08,max(0,(now-last)*.001));
+    last=moving?now:null;
+    const level=Number.isFinite(frame.energy)?max(0,min(1,frame.energy)):0;
+    paint({...frame,energy:reduce.matches?0:level, t:reduce.matches?0:elapsed,
+      x:frame.x*dpr,y:frame.y*dpr,radius:frame.radius*dpr});
+  }
+  function sync() {
+    cancelAnimationFrame(raf);
+    render(performance.now(),true);
+  }
+  const resize=new ResizeObserver(([entry])=>{
+    width=entry.contentRect.width; height=entry.contentRect.height;
+    if(width && height) {
+      // Bound fill rate even on high-density phones and wide monitors.
+      dpr=min(devicePixelRatio || 1,2,1100/max(width,height));
+      canvas.width=max(1,Math.round(width*dpr));
+      canvas.height=max(1,Math.round(height*dpr));
+    }
+    sync();
+  });
+  const visibility=new IntersectionObserver(([entry])=>{
+    visible=entry.isIntersecting;
+    sync();
+  });
+  resize.observe(canvas);visibility.observe(canvas);
+  const events=[[window,'focus'],[window,'blur'],[document,'visibilitychange'],[reduce,'change']];
+  events.forEach(([target,event])=>target.addEventListener(event,sync));
+  return {sync, destroy(){
+    stopped=true;cancelAnimationFrame(raf);resize.disconnect();visibility.disconnect();
+    events.forEach(([target,event])=>target.removeEventListener(event,sync));
+  }};
+}

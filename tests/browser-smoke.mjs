@@ -46,6 +46,25 @@ try {
         assert.ok(audit.scrollWidth<=width+5,pathname+" horizontal overflow "+audit.scrollWidth+" vs "+width);
         assert.deepEqual(errors,[],pathname+" uncaught JS");
         if (pathname === "index.html") {
+          const scene = page.locator(".gw-hero-art");
+          const toggle = page.locator("#athena-view");
+          await toggle.waitFor({state:"visible"});
+          const sphere = scene.locator(".cosmos");
+          await sphere.waitFor({state:"visible"});
+          await page.waitForFunction(() => {
+            const canvas = document.querySelector(".cosmos");
+            return canvas.getContext("2d").getImageData(canvas.width/2,canvas.height/2,1,1).data[3] === 255;
+          },null,{timeout:3000});
+          assert.equal(await scene.getAttribute("data-view"),"universe");
+          const still = await sphere.evaluate(el => el.toDataURL());
+          await page.evaluate(()=>new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve))));
+          assert.ok(await sphere.evaluate((el,frame)=>el.toDataURL()===frame,still),"reduced motion is static");
+          await toggle.click();
+          assert.ok(await scene.locator(".gw-launch-figure").isVisible());
+          await toggle.click();
+          assert.ok(await sphere.isVisible());
+          await toggle.evaluate(el=>el.blur());
+          await page.evaluate(()=>scrollTo(0,0));
           const resources = await page.evaluate(() => performance.getEntriesByType("resource")
             .map(entry => new URL(entry.name).pathname));
           for (const asset of ["sanctuary-stage.webp","athena-launch.webp","constellation-meander.webp"])
