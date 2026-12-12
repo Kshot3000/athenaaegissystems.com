@@ -1,0 +1,82 @@
+// The painter reports unit coordinates. Keep hit areas in CSS pixels
+// so display scale, canvas resolution and the orbit clock cannot drift.
+export function planetControls(host, destinations, redraw) {
+  const group = document.createElement('div');
+  group.className = 'solar-nav';
+  group.setAttribute('role','group');
+  group.setAttribute('aria-label','Planet shortcuts');
+  const dock = document.createElement('div');
+  dock.className = 'solar-dock';
+  function button(parent, label, text, run) {
+    const el = document.createElement('button');
+    el.type = 'button';
+    if (label) el.setAttribute('aria-label',label);
+    el.textContent = text;
+    el.addEventListener('click',run);
+    parent.append(el);
+    return el;
+  }
+  let selected = -1, focused = false;
+  const targets = destinations.map(([name],i) => {
+    const el = button(group,'Select '+name,'',() => select(i));
+    el.className = 'solar-target';
+    el.setAttribute('aria-pressed','false');
+    return el;
+  });
+  group.append(dock);
+  button(dock,'Previous planet','‹',() => move(-1));
+  const action = button(dock,null,'Explore planets',() => {
+    if (selected < 0) return select(0);
+    const [, open] = destinations[selected];
+    if (typeof open === 'function') {
+      if (open() === false) action.textContent = 'Busy · retry';
+    } else location.assign(open);
+  });
+  action.className = 'solar-open';
+  action.setAttribute('aria-live','polite');
+  button(dock,'Next planet','›',() => move(1));
+  const clear = button(dock,'Clear selection','×',reset);
+  clear.hidden = true;
+  host.append(group);
+
+  function select(i) {
+    selected = i;
+    targets.forEach((el,id) => el.setAttribute('aria-pressed',String(id === i)));
+    action.textContent = i < 0 ? 'Explore planets' : destinations[i][0]+' ↗';
+    clear.hidden = i < 0;
+    redraw();
+  }
+  function move(step) {
+    const n = destinations.length;
+    select(((selected < 0 && step < 0 ? 0 : selected) + n + step) % n);
+  }
+  function reset() {
+    select(-1);
+    action.focus({preventScroll:true});
+  }
+  group.addEventListener('keydown',e => {
+    if (e.key === 'Escape') reset();
+    else if (e.key === 'ArrowLeft' || e.key === 'ArrowRight') {
+      move(e.key === 'ArrowRight' ? 1 : -1);
+      action.focus({preventScroll:true});
+    } else return;
+    e.preventDefault();
+  });
+  group.addEventListener('focusin',e => { focused = targets.includes(e.target); });
+  group.addEventListener('focusout',() => { focused = false; });
+  return {
+    show(visible) {
+      group.hidden = !visible;
+      if (!visible) select(-1);
+    },
+    frame(x,y,radius) {
+      return { active:selected, holdPlanets:selected >= 0 || focused,
+        onPositions(points) {
+          for (const p of points) {
+            targets[p.id].style.transform = 'translate3d('+(x+p.x*radius-22)+'px,'+(y+p.y*radius-22)+'px,0)';
+          }
+        }
+      };
+    }
+  };
+}
