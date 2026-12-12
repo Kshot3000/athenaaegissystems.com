@@ -42,7 +42,8 @@
     {"@type":"SoftwareApplication","name":"Athena","alternateName":"Athena + Aegis","url":"https://athenaaegissystems.com/","applicationCategory":"ProductivityApplication","operatingSystem":"Windows, Android","description":"A local-first AI assistant in development for Windows and Android, designed to run a Qwen model on your own device: Qwen4-35B-A3B on capable Windows PCs, Qwen3.5-4B on lighter PCs and on Android. Aegis screens inputs, checks outputs and holds consequential actions for your confirmation.","publisher":{"@id":"https://athenaaegissystems.com/#org"},"image":"https://athenaaegissystems.com/assets/goddess/athena-social-card-v2.jpg"}
   ]}
   </script>
-  <link rel="stylesheet" href="./sanctuary.css?v=1">
+  <link rel="stylesheet" href="./sanctuary.css?v=2">
+  <script type="module" src="./sphere-home.mjs?v=1"></script>
 </head>
 <body class="world-site home-world">
   <a class="skip-link" href="#main">Skip to content</a>
@@ -83,7 +84,8 @@
           <button id="world-motion-toggle" class="world-motion-toggle" type="button" aria-pressed="false">Pause ambient motion</button>
         </div>
         <div class="orrery-hero-visual">
-<div class="gw-hero-art" data-motion="held" aria-label="Holographic Athena with her owl above a pool of light" role="img"><div class="gw-current" aria-hidden="true"></div><div class="gw-halo" aria-hidden="true"><img src="./assets/goddess/source/constellation-meander.webp" alt="" width="512" height="512"></div><img fetchpriority="high" class="gw-launch-figure" src="./assets/goddess/source/athena-launch.webp" alt="" width="1024" height="1536"><img class="gw-column gw-column-left" src="./assets/goddess/source/column-left.webp" alt="" width="196" height="1090"><img class="gw-column gw-column-right" src="./assets/goddess/source/column-right.webp" alt="" width="196" height="1090"><img class="gw-plinth" src="./assets/constellation-pedestal.webp" width="600" height="324" alt=""></div>
+<div class="gw-hero-art" data-motion="held" aria-label="Holographic Athena with her owl above a pool of light" role="img"><canvas class="cosmos" aria-hidden="true"></canvas><div class="gw-current" aria-hidden="true"></div><div class="gw-halo" aria-hidden="true"><img src="./assets/goddess/source/constellation-meander.webp" alt="" width="512" height="512"></div><img fetchpriority="high" class="gw-launch-figure" src="./assets/goddess/source/athena-launch.webp" alt="" width="1024" height="1536"><img class="gw-column gw-column-left" src="./assets/goddess/source/column-left.webp" alt="" width="196" height="1090"><img class="gw-column gw-column-right" src="./assets/goddess/source/column-right.webp" alt="" width="196" height="1090"><img class="gw-plinth" src="./assets/constellation-pedestal.webp" width="600" height="324" alt=""></div>
+          <button type="button" id="athena-view" hidden>Show portrait</button>
         </div>
       </div>
     </section>
