@@ -117,7 +117,7 @@
   var planSelect = document.getElementById("inquiry-plan");
   var form = document.getElementById("inquiry-form");
   if (form && planSelect) {
-    var interests = { windows: "Desktop Edition", android: "Android Edition", business: "Business Pilot", developer: "Developer", aegis: "Aegis Security" };
+    var interests = { windows: "Desktop Edition", android: "Android Edition", "android-lite": "Android Lite", business: "Business Pilot", developer: "Developer", aegis: "Aegis Security" };
     var interest = new URLSearchParams(window.location.search).get("interest");
     if (Object.prototype.hasOwnProperty.call(interests, interest)) planSelect.value = interests[interest];
     var recipient = "kcaidevelopment@gmail.com";
@@ -133,6 +133,7 @@
       feedback.textContent = help;
     }
     form.addEventListener("input", function (event) {
+      event.target.setCustomValidity?.("");
       if (!draft.hidden && !draft.contains(event.target)) invalidateDraft();
     });
     document.querySelectorAll("[data-plan]").forEach(function (link) {
@@ -147,6 +148,14 @@
       var email = document.getElementById("inquiry-email").value.trim();
       var plan = planSelect.selectedOptions[0].textContent;
       var message = document.getElementById("inquiry-message").value.trim();
+      for (var field of [document.getElementById("inquiry-name"), document.getElementById("inquiry-message")]) {
+        if (!field.value.trim()) {
+          invalidateDraft();
+          field.setCustomValidity("Enter more than spaces.");
+          field.reportValidity();
+          return;
+        }
+      }
       var subject = "Athena Aegis inquiry — " + plan;
       var body = ["Name / company: " + name, "Email: " + email, "Interested in: " + plan, "", message].join("\r\n");
       mailLink.href = "mailto:" + recipient + "?subject=" + encodeURIComponent(subject) + "&body=" + encodeURIComponent(body);
