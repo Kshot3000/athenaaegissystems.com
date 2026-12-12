@@ -47,8 +47,7 @@ try {
         assert.deepEqual(errors,[],pathname+" uncaught JS");
         if (pathname === "index.html") {
           const scene = page.locator(".gw-hero-art");
-          const toggle = page.locator("#athena-view");
-          await toggle.waitFor({state:"visible"});
+          assert.equal(await page.locator("#athena-view,#athena-framing,.cosmos,.solar-nav").count(),0);
           assert.equal(await scene.getAttribute("data-view"),"portrait");
           assert.equal(await scene.getAttribute("data-frame"),"close");
           const stars=page.locator(".portrait-stars .star-shortcut");
@@ -66,58 +65,12 @@ try {
             }),"star clear of other controls");
           }
           assert.equal(await stars.first().locator(".star-light").evaluate(el=>getComputedStyle(el,"::before").animationName),"none");
-          await toggle.click();
-          assert.ok(await stars.first().isHidden());
-          const sphere = scene.locator(".cosmos");
-          await sphere.waitFor({state:"visible"});
-          await page.waitForFunction(() => {
-            const canvas = document.querySelector(".cosmos");
-            return canvas.getContext("2d").getImageData(canvas.width/2,canvas.height/2,1,1).data[3] === 255;
-          },null,{timeout:3000});
-          assert.equal(await scene.getAttribute("data-view"),"universe");
-          const still = await sphere.evaluate(el => el.toDataURL());
-          await page.evaluate(()=>new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve))));
-          assert.ok(await sphere.evaluate((el,frame)=>el.toDataURL()===frame,still),"reduced motion is static");
-          const orbs = page.locator(".solar-target");
-          const dock = page.locator(".solar-open");
-          assert.equal(await orbs.count(),6);
-          assert.equal(await orbs.nth(2).getAttribute("title"),"App preview");
-          await orbs.nth(2).click();
-          assert.equal(await dock.evaluate(el=>el.style.getPropertyValue("--shortcut-tint")),"#28e5ff");
-          assert.equal(await dock.innerText(),"App preview ↗");
-          assert.ok(await dock.evaluate(el=>el === document.activeElement));
-          await page.getByRole("button",{name:"Next shortcut"}).click();
-          assert.equal(await dock.innerText(),"Editions ↗");
-          await dock.press("ArrowLeft");
-          assert.equal(await orbs.nth(2).getAttribute("aria-pressed"),"true");
-          await dock.press("Escape");
-          const icons = page.locator(".solar-strip button");
-          assert.equal(await icons.count(),6);
-          assert.ok(await dock.isHidden());
-          assert.ok(await icons.nth(2).evaluate(el=>el===document.activeElement));
-          await icons.nth(2).press("ArrowRight");
-          assert.ok(await icons.nth(3).evaluate(el=>el===document.activeElement));
-          await icons.nth(3).press("Enter");
-          assert.equal(await dock.innerText(),"Editions ↗");
-          await page.getByRole("button",{name:"Clear selection"}).click();
-          assert.ok(await icons.first().isVisible());
-          await toggle.click();
-          assert.ok(await icons.first().isHidden());
           assert.ok(await scene.locator(".gw-launch-figure").isVisible());
-          const framing = page.locator("#athena-framing");
           assert.equal(await scene.getAttribute("data-frame"),"close");
           assert.equal(await scene.locator(".portrait-live").count(),0);
           if(width===390||width===1440) {
             await page.screenshot({path:"qa-screenshots/portrait-"+width+".png",animations:"disabled"});
           }
-          await framing.click();
-          assert.equal(await scene.getAttribute("data-frame"),"full");
-          await framing.click();
-          await toggle.click();
-          assert.ok(await sphere.isVisible());
-          await toggle.click();
-          assert.ok(await stars.first().isVisible());
-          await toggle.evaluate(el=>el.blur());
           await page.evaluate(()=>scrollTo(0,0));
           const resources = await page.evaluate(() => performance.getEntriesByType("resource")
             .map(entry => new URL(entry.name).pathname));
@@ -169,11 +122,13 @@ try {
         if (pathname === "index.html" && width === 390) {
           await page.locator(".star-shortcut").last().press("Enter");
           await page.waitForURL("**/index.html#faq",{timeout:3000});
-          await page.locator("#athena-view").click();
+          await page.evaluate(()=>{
+            localStorage.setItem("athena.site.framing","full");
+            localStorage.setItem("athena.site.portrait","false");
+          });
           await page.reload();
-          await page.locator(".solar-target").nth(5).click();
-          await page.locator(".solar-open").click();
-          await page.waitForURL("**/index.html#faq",{timeout:3000});
+          assert.equal(await page.locator(".gw-hero-art").getAttribute("data-frame"),"close");
+          assert.equal(await page.locator(".star-shortcut").count(),6);
         }
         console.log("PASS",pathname,width+"px");
       } catch(err) {
@@ -243,8 +198,7 @@ try {
     console.log("Portrait WebGL available",glAvailable);
     await page.emulateMedia({reducedMotion:"reduce"});
     await portrait.locator(".gw-launch-figure").waitFor({state:"visible",timeout:3500});
-    await page.locator("#athena-view").click();
-    assert.ok(await page.locator("#athena-framing").isHidden());
+    assert.equal(await page.locator("#athena-view,#athena-framing").count(),0);
     await page.emulateMedia({reducedMotion:"no-preference"});
     await page.goto(ORIGIN+"/aegis.html",{waitUntil:"load"});
     const shield=page.locator(".guardian-portrait img");
