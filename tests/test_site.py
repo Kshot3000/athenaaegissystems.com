@@ -156,7 +156,7 @@ class SiteIntegrity(unittest.TestCase):
         athena = (ROOT / "athena.html").read_text(encoding="utf-8")
         self.assertIn("<span>WINDOWS / PLANNED</span><strong>Qwen4-35B-A3B</strong><small>Capable PCs · Qwen3.5-4B on lighter PCs", home)
         self.assertIn("<span>ANDROID / PLANNED</span><strong>Qwen3.5-4B</strong>", home)
-        self.assertIn("ATHENA FOR MOBILE</strong><small>Qwen3.5-4B + Aegis", home)
+        self.assertIn("href=\"./editions.html#mobile\"><span>ANDROID / PLANNED</span><strong>Qwen3.5-4B</strong><small>Aegis included", home)
         self.assertIn("ATHENA MOBILE</strong><small>Planned: Qwen3.5-4B + Aegis", athena)
         self.assertIn('<p class="edition-model">Qwen4-35B-A3B <span>planned for capable PCs · Qwen3.5-4B on lighter PCs', editions)
         self.assertIn('<p class="edition-model">Qwen3.5-4B <span>planned model', editions)
