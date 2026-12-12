@@ -261,3 +261,30 @@ body:has(#capture-viewer[open]) {overflow:hidden}
  border-radius:50%;background:var(--shortcut-tint);vertical-align:1px;
  box-shadow:0 0 8px var(--shortcut-tint),inset 1px 1px 2px #ffffffa8;
 }
+
+/* Real portrait and canvas use the same top-centred projection. */
+.orrery-hero .gw-hero-art[data-frame=close] {
+  container-type:size;aspect-ratio:1.15;
+  mask-image:radial-gradient(ellipse 70% 72% at 50% 45%,#000 57%,transparent 99%),
+    linear-gradient(transparent,#000 7% 71%,transparent 98%);
+  mask-composite:intersect;
+}
+.orrery-hero .gw-hero-art[data-frame=close] img.gw-launch-figure {
+  top:4.5%;left:50%;translate:-50% 0;width:min(206cqh,216cqw);height:auto;
+  max-width:none;max-height:none;filter:none;animation:none;transform:none;
+}
+.orrery-hero .gw-hero-art[data-frame=close] .gw-halo {
+  width:min(67cqh,70cqw);left:50%;margin:0;translate:-50% 0;top:4%;opacity:.58;
+}
+.gw-hero-art[data-frame=close] .gw-plinth {display:none}
+.gw-hero-art .portrait-live {display:none;position:absolute;inset:0;width:100%;height:100%;z-index:2;pointer-events:none}
+.gw-hero-art[data-view=portrait][data-animated] .portrait-live {display:block}
+.gw-hero-art[data-view=portrait][data-animated] img.gw-launch-figure {visibility:hidden}
+.gw-hero-art[data-view=portrait] + #athena-view {left:auto;right:calc(50% + .3rem);transform:none}
+#athena-framing {
+  position:absolute;bottom:0;left:calc(50% + .3rem);z-index:5;
+  padding:.6rem 1rem;min-height:44px;white-space:nowrap;
+  font:650 .8rem Manrope,sans-serif;letter-spacing:.035em;cursor:pointer;
+  border-radius:2rem;border:1px solid #cbaa72;background:#071932ed;color:#ffeabe;
+}
+#athena-framing:hover,#athena-framing:focus-visible {border-color:#ffe8b8;color:white}

@@ -1,3 +1,4 @@
+import { mountPortrait } from "./portrait-view.mjs?v=1";
 import { orbControls } from './planet-controls.mjs?v=3';
 let controls;
 import { mountSphere } from './athena-sphere.mjs?v=5';
@@ -15,7 +16,28 @@ const renderer = mountSphere(scene.querySelector('.cosmos'), (w,h) => {
   };
 });
 
+const framing = document.createElement('button');
+framing.id='athena-framing';
+framing.type='button';
+framing.hidden=true;
+button.after(framing);
+const frameKey='athena.site.framing';
+let full=false;
+try { full=localStorage.getItem(frameKey)==='full'; } catch { /* Session only. */ }
+function reframe(){
+  scene.dataset.frame=full?'full':'close';
+  framing.textContent=full?'Close-up':'Full figure';
+}
+framing.addEventListener('click',()=>{
+  full=!full;
+  reframe();
+  try { localStorage.setItem(frameKey,scene.dataset.frame); } catch { /* Session only. */ }
+});
+
 function selectView(portrait) {
+  framing.hidden=!portrait;
+  if(portrait) reframe();
+  else delete scene.dataset.frame;
   scene.dataset.view = portrait ? 'portrait' : 'universe';
   scene.setAttribute('aria-label', portrait ? portraitLabel :
     'Athena as a floating blue sphere surrounded by gold Greek-key rings and six colored glass shortcut orbs in lanes of stardust');
@@ -24,6 +46,7 @@ function selectView(portrait) {
   renderer.sync();
 }
 if (renderer) {
+  mountPortrait(scene);
   controls = orbControls(scene.parentElement, [
     ['Athena','./athena.html',
       'm12 2 2.8 7.2L22 12l-7.2 2.8L12 22l-2.8-7.2L2 12l7.2-2.8z'],
