@@ -1,6 +1,6 @@
-import { planetControls } from './planet-controls.mjs?v=1';
+import { orbControls } from './planet-controls.mjs?v=2';
 let controls;
-import { mountSphere } from './athena-sphere.mjs?v=2';
+import { mountSphere } from './athena-sphere.mjs?v=3';
 
 const scene = document.querySelector('.gw-hero-art');
 const button = document.querySelector('#athena-view');
@@ -18,13 +18,13 @@ const renderer = mountSphere(scene.querySelector('.cosmos'), (w,h) => {
 function selectView(portrait) {
   scene.dataset.view = portrait ? 'portrait' : 'universe';
   scene.setAttribute('aria-label', portrait ? portraitLabel :
-    'Athena as a floating blue sphere surrounded by gold Greek-key rings and six orbiting planets');
+    'Athena as a floating blue sphere surrounded by gold Greek-key rings and six colored shortcut orbs in lanes of stardust');
   button.textContent = portrait ? 'Show orb' : 'Show portrait';
   controls.show(!portrait);
   renderer.sync();
 }
 if (renderer) {
-  controls = planetControls(scene.parentElement, [
+  controls = orbControls(scene.parentElement, [
     ['Athena','./athena.html'], ['Aegis','./aegis.html'],
     ['App preview','./terminal-preview.html'], ['Editions','./editions.html'],
     ['Pricing','#pricing'], ['FAQ','#faq']
