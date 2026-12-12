@@ -26,7 +26,7 @@
   <link rel="stylesheet" href="./guardian.css?v=20261211-real-app">
   <link rel="stylesheet" href="./living-realms.css?v=20261211-real-app">
   <link rel="stylesheet" href="./canonical-worlds.css">
-  <script src="./app.js" defer></script>
+  <script src="./app.js?v=20261212-inquiry" defer></script>
   <script src="./worlds.js" defer></script>
   <script src="./living-realms.js" defer></script>
   <link rel="canonical" href="https://athenaaegissystems.com/">
@@ -39,7 +39,7 @@
   {"@context":"https://schema.org","@graph":[
     {"@type":"Organization","@id":"https://athenaaegissystems.com/#org","name":"Athena Aegis Systems","url":"https://athenaaegissystems.com/","logo":"https://athenaaegissystems.com/assets/emblem.png"},
     {"@type":"WebSite","@id":"https://athenaaegissystems.com/#site","name":"Athena Aegis Systems","url":"https://athenaaegissystems.com/","publisher":{"@id":"https://athenaaegissystems.com/#org"}},
-    {"@type":"SoftwareApplication","name":"Athena","alternateName":"Athena + Aegis","url":"https://athenaaegissystems.com/","applicationCategory":"ProductivityApplication","operatingSystem":"Windows, Android","description":"A local-first AI assistant in development for Windows and Android, designed to run a Qwen model on your own device: Qwen4-35B-A3B on capable Windows PCs, Qwen3.5-4B on lighter PCs and on Android. Aegis screens inputs, checks outputs and holds consequential actions for your confirmation.","publisher":{"@id":"https://athenaaegissystems.com/#org"},"image":"https://athenaaegissystems.com/assets/goddess/athena-social-card-v2.jpg"}
+    {"@type":"SoftwareApplication","name":"Athena","alternateName":"Athena + Aegis","url":"https://athenaaegissystems.com/","applicationCategory":"ProductivityApplication","operatingSystem":"Windows, Android","description":"A local-first AI assistant in development for Windows and Android, designed to run a Qwen model on your own device: Qwen3.5-4B for the current Windows bundle and Android Standard, Qwen3.5-0.8B for Android Lite and a planned Qwen4-35B-A3B option for capable Windows PCs. Aegis screens inputs, checks outputs and holds consequential actions for your confirmation.","publisher":{"@id":"https://athenaaegissystems.com/#org"},"image":"https://athenaaegissystems.com/assets/goddess/athena-social-card-v2.jpg"}
   ]}
   </script>
   <link rel="stylesheet" href="./sanctuary.css?v=8">
@@ -102,7 +102,7 @@
         <div class="obelisk-copy">
           <p class="obelisk-eyebrow">Windows &amp; Android</p>
           <h2 id="obelisk-home-title">Your living workspace.</h2>
-          <p>Keep conversations, files and tools within reach while you work. These screenshots show the app in development, before the local model loads.</p>
+          <p>Six stars around Athena open Tools, Sessions, Files, Photos, Memory and Skills. These December 11 previews show an earlier build, before the star shortcuts were added.</p>
           <a class="obelisk-primary" href="./terminal-preview.html">Browse all four views <span aria-hidden="true">↗</span></a>
         </div>
         <div class="obelisk-teaser-grid">
@@ -157,8 +157,8 @@
         <p>See which local model is planned for your hardware. Both editions are still in development.</p>
       </div>
       <div class="edition-portal-grid" id="platforms">
-        <a class="edition-portal" href="./editions.html#desktop"><span>WINDOWS / PLANNED</span><strong>Qwen4-35B-A3B</strong><small>Capable PCs · Qwen3.5-4B on lighter PCs · Aegis included · validation pending</small><i aria-hidden="true">↗</i></a>
-        <a class="edition-portal" href="./editions.html#mobile"><span>ANDROID / PLANNED</span><strong>Qwen3.5-4B</strong><small>Aegis included · Uses the phone’s AI processor where available · device testing pending</small><i aria-hidden="true">↗</i></a>
+        <a class="edition-portal" href="./editions.html#desktop"><span>WINDOWS / PLANNED</span><strong>Qwen4-35B-A3B</strong><small>Capable PCs · Qwen3.5-4B on lighter PCs · Current test bundle uses 4B</small><i aria-hidden="true">↗</i></a>
+        <a class="edition-portal" href="./editions.html#mobile"><span>ANDROID / PLANNED</span><strong>Qwen3.5-4B</strong><small>Aegis included · Standard on Snapdragon Hexagon · Lite with Qwen3.5-0.8B on CPU</small><i aria-hidden="true">↗</i></a>
       </div>
       <p><a class="world-text-link" href="./editions.html">Compare device requirements <span aria-hidden="true">↗</span></a></p>
     </section>
@@ -245,10 +245,10 @@
       <div class="world-section-head reveal"><div><p class="world-kicker">FAQ</p><h2 id="faq-title">Common <em>questions.</em></h2></div><p>Check launch plans, security and device support.</p></div>
       <div class="world-faq reveal">
         <details><summary>Is Athena available to purchase and install immediately?<span aria-hidden="true">+</span></summary><p>Not yet. Athena is in development and sales are paused until the finished product launches, for a one-time price of $1.99. The Python framework is in private developer preview; when sales open, installation access will be confirmed personally rather than delivered as an instant public download.</p></details>
-        <details><summary>Is the digital goddess a live, fully animated AI?<span aria-hidden="true">+</span></summary><p>The new character is designed as a lightweight layered hologram. <a href="./experience.html">Meet Athena</a> offers browser narration and a written transcript. The <a href="./terminal-preview.html#preview-lab-title">app preview</a> shows real captures of the current interface in development, before the on-device model loads.</p></details>
+        <details><summary>Is the digital goddess a live, fully animated AI?<span aria-hidden="true">+</span></summary><p>The homepage portrait reacts to movement. In the apps, Athena’s mouth and glow follow her voice during playback. Mic motion is optional and reacts to sound without transcribing it. <a href="./experience.html">Meet Athena</a> offers browser narration and a written transcript. The <a href="./terminal-preview.html#preview-lab-title">app preview</a> shows real captures of the December 11 build, before the on-device model loads.</p></details>
         <details><summary>Can Aegis guarantee my system is secure?<span aria-hidden="true">+</span></summary><p>No. Aegis is defense in depth: pattern screens, instruction boundaries, action gates and output checks. No security tool should be described as invulnerable or a replacement for architecture and independent testing.</p></details>
         <details><summary>How do I integrate Athena with my software?<span aria-hidden="true">+</span></summary><p>Approved pilots use the private Python package and command-line interface with compatible providers. A public hosted API, automatic deployment, and production integrations are not generally available yet. <a href="./integration.html">Read the developer guide</a>.</p></details>
-        <details><summary>Are the Windows and Android editions released?<span aria-hidden="true">+</span></summary><p>Both editions are in development. The PC release is planned as a signed Windows installer intended to contain Athena, Aegis, a local Qwen model and its inference runtime: Qwen4-35B-A3B for capable PCs, Qwen3.5-4B for lighter ones. The Android edition runs Qwen3.5-4B, on the phone&#8217;s AI processor where the phone has one, with a smaller model for phones that need it. We will post download details after testing the release packages on supported devices.</p></details>
+        <details><summary>Are the Windows and Android editions released?<span aria-hidden="true">+</span></summary><p>Both editions are in development. The current test bundle for the planned signed Windows installer uses Qwen3.5-4B. We plan to offer Qwen4-35B-A3B for more powerful PCs. Android Standard requires compatible Snapdragon Hexagon hardware. Android Lite is a separate CPU package. <a href="./editions.html#mobile">Compare the Android packages</a> before choosing. Downloads will follow device testing and signing.</p></details>
       </div>
     </section>
 
@@ -262,7 +262,7 @@
             <label for="inquiry-name">Name or company</label><input id="inquiry-name" name="name" type="text" maxlength="120" placeholder="Your company or name" autocomplete="organization" required>
             <label for="inquiry-email">Email address</label><input id="inquiry-email" name="email" type="email" maxlength="160" placeholder="you@company.com" autocomplete="email" required>
             <label for="inquiry-plan">What interests you?</label>
-            <select id="inquiry-plan" name="plan"><option value="Athena One-Time Purchase">Athena One-Time Purchase</option><option value="Business Pilot">Business Pilot</option><option value="Developer">Developer Preview</option><option value="Aegis Security">Aegis Security</option><option value="Desktop Edition">Windows PC edition</option><option value="Android Edition">Android edition</option></select>
+            <select id="inquiry-plan" name="plan"><option value="Athena One-Time Purchase">Athena One-Time Purchase</option><option value="Business Pilot">Business Pilot</option><option value="Developer">Developer Preview</option><option value="Aegis Security">Aegis Security</option><option value="Desktop Edition">Windows PC edition</option><option value="Android Edition">Android edition</option><option value="Android Lite">Android Lite edition</option></select>
             <label for="inquiry-message">Your use case</label><textarea id="inquiry-message" name="message" maxlength="1400" rows="4" placeholder="Tell us what you're creating and what success looks like." required></textarea>
             <button class="world-button world-button-gold world-submit" type="submit">Prepare email draft</button>
             <div id="inquiry-draft" class="inquiry-draft" hidden>
@@ -273,7 +273,7 @@
                 <button type="button" class="world-button world-button-iron" id="inquiry-copy">Copy email</button>
               </div>
             </div>
-            <p id="inquiry-feedback" role="status" class="world-form-note">Prepare your draft here, then open your email app or copy it to send.</p>
+            <p id="inquiry-feedback" role="status" class="world-form-note">Preparing a draft stays on this page. Review it before sending from your email app. Leave out passwords and private files.</p>
           </form>
         </div>
       </div>

@@ -148,9 +148,9 @@ class SiteIntegrity(unittest.TestCase):
         self.assertNotIn("Developer Edition", script)
 
     def test_model_tiers_match_the_locked_plan(self):
-        # Kyle 2026-12-11 (docs/MODEL_POLICY.md in the Athena repo):
+        # Kyle 2026-12-12 (docs/MODEL_POLICY.md in the Athena repo):
         # capable PC = Qwen4-35B-A3B, lighter PC = Qwen3.5-4B, phone =
-        # Qwen3.5-4B (on the NPU where available), Qwen3.5-2B fallback.
+        # Qwen3.5-4B on Hexagon, separate 0.8B Lite on CPU.
         home = (ROOT / "index.html").read_text(encoding="utf-8")
         editions = (ROOT / "editions.html").read_text(encoding="utf-8")
         athena = (ROOT / "athena.html").read_text(encoding="utf-8")
@@ -159,8 +159,12 @@ class SiteIntegrity(unittest.TestCase):
         self.assertIn("href=\"./editions.html#mobile\"><span>ANDROID / PLANNED</span><strong>Qwen3.5-4B</strong><small>Aegis included", home)
         self.assertIn("ATHENA MOBILE</strong><small>Planned: Qwen3.5-4B + Aegis", athena)
         self.assertIn('<p class="edition-model">Qwen4-35B-A3B <span>planned for capable PCs · Qwen3.5-4B on lighter PCs', editions)
-        self.assertIn('<p class="edition-model">Qwen3.5-4B <span>planned model', editions)
-        self.assertIn("Qwen4-35B-A3B on capable Windows PCs, Qwen3.5-4B on lighter PCs and on Android", home)
+        self.assertIn('<p class="edition-model">Qwen3.5-4B <span>Standard · requires compatible Snapdragon Hexagon hardware', editions)
+        self.assertIn("Qwen3.5-4B for the current Windows bundle and Android Standard", home)
+        self.assertIn("Lite · runs on the CPU", editions)
+        for page in (home, athena, editions):
+            self.assertIn("Qwen3.5-0.8B", page)
+            self.assertNotIn("Qwen3.5-2B", page)
         # The superseded plans must not come back: 2B as the phone
         # model, 27B on PC, or one 4B for every PC.
         for name, text in (("index.html", home), ("editions.html", editions), ("athena.html", athena)):
@@ -196,8 +200,8 @@ class SiteIntegrity(unittest.TestCase):
         for fiction in ('gw-app', 'gw-orb', 'tides.md', 'Harbor study', 'goddess/stills/'):
             self.assertNotIn(fiction, preview)
         self.assertNotIn("$1.99/month", preview)
-        self.assertIn("Real current app interface captured in development, before the on-device model loads", preview)
-        self.assertIn("6 tools are available in the app today and 55 are planned", preview)
+        self.assertIn("Windows development preview captured before the on-device model loads", preview)
+        self.assertIn("This earlier build shows 6 available tools and 55 planned", preview)
 
     def test_sitemap_and_vector_art(self):
         ET.parse(ROOT / "sitemap.xml")

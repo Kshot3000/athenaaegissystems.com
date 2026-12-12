@@ -153,8 +153,8 @@ try {
       await img.scrollIntoViewIfNeeded();
       assert.ok(await img.evaluate(async image=>{await image.decode();return image.naturalWidth>0}));
     }
-    assert.match(await page.locator("#live-obelisk figcaption").innerText(),/Real current app interface captured in development, before the on-device model loads/);
-    assert.match(await page.locator("#app-tools figcaption").innerText(),/6 tools are available in the app today and 55 are planned/);
+    assert.match(await page.locator("#live-obelisk figcaption").innerText(),/Windows development preview captured before the on-device model loads/);
+    assert.match(await page.locator("#app-tools figcaption").innerText(),/This earlier build shows 6 available tools and 55 planned/);
     assert.match(await page.locator("main").innerText(),/Native app required/);
     assert.ok(!(await page.locator("main").innerText()).includes("tides.md"));
     const trigger = page.locator("#obelisk-windows .capture-link");
@@ -228,15 +228,19 @@ try {
     console.log("PASS mobile navigation toggle/Escape");
   }catch(err){failures.push("mobile navigation: "+err.message);console.log("FAIL mobile navigation",err.message.slice(0,400));}
   try {
-    for (const [card, interest, value] of [["desktop","windows","Desktop Edition"],["mobile","android","Android Edition"]]) {
+    for (const [card, interest, value] of [["desktop","windows","Desktop Edition"],["mobile","android-lite","Android Lite"],["mobile","android","Android Edition"]]) {
       await page.goto(ORIGIN+"/editions.html#"+card);
-      await page.locator("#"+card+" a.button").click();
+      await page.locator(`#${card} a[href$="?interest=${interest}#contact"]`).click();
       await page.waitForURL(url => url.searchParams.get("interest")===interest && url.hash==="#contact");
       await page.locator("#inquiry-form").waitFor({state:"visible"});
       assert.equal(await page.locator("#inquiry-plan").inputValue(),value);
     }
     await page.locator("#inquiry-name").fill("Browser QA");
     await page.locator("#inquiry-email").fill("qa@example.invalid");
+    await page.locator("#inquiry-message").fill("   ");
+    await page.locator("#inquiry-form button[type=submit]").click();
+    assert.ok(await page.locator("#inquiry-draft").isHidden());
+    assert.ok(await page.locator("#inquiry-message").evaluate(el=>el.validity.customError));
     await page.locator("#inquiry-message").fill("Android & Windows + accessibility");
     await page.locator("#inquiry-form button[type=submit]").click();
     const mail=new URL(await page.locator("#inquiry-mailto").getAttribute("href"));
