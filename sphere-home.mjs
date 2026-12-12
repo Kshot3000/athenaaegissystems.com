@@ -1,4 +1,6 @@
-import { mountSphere } from './athena-sphere.mjs?v=1';
+import { planetControls } from './planet-controls.mjs?v=1';
+let controls;
+import { mountSphere } from './athena-sphere.mjs?v=2';
 
 const scene = document.querySelector('.gw-hero-art');
 const button = document.querySelector('#athena-view');
@@ -6,8 +8,9 @@ const portraitLabel = scene.getAttribute('aria-label');
 const key = 'athena.site.portrait';
 const renderer = mountSphere(scene.querySelector('.cosmos'), (w,h) => {
   if (scene.dataset.view !== 'universe') return null;
+  const x=w/2, y=h*.46, radius=Math.min(w*.42,h*.445);
   return {
-    x:w/2, y:h*.47, radius:Math.min(w*.43,h*.48),
+    x,y,radius, ...controls.frame(x,y,radius),
     live:scene.dataset.motion === 'running' && !document.body.classList.contains('world-paused'),
   };
 });
@@ -15,11 +18,17 @@ const renderer = mountSphere(scene.querySelector('.cosmos'), (w,h) => {
 function selectView(portrait) {
   scene.dataset.view = portrait ? 'portrait' : 'universe';
   scene.setAttribute('aria-label', portrait ? portraitLabel :
-    'Athena as a floating blue sphere surrounded by gold Greek-key rings and orbiting jewels');
+    'Athena as a floating blue sphere surrounded by gold Greek-key rings and six orbiting planets');
   button.textContent = portrait ? 'Show orb' : 'Show portrait';
+  controls.show(!portrait);
   renderer.sync();
 }
 if (renderer) {
+  controls = planetControls(scene.parentElement, [
+    ['Athena','./athena.html'], ['Aegis','./aegis.html'],
+    ['App preview','./terminal-preview.html'], ['Editions','./editions.html'],
+    ['Pricing','#pricing'], ['FAQ','#faq']
+  ], renderer.sync);
   let portrait = false;
   try { portrait = localStorage.getItem(key) === 'true'; } catch { /* Optional preference. */ }
   selectView(portrait);

@@ -203,3 +203,29 @@ body:has(#capture-viewer[open]) {overflow:hidden}
   .orrery-hero-visual {padding-bottom:1.6rem}
   #athena-view {min-height:44px}
 }
+
+/* The moving targets only select. Navigation stays on a fixed control. */
+.solar-nav {position:absolute;inset:0;z-index:6;pointer-events:none}
+.solar-nav[hidden],.solar-nav button[hidden] {display:none}
+.solar-nav button {
+  appearance:none;margin:0;padding:0;border:0;border-radius:50%;background:transparent;box-shadow:none;
+  min-width:44px;height:44px;pointer-events:auto;cursor:pointer;touch-action:manipulation;
+  color:#deedff;font:500 22px/1 system-ui,sans-serif;
+}
+.solar-nav .solar-target {position:absolute;left:0;top:0;width:44px;transition:none;clip-path:circle(50%)}
+.solar-nav .solar-target:is(:hover,:focus-visible) {box-shadow:inset 0 0 0 2px #ffe7a6,inset 0 0 15px #ffdc8638}
+.solar-nav .solar-dock {
+  position:absolute;bottom:0;left:50%;transform:translateX(-50%);display:flex;align-items:center;
+  background:linear-gradient(#112b46ed,#041225f7);border:1px solid #6694b6;border-radius:32px;
+  box-shadow:0 4px 20px #020b1f5c,inset 0 1px #d2f4ff24;pointer-events:auto;
+}
+.solar-dock .solar-open {
+  width:126px;font:600 13px/1.2 system-ui,sans-serif;letter-spacing:.02em;
+  border-radius:20px;color:#ffe3a5;white-space:nowrap;
+}
+.solar-dock button:is(:hover,:focus-visible) {background:#30506f;color:#fff}
+.solar-dock button:focus-visible {outline:2px solid #ffdc85;outline-offset:-3px}
+.orrery-hero-visual {position:relative}
+.gw-hero-art[data-view=universe] + #athena-view {
+  top:0;bottom:auto;left:auto;right:0;transform:none;padding:.35rem .75rem;font-size:.72rem;z-index:7;
+}

@@ -59,7 +59,20 @@ try {
           const still = await sphere.evaluate(el => el.toDataURL());
           await page.evaluate(()=>new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve))));
           assert.ok(await sphere.evaluate((el,frame)=>el.toDataURL()===frame,still),"reduced motion is static");
+          const planets = page.locator(".solar-target");
+          const dock = page.locator(".solar-open");
+          assert.equal(await planets.count(),6);
+          await planets.nth(2).click();
+          assert.equal(await dock.innerText(),"App preview ↗");
+          assert.ok(await dock.evaluate(el=>el === document.activeElement));
+          await page.getByRole("button",{name:"Next planet"}).click();
+          assert.equal(await dock.innerText(),"Editions ↗");
+          await dock.press("ArrowLeft");
+          assert.equal(await planets.nth(2).getAttribute("aria-pressed"),"true");
+          await dock.press("Escape");
+          assert.equal(await dock.innerText(),"Explore planets");
           await toggle.click();
+          assert.ok(await dock.isHidden());
           assert.ok(await scene.locator(".gw-launch-figure").isVisible());
           await toggle.click();
           assert.ok(await sphere.isVisible());
@@ -111,6 +124,11 @@ try {
             await grid.evaluate(el=>el.scrollIntoView({block:"start",behavior:"instant"}));
             await page.screenshot({path:"qa-screenshots/pair-"+width+".png",animations:"disabled"});
           }
+        }
+        if (pathname === "index.html" && width === 390) {
+          await page.locator(".solar-target").nth(5).click();
+          await page.locator(".solar-open").click();
+          await page.waitForURL("**/index.html#faq",{timeout:3000});
         }
         console.log("PASS",pathname,width+"px");
       } catch(err) {
