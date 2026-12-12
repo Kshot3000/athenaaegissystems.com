@@ -8,8 +8,8 @@ export const HOOPS = [
   { radius:.45, bank:-.35, tilt:.4, keys:26, speed:-1 },
 ];
 export const ORBITS = [
-  { radius:.70, tilt:.66, bank:-.10, speed:1 },
-  { radius:.85, tilt:.76, bank:-.115, speed:.72 },
+  { radius:.70, tilt:.716, bank:-.10, speed:1 },
+  { radius:.85, tilt:.79, bank:-.115, speed:.72 },
   { radius:1, tilt:.86, bank:-.13, speed:.55 },
 ];
 
@@ -74,23 +74,24 @@ function clouds(canvas) {
     const x=(i+.5)*2/n-1, y=(j+.5)*2/n-1;
     const radius=x*x+y*y;
     if (radius>1) continue;
-    const z=sqrt(1-radius), u=x/(z+.84), v=y/(z+.84);
-    const bow=v+.08*sin(u*5)-.11*u;
-    const vortex=mist(3*u+5,3*bow);
-    const billow=mist(u*4+vortex*2.9,bow*6+vortex*3.5);
-    const curl=mist(u*6-billow*1.7,bow*13+billow*3.5);
-    const cloud=.53*billow+.34*curl+.13*vortex;
-    const height=.41-bow*1.28+.94*(cloud-.5);
-    const lum=min(1,max(0,height));
-    const frost=smooth(min(1,max(0,(height-.43)*2.1)));
-    const rim=(1-z)**3, lower=max(0,y);
-    const flash=max(0,-x*.45-y*.71+z*.54)**12;
-    const thread=max(0,1-abs(bow+.265-cloud*.47)*7);
-    const edge=38*thread*curl+46*flash;
+    // Project the noise onto the visible hemisphere. Warped ridges
+    // form bright plasma filaments with a dark cobalt falloff.
+    const z=sqrt(1-radius), u=x/(z+.74), v=y/(z+.74);
+    const q=v+.34*u+.16*sin(4*u+v*3);
+    const swirl=mist(u*3+15,q*4);
+    const detail=mist(u*4+swirl*3,q*6+swirl*4);
+    const curl=mist(u*6-detail*2,q*10+detail*4);
+    const field=.46*swirl+.32*detail+.22*curl;
+    const vein=1-abs(sin(14*field+q*5));
+    const band=Math.exp(-((q+field*.4-.14)**2)*9);
+    const filament=(vein**3*.84+vein**10*.42)*(.26+.74*band);
+    const depth=z**1.6;
+    const glow=band*(.4+field)*.57+filament;
+    const edge=(1-z)**2;
     const k=(j*n+i)*4;
-    d[k]=3+29*lum+196*frost+edge+91*rim;
-    d[k+1]=42+118*lum+85*frost+edge+132*rim+43*lower+22*curl;
-    d[k+2]=157+92*lum+28*frost+edge+110*rim+60*cloud;
+    d[k]=4+26*depth+144*glow**2+78*edge;
+    d[k+1]=22+61*depth+143*glow+151*edge;
+    d[k+2]=79+132*depth+113*glow+154*edge;
     d[k+3]=255;
   }
   c.putImageData(pixels,0,0);
@@ -105,7 +106,7 @@ function drawCore(c, texture, t, size, state, energy) {
   light(c,0,0,1.61,tint,.73+energy*.24);
   light(c,0,0,1.18,'79,224,255',.83);
   c.beginPath(); c.arc(0,0,1,0,tau); c.clip();
-  c.save(); c.rotate(.085*sin(t*.39));
+  c.save(); c.rotate(.21*sin(t*.39));
   c.drawImage(texture,-1.007,-1.007,2.014,2.014); c.restore();
   // Layered translucent caustics. The opposing wave fronts move
   // independently so the horizon folds, instead of spinning like a logo.
@@ -133,7 +134,14 @@ function drawCore(c, texture, t, size, state, energy) {
       }
     }
   }
-  light(c,-.29,-.42,.79,'255,255,255',.58);
+  light(c,0,0,.58,tint,.88);
+  light(c,0,0,.29,'229,255,255',.79+energy*.2);
+  // A thin equatorial flare stays locked to the source as the shell turns.
+  c.save();c.rotate(-.115);c.scale(1,.049);
+  light(c,0,0,.78,'161,246,255',.84);
+  c.restore();
+  light(c,0,0,.086,'255,255,243',1);
+  light(c,-.37,-.54,.36,'191,243,255',.56);
   light(c,.28,.63,.55,'14,170,255',.74);
   const rng=random(812);
   for(let i=0;i<110;i++){
@@ -146,6 +154,91 @@ function drawCore(c, texture, t, size, state, energy) {
   ]));
   c.beginPath();c.arc(0,0,.988,0,tau);
   c.strokeStyle=alert?'#ffb580':hearing?'#93ffef':'#e2ffff';c.lineWidth=.015;c.stroke();
+  c.restore();
+}
+
+// A latitude on the spherical collector, turned about its polar axis.
+// Positive z faces the viewer. Both hemispheres share a slight nod.
+export function shellPoint(radius, latitude, longitude, inclination) {
+  const row=radius*cos(latitude);
+  const depth=row*sin(longitude), height=radius*sin(latitude);
+  return {
+    x:row*cos(longitude),
+    y:height*cos(inclination)+depth*sin(inclination),
+    z:depth*cos(inclination)-height*sin(inclination)
+  };
+}
+
+// Broken courses of collector tiles move over one sphere. As the
+// aperture turns toward us the tiles feather away, exposing the source.
+function collectors(c, size, t, pulse, front) {
+  c.save();
+  c.rotate(-.39+.12*sin(t*.22));
+  const incline=.18*sin(t*.43+.72);
+  const radius=size+.027;
+  const trim=stops(c.createLinearGradient(-radius,0,radius,0),[
+    [0,'#895630'],[.19,'#ffe79e'],[.27,'#fffde5'],[.43,'#ae671f'],
+    [.6,'#ffce66'],[.79,'#fff7bf'],[1,'#b6743e']
+  ]);
+  const glass=stops(c.createRadialGradient(0,0,radius*.45,0,0,radius),[
+    [0,'#0457a3'],[.45,'#073974'],[.75,'#001632'],[.96,'#075082'],[1,'#8dfaff']
+  ]);
+  for(let row=-5;row<=5;row++) {
+    const n=[24,24,24,20,16,10][abs(row)];
+    const step=tau/n, angle=t*(.105+.007*row)+row*.53;
+    const lat=row*.266;
+    const at=(latitude,a)=>shellPoint(radius,latitude,a,incline);
+    for(let i=0;i<n;i++) {
+      const mid=angle+step*i;
+      const centre=at(lat,mid);
+      const depth=centre.z/radius;
+      if ((depth>=0)!==front || abs(depth)>.79 || (i+row*3)%5===0) continue;
+      const strength=min(1,max(0,(.79-abs(depth))/.31));
+      const alpha=front?strength:.6*strength;
+      c.globalAlpha=alpha;
+      const half=.111+.013*pulse;
+      const start=mid-step*.445, end=mid+step*.445;
+      const a=at(lat-half,start), b=at(lat-half,end);
+      const d=at(lat+half,start), e=at(lat+half,end);
+      const m=at(lat,end),f=at(lat,start);
+      const l=at(lat-half,mid),h=at(lat+half,mid);
+      function arc(from,to,via) {
+        c.quadraticCurveTo(2*via.x-(from.x+to.x)/2,2*via.y-(from.y+to.y)/2,to.x,to.y);
+      }
+      c.beginPath();c.moveTo(a.x,a.y);
+      arc(a,b,l);arc(b,e,m);arc(e,d,h);arc(d,a,f);c.closePath();
+      c.fillStyle=glass;c.fill();
+      const specular=max(0,(-centre.x*.53-centre.y*.68+centre.z*.51)/radius)**24;
+      if(specular>.01) {
+        c.globalAlpha=alpha*specular*.84;c.fillStyle='#bafaff';c.fill();c.globalAlpha=alpha;
+      }
+      c.lineWidth=.0034;c.strokeStyle=trim;c.stroke();
+      if(front) {
+        c.beginPath();c.moveTo(f.x,f.y);arc(f,m,centre);
+        c.lineWidth=.002;c.strokeStyle='#87cdff98';c.stroke();
+        if((i+row)%3===0) {
+          disc(c,l.x,l.y,.007,trim);
+          disc(c,l.x,l.y,.0038,'#fff');
+        }
+      }
+    }
+  }
+  c.restore();
+}
+
+// Project the occlusion onto the core slightly below the metal. The
+// curved contact shadow separates the near rings at their crossing.
+function ringShade(c, rings, size) {
+  c.save();
+  c.beginPath();c.arc(0,0,size,0,tau);c.clip();
+  for(const ring of rings){
+    c.save();
+    c.translate(.004,.016);c.rotate(ring.bank);
+    c.beginPath();c.ellipse(0,0,ring.radius,ring.radius*ring.tilt,0,0,PI);
+    c.lineWidth=.062;c.strokeStyle='#00123544';c.stroke();
+    c.lineWidth=.043;c.strokeStyle='#000a2e88';c.stroke();
+    c.restore();
+  }
   c.restore();
 }
 
@@ -268,49 +361,37 @@ function drawShortcut(c, p, selected) {
   c.restore();
 }
 
-// Bake two sheets of fine grains once, then shear them around the
-// orbit at different speeds. Project through the same plane as the
-// controls so the narrow streaks follow the tracks on any display.
-function grains(makeCanvas, seed, spread) {
-  const n=640, sheet=makeCanvas(n), c=sheet.getContext('2d');
-  const rng=random(seed);
-  c.translate(n/2,n/2);
-  for(let i=0;i<2550;i++) {
-    const a=tau*rng();
-    const offset=(rng()+rng()+rng()-1.5)*spread;
-    const r=280*(1+offset);
-    const x=r*cos(a),y=r*sin(a);
-    const intensity=.52+.25*sin(4*a+seed)+.18*cos(11*a-seed);
-    const size=.44+1.3*rng()**4;
-    c.globalAlpha=(.32+.65*rng())*intensity;
-    c.fillStyle=i%5===0?'#ffdb90':i%3===0?'#82dfff':'#effaff';
-    c.fillRect(x,y,size,size);
-    // Small concentrations of reflective grains leave breaks in the haze.
-    if (i%87===0) {
-      c.fillStyle='#e4f7ff';
-      c.globalAlpha=.74;
-      c.fillRect(x-.5,y-.5,2,2);
-      light(c,x+.5,y+.5,5,'148,218,255',.52);
-    }
+// Bake the diffuse bands into the sky. Only the nearer, reflective
+// grains need a new projection on each frame.
+function dustBand(c, orbit, index) {
+  c.save();c.rotate(orbit.bank);c.scale(orbit.radius,orbit.radius*orbit.tilt);
+  const tint=index===1?'#ffe4b0':'#89caff';
+  disc(c,0,0,1.09,stops(c.createRadialGradient(0,0,.91,0,0,1.09),[
+    [0,tint+'00'],[.4,tint+'0e'],[.5,tint+'22'],[.59,tint+'0b'],[1,tint+'00']
+  ]));
+  const rng=random(421+index);
+  for(let i=0;i<3200;i++) {
+    const a=tau*rng(),r=1+(rng()+rng()+rng()-1.5)*.082;
+    const w=.0018+.004*rng()**4;
+    c.fillStyle=i%7===0?'#ffdb9057':'#9ad8ff45';
+    c.fillRect(r*cos(a),r*sin(a),w,w);
   }
-  return sheet;
+  c.restore();
 }
 
-function dustLane(c, orbit, index, dust, seconds) {
-  const r=orbit.radius;
-  c.save();
-  c.rotate(orbit.bank);c.scale(1,orbit.tilt);
-  const tint=index===1?'#ffe4b0':'#89caff';
-  disc(c,0,0,r*1.09,stops(c.createRadialGradient(0,0,r*.91,0,0,r*1.09),[
-    [0,tint+'00'],[.4,tint+'09'],[.5,tint+'18'],[.59,tint+'0a'],[1,tint+'00']
-  ]));
-  for(const [layer,sheet] of dust.entries()){
-    const half=r*sheet.width/560;
-    c.save();
-    c.rotate(index*2.43+seconds*orbit.speed*(layer===0?.101:.073));
-    c.globalAlpha=layer===0?.92:.62;
-    c.drawImage(sheet,-half,-half,2*half,2*half);
-    c.restore();
+function dustLane(c, orbit, index, seconds) {
+  const rng=random(88+index);
+  c.save();c.rotate(orbit.bank);c.scale(orbit.radius,orbit.radius*orbit.tilt);
+  for (let layer=0;layer<2;layer++) {
+    c.beginPath();
+    const drift=seconds*orbit.speed*(layer===0?.101:.073);
+    for(let i=0;i<(layer===0?460:66);i++) {
+      const a=tau*rng()+drift;
+      const r=1+(rng()+rng()-1)*(layer===0?.045:.015);
+      const w=.002+rng()**3*.004+layer*.0026;
+      c.rect(r*cos(a),r*sin(a),w,w);
+    }
+    c.fillStyle=layer===0?'#c3e4ff7c':'#ffedbcd9';c.fill();
   }
   c.restore();
 }
@@ -383,32 +464,37 @@ function sky(c) {
 export function spherePainter(canvas, makeCanvas) {
   const c=canvas.getContext('2d');
   if (!c) return null;
-  let texture, stars, dust;
+  let texture, stars, backdrop;
   return function paint({x,y,radius,t=0,state='idle',energy=0,map=false,rotate=true,orbits=ORBITS,active=-1,orbitTime=t,onPositions}) {
     const pixelRadius=radius;
     if(!texture) texture=clouds(makeCanvas(pixelRadius<200?192:316));
-    if(!stars) {
+    const view=orbits.map(o=>[o.radius,o.bank,o.tilt.toFixed(2)].join(',')).join('/');
+    if (!stars || backdrop!==view) {
+      backdrop=view;
       stars=makeCanvas(min(1400,max(400,Math.ceil(pixelRadius*2.5))));
       const s=stars.getContext('2d'), unit=stars.width/2.6;
       s.setTransform(unit,0,0,unit,stars.width*.5,stars.width*.5); sky(s);
+      orbits.forEach((o,i)=>dustBand(s,o,i));
     }
     c.clearRect(0,0,canvas.width,canvas.height);
     c.save();c.translate(x,y);c.scale(radius,radius);
     c.drawImage(stars,-1.3,-1.3,2.6,2.6);
     const clock=rotate?t:0;
-    const {rings,size}=pulsePose(clock,energy);
+    const {rings,size,pulse}=pulsePose(clock,energy);
     const time=rotate?orbitTime:0;
     const points=map?[]:shortcutPositions(orbits,time);
     const lift=map?0:.014*sin(clock*1.13);
-    if (!dust) dust=[grains(makeCanvas,163,.023),grains(makeCanvas,459,.085)];
     orbits.forEach((orbit,i)=>{
-      dustLane(c,orbit,i,dust,clock);
+      dustLane(c,orbit,i,clock);
       orbitGuide(c,orbit,i,map?null:time);
     });
     c.save();c.translate(0,lift);
     c.save();c.scale(size/CORE,size/CORE);corona(c,clock);c.restore();
+    collectors(c,size,clock,pulse,false);
     rings.forEach(ring=>drawHalf(c,ring,false,ring.bank,clock));
     drawCore(c,texture,state==='thinking'?clock*1.5:clock,size,state,energy);
+    collectors(c,size,clock,pulse,true);
+    ringShade(c,rings,size);
     rings.forEach(ring=>drawHalf(c,ring,true,ring.bank,clock));
     c.restore();
     for(const point of points)drawShortcut(c,point,active===point.id);
