@@ -94,7 +94,7 @@ try {
           assert.equal(violations.length,0,pathname+" automated accessibility findings");
         }
         if ((width===390||width===1440)&&["index.html","terminal-preview.html","editions.html"].includes(pathname)){
-          const images=page.locator("img[src*='assets/app-20261211/']");
+          const images=page.locator("img[src*='assets/app-20261212/']");
           assert.ok(await images.count()>=3);
           for(const img of await images.all()){
             await img.scrollIntoViewIfNeeded();
@@ -148,13 +148,13 @@ try {
     await page.goto(ORIGIN+"/terminal-preview.html",{waitUntil:"load"});
     // 2026-12-11: real captures only — no scripted prototype, orbs or fiction.
     assert.equal(await page.locator(".gw-app,.gw-orb,#gw-voice,#gw-look,#gw-form").count(),0);
-    assert.ok(await page.locator("img[src*='assets/app-20261211/']").count()>=4);
-    for(const img of await page.locator("img[src*='assets/app-20261211/']").all()){
+    assert.ok(await page.locator("img[src*='assets/app-20261212/']").count()>=4);
+    for(const img of await page.locator("img[src*='assets/app-20261212/']").all()){
       await img.scrollIntoViewIfNeeded();
       assert.ok(await img.evaluate(async image=>{await image.decode();return image.naturalWidth>0}));
     }
-    assert.match(await page.locator("#live-obelisk figcaption").innerText(),/Windows development preview captured before the on-device model loads/);
-    assert.match(await page.locator("#app-tools figcaption").innerText(),/This earlier build shows 6 available tools and 55 planned/);
+    assert.match(await page.locator("#live-obelisk figcaption").innerText(),/Desktop layout captured in a browser with no model running/);
+    assert.match(await page.locator("#app-tools figcaption").innerText(),/This browser preview shows 16 available tools and 55 planned/);
     assert.match(await page.locator("main").innerText(),/Native app required/);
     assert.ok(!(await page.locator("main").innerText()).includes("tides.md"));
     const trigger = page.locator("#obelisk-windows .capture-link");

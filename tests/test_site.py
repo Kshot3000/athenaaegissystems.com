@@ -130,7 +130,7 @@ class SiteIntegrity(unittest.TestCase):
         # 2026-12-11: Aegis is the flaming Spartan shield, not a warrior,
         # and the app imagery is real captures, not prototype stills.
         self.assertIn("assets/aegis-flaming-shield.webp", home)
-        self.assertIn("assets/app-20261211/desktop-main.webp", home)
+        self.assertIn("assets/app-20261212/desktop-main.webp", home)
         self.assertIn("athena-water.webp", scenery)
         for warrior in ("aegis-cybernetic", "aegis-spartan-patrol", "aegis-fire.webp", "aegis-spartan-guardian"):
             self.assertNotIn(warrior, home + scenery)
@@ -193,15 +193,15 @@ class SiteIntegrity(unittest.TestCase):
             for ref in parser.refs:
                 self.assertNotRegex(ref, r"athena-constellation-(windows|android|developer|aegis|reduced)|(?:athena|aegis)-(?:pc|mobile)-(?:concept|terminal|transparent)|athena-aegis-platform-promo")
         preview = (ROOT / "terminal-preview.html").read_text()
-        for token in ('assets/app-20261211/desktop-main.webp', 'assets/app-20261211/phone-main.webp',
-                      'assets/app-20261211/desktop-tools.webp', 'assets/app-20261211/desktop-conversation.webp'):
+        for token in ('assets/app-20261212/desktop-main.webp', 'assets/app-20261212/phone-main.webp',
+                      'assets/app-20261212/desktop-tools.webp', 'assets/app-20261212/desktop-conversation.webp'):
             self.assertIn(token, preview)
         # No scripted prototype, floating orbs or fictional data may return.
         for fiction in ('gw-app', 'gw-orb', 'tides.md', 'Harbor study', 'goddess/stills/'):
             self.assertNotIn(fiction, preview)
         self.assertNotIn("$1.99/month", preview)
-        self.assertIn("Windows development preview captured before the on-device model loads", preview)
-        self.assertIn("This earlier build shows 6 available tools and 55 planned", preview)
+        self.assertIn("Desktop layout captured in a browser with no model running", preview)
+        self.assertIn("This browser preview shows 16 available tools and 55 planned", preview)
 
     def test_sitemap_and_vector_art(self):
         ET.parse(ROOT / "sitemap.xml")
@@ -219,10 +219,13 @@ class SiteIntegrity(unittest.TestCase):
         import re
         for page in self.pages:
             text = (ROOT / page).read_text(encoding="utf-8")
+            self.assertNotIn("assets/app-20261211/", text, page)
             self.assertNotIn("goddess/stills/", text, page)
             self.assertNotIn("prerecorded voice samples", text, page)
-            for ref in re.findall(r"(?:assets/app-20261211/[a-z0-9-]+\.webp|assets/aegis-flaming-shield\.webp|goddess-workspace\.(?:css|js)|guardian\.css|living-realms\.css)[^\"' )]*", text):
-                self.assertTrue(ref.endswith("?v=20261211-real-app"), f"{page}: {ref}")
+            for ref in re.findall(r"(?:assets/app-20261212/[a-z0-9-]+\.webp|assets/aegis-flaming-shield\.webp|goddess-workspace\.(?:css|js)|guardian\.css|living-realms\.css)[^\"' )]*", text):
+                version = "20261212-stars" if ref.startswith("assets/app-20261212/") else "20261211-real-app"
+                self.assertTrue(ref.endswith("?v=" + version), f"{page}: {ref}")
+                self.assertTrue((ROOT / ref.split("?")[0]).is_file(), ref)
 
 
 if __name__ == "__main__":
