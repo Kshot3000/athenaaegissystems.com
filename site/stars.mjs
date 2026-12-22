@@ -51,10 +51,10 @@ vec4 spot(vec4 home,int i,out float light,out vec3 lock_){
  lock.z-=.05*fall;lock+=(vec3(luck.x,fract(luck.x*17.),fract(luck.x*41.))-.5)*vec3(.0024,.0024,.006);
  at=mix(headed(swayed(at,own),own),headed(lock,vec2(.505,mix(.09,.17,down))),hair);
    light=mix(light,home.w*(1.+1.1*energy)*smoothstep(.34,.60,down)*(1.-smoothstep(.62,1.,down))*.7,hair);lock_=vec3(hair,which,mix(1.,.62,step(uv.y,.150)));
-   // Few stars before her head once she is awake, and fewest over her features, so she reads clearly.
+   // Once she is awake, stars fill her hair and crown. Fewer lie over her features, so she reads clearly.
    float still=(1.-hair)*wake;
-   light*=1.-.90*still*(1.-smoothstep(.7,1.35,length((uv-vec2(.503,.098))/.040)));
-   light*=1.-.62*still*(1.-smoothstep(.135,.165,uv.y))*step(.43,uv.x);
+   light*=1.-.50*still*(1.-smoothstep(.7,1.35,length((uv-vec2(.503,.098))/.040)));
+   light*=1.+.35*still*(1.-smoothstep(.135,.165,uv.y))*step(.43,uv.x);
   }
   at=turn[i]*at;at.y+=kind[i].w;
  }else{
@@ -323,7 +323,7 @@ export async function createSpace(canvas, { count, detail = 1 }) {
       gl.uniformMatrix3fv(body.at("turn"), false, turn);
       gl.uniform4f(body.at("place"), middle.x / width * 2 - 1, 1 - middle.y / height * 2, tall / width * 2, tall / height * 2);
       gl.uniform3f(body.at("lens"), STATUE.eye, bob, 0); gl.uniform3fv(body.at("tint"), tint); gl.uniform2f(body.at("fade"), ...fade);
-      gl.uniform3f(body.at("key"), -.42, .5, .757); gl.uniform3f(body.at("star"), (star.x - middle.x) / tall, (middle.y - star.y) / tall, .24);
+      gl.uniform3f(body.at("key"), -.24, .40, .885); gl.uniform3f(body.at("star"), (star.x - middle.x) / tall, (middle.y - star.y) / tall, .24);
       for (const [name, value] of Object.entries({ time: seconds, energy, swirl: 0, fault: 0, ward: 0, inward: 0, wake, glow: .85 + 2.2 * energy, voice: Math.min(1, voice), lids: face.lids, lifted: Math.max(...arms) })) gl.uniform1f(body.at(name), value);
       hold(body, { face, arms }, seconds); gl.uniform2f(body.at("gaze"), face.gaze.x, face.gaze.y);
       gl.enable(gl.DEPTH_TEST); gl.depthMask(true); gl.drawElements(gl.TRIANGLES, mesh.cells.length, gl.UNSIGNED_SHORT, 0); gl.disable(gl.DEPTH_TEST);
