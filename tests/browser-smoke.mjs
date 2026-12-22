@@ -1,344 +1,88 @@
-// Browser-only smoke suite; run in GitHub Actions (not in the static site).
-import { chromium } from "playwright";
-import { spawn } from "node:child_process";
-import { mkdir, readFile } from "node:fs/promises";
+/** Drives the real page in Chromium: the drawing, the globe, chess, phone width and the plain fallback. */
+import { createServer } from "node:http";
+import { readFile } from "node:fs/promises";
+import { extname, join, normalize } from "node:path";
 import { createRequire } from "node:module";
+import { execSync } from "node:child_process";
 import assert from "node:assert/strict";
-const ORIGIN = "http://127.0.0.1:8874";
-const pages = ["index.html","athena.html","aegis.html","experience.html","editions.html","integration.html","legal.html","terminal-preview.html","404.html"];
-const failures = [];
-const axeScript = createRequire(import.meta.url).resolve("axe-core/axe.min.js");
-const server = spawn("python3", ["-m","http.server","8874","--bind","127.0.0.1"], {stdio:"ignore"});
-const sleep = ms => new Promise(resolve => setTimeout(resolve,ms));
-let browser;
-try {
-  for (let attempt=0; attempt<30; attempt++) {
-    try { const response=await fetch(ORIGIN+"/index.html"); if(response.ok) break; } catch { /* server starting */ }
-    await sleep(200);
-  }
-  await mkdir("qa-screenshots",{recursive:true});
-  browser = await chromium.launch({headless:true,channel:"chrome"});
-  for (const width of [320,360,390,768,960,1024,1440]) {
-    const context = await browser.newContext({
-      viewport: {width,height:width>=1024?900:width>=768?1024:844},
-      reducedMotion:"reduce", deviceScaleFactor:1
-    });
-    await context.route(/^https:\/\/fonts\.(googleapis|gstatic)\.com\//,route=>route.abort());
-    for(const pathname of pages) {
-      const page=await context.newPage();
-      const errors=[];
-      page.on("pageerror", error => errors.push(error.message));
-      try {
-        const response = await page.goto(ORIGIN+"/"+pathname,{waitUntil:"load",timeout:18000});
-        assert.equal(response.status(),200,pathname+" must load");
-        const audit = await page.evaluate(() => {
-          const images=[...document.images].filter(img=>img.complete && !img.naturalWidth).map(img=>img.getAttribute("src"));
-          return {
-            width:innerWidth, scrollWidth:document.documentElement.scrollWidth,
-            h1:document.querySelectorAll("h1").length,
-            main:document.querySelectorAll("main").length,
-            images
-          };
-        });
-        assert.equal(audit.h1,1,pathname+" has one H1");
-        assert.equal(audit.main,1,pathname+" has main");
-        assert.equal(audit.images.length,0,pathname+" missing images "+audit.images.join(","));
-        assert.ok(audit.scrollWidth<=width+5,pathname+" horizontal overflow "+audit.scrollWidth+" vs "+width);
-        assert.deepEqual(errors,[],pathname+" uncaught JS");
-        if (pathname === "index.html") {
-          const scene = page.locator(".gw-hero-art");
-          assert.equal(await page.locator("#athena-view,#athena-framing,.cosmos,.solar-nav").count(),0);
-          assert.equal(await scene.getAttribute("data-view"),"portrait");
-          assert.equal(await scene.getAttribute("data-frame"),"close");
-          const stars=page.locator(".portrait-stars .star-shortcut");
-          assert.equal(await stars.count(),6);
-          assert.equal(await stars.nth(2).getAttribute("aria-label"),"App preview");
-          assert.equal(await stars.nth(2).innerText(),"Preview");
-          assert.deepEqual(await stars.evaluateAll(els=>els.map(el=>el.getAttribute("href"))),
-            ["./athena.html","./aegis.html","./terminal-preview.html","./editions.html","#pricing","#faq"]);
-          for(const star of await stars.all()) {
-            const box=await star.boundingBox();
-            assert.ok(box && box.width>=44 && box.height>=44 && box.x>=-1 && box.x+box.width<=width+1);
-            assert.ok(await star.evaluate(el=>{
-              const b=el.getBoundingClientRect();
-              return el.contains(document.elementFromPoint(b.x+b.width/2,b.y+b.height/2));
-            }),"star clear of other controls");
-          }
-          assert.equal(await stars.first().locator(".star-light").evaluate(el=>getComputedStyle(el,"::before").animationName),"none");
-          assert.ok(await scene.locator(".gw-launch-figure").isVisible());
-          assert.equal(await scene.getAttribute("data-frame"),"close");
-          assert.equal(await scene.locator(".portrait-live").count(),0);
-          if(width===390||width===1440) {
-            await page.screenshot({path:"qa-screenshots/portrait-"+width+".png",animations:"disabled"});
-          }
-          await page.evaluate(()=>scrollTo(0,0));
-          const resources = await page.evaluate(() => performance.getEntriesByType("resource")
-            .map(entry => new URL(entry.name).pathname));
-          for (const asset of ["sanctuary-stage.webp","athena-launch.webp","constellation-meander.webp"])
-            assert.ok(resources.includes("/assets/goddess/source/" + asset), "homepage goddess loads " + asset);
-          assert.equal(await page.locator(".gw-hero-art .gw-halo").evaluate(el=>getComputedStyle(el).animationName),"none");
-        }
-        if((width===390||width===1440)&&["index.html","editions.html","terminal-preview.html","aegis.html"].includes(pathname)){
-          await page.screenshot({path:"qa-screenshots/"+pathname.replace(".html","")+"-"+width+".png",animations:"disabled"});
-        }
-        if(width===390 || width===1440) {
-          await page.addScriptTag({path:axeScript});
-          const violations=await page.evaluate(async () => {
-            const report = await window.axe.run(document, {runOnly:{type:"tag", values:["wcag2a","wcag2aa","wcag21a","wcag21aa"]}});
-            return report.violations.map(rule => ({
-              rule:rule.id,
-              nodes:rule.nodes.map(node=>[node.target.join(" "), node.any.map(check=>check.message).join(" ")]),
-            }));
-          });
-          for(const issue of violations) console.error("Accessibility",pathname,width,issue.rule,JSON.stringify(issue.nodes));
-          assert.equal(violations.length,0,pathname+" automated accessibility findings");
-        }
-        if ((width===390||width===1440)&&["index.html","terminal-preview.html","editions.html"].includes(pathname)){
-          const images=page.locator("img[src*='assets/app-20261212/']");
-          assert.ok(await images.count()>=3);
-          for(const img of await images.all()){
-            await img.scrollIntoViewIfNeeded();
-            assert.ok(await img.evaluate(async image=>{await image.decode();return image.naturalWidth>0}));
-          }
-          assert.equal(await page.locator("img[src*='athena-constellation-'],img[src*='-pc-concept'],img[src*='-mobile-concept'],.mode-visual").count(),0);
-        }
-        if (pathname === "index.html") {
-          const action = await page.locator(".orrery-hero-actions a").first().boundingBox();
-          assert.ok(action.y + await page.evaluate(()=>scrollY) + action.height <= page.viewportSize().height, "primary action above the fold");
-          for (const card of await page.locator("#why .realm-card").all()) {
-            const art = await card.locator(".realm-art").boundingBox();
-            const copy = await card.locator(".realm-card-content").boundingBox();
-            assert.ok(art.y + art.height <= copy.y + 1, "portrait clear of card text");
-          }
-          if ([390,960,1440].includes(width)) {
-            const grid = page.locator("#why .realm-grid");
-            await grid.scrollIntoViewIfNeeded();
-            for (const img of await grid.locator("img").all()) await img.evaluate(el=>el.decode());
-            // A tall screenshot stitched across scroll offsets can duplicate the sticky header.
-            await grid.evaluate(el=>el.scrollIntoView({block:"start",behavior:"instant"}));
-            await page.screenshot({path:"qa-screenshots/pair-"+width+".png",animations:"disabled"});
-          }
-        }
-        if (pathname === "index.html" && width === 390) {
-          await page.locator(".star-shortcut").last().press("Enter");
-          await page.waitForURL("**/index.html#faq",{timeout:3000});
-          await page.evaluate(()=>{
-            localStorage.setItem("athena.site.framing","full");
-            localStorage.setItem("athena.site.portrait","false");
-          });
-          await page.reload();
-          assert.equal(await page.locator(".gw-hero-art").getAttribute("data-frame"),"close");
-          assert.equal(await page.locator(".star-shortcut").count(),6);
-        }
-        console.log("PASS",pathname,width+"px");
-      } catch(err) {
-        failures.push(pathname+" / "+width+": "+String(err.message).slice(0,400));
-        console.log("FAIL",pathname,width+"px",String(err.message).slice(0,300));
-        try {await page.screenshot({path:"qa-screenshots/failed-"+pathname.replace(".html","")+"-"+width+".png",animations:"disabled"});}catch{}
-      } finally {await page.close();}
-    }
-    await context.close();
-  }
-  const context=await browser.newContext({viewport:{width:390,height:844},reducedMotion:"reduce"});
-  await context.route(/^https:\/\/fonts\.(googleapis|gstatic)\.com\//,route=>route.abort());
-  const page=await context.newPage();
-  const interactionErrors=[];
-  page.on("pageerror",error=>interactionErrors.push(error.message));
-  try{
-    await page.goto(ORIGIN+"/terminal-preview.html",{waitUntil:"load"});
-    // 2026-12-11: real captures only — no scripted prototype, orbs or fiction.
-    assert.equal(await page.locator(".gw-app,.gw-orb,#gw-voice,#gw-look,#gw-form").count(),0);
-    assert.ok(await page.locator("img[src*='assets/app-20261212/']").count()>=4);
-    for(const img of await page.locator("img[src*='assets/app-20261212/']").all()){
-      await img.scrollIntoViewIfNeeded();
-      assert.ok(await img.evaluate(async image=>{await image.decode();return image.naturalWidth>0}));
-    }
-    assert.match(await page.locator("#live-obelisk figcaption").innerText(),/Desktop layout captured in a browser with no model running/);
-    assert.match(await page.locator("#app-tools figcaption").innerText(),/This browser preview shows 16 available tools and 55 planned/);
-    assert.match(await page.locator("main").innerText(),/Native app required/);
-    assert.ok(!(await page.locator("main").innerText()).includes("tides.md"));
-    const trigger = page.locator("#obelisk-windows .capture-link");
-    const viewer = page.locator("#capture-viewer");
-    await trigger.focus();
-    await page.keyboard.press("Enter");
-    assert.ok(await viewer.isVisible());
-    await viewer.locator("[data-action=zoom]").click();
-    assert.ok(await viewer.locator(".viewer-stage").evaluate(el=>el.scrollWidth > el.clientWidth));
-    await viewer.locator("[data-action=next]").click();
-    assert.match(await viewer.locator("img").getAttribute("src"), /phone-main\.webp/);
-    assert.equal(await viewer.locator(".enlarged").count(),0);
-    await viewer.locator("img").evaluate(el=>el.decode());
-    await page.screenshot({path:"qa-screenshots/viewer-390.png"});
-    await page.keyboard.press("ArrowLeft");
-    assert.match(await viewer.locator("img").getAttribute("src"), /desktop-main\.webp/);
-    await page.keyboard.press("Escape");
-    assert.ok(!await viewer.isVisible());
-    assert.ok(await trigger.evaluate(el=>el===document.activeElement));
-    console.log("PASS real app captures, honest captions, no prototype fiction");
-  }catch(err){failures.push("real captures: "+err.message);console.log("FAIL real captures",err.message);}
-  try {
-    await page.emulateMedia({reducedMotion:"no-preference"});
-    await page.goto(ORIGIN+"/index.html",{waitUntil:"load"});
-    const portrait=page.locator(".gw-hero-art");
-    await page.waitForFunction(()=>document.querySelector(".gw-hero-art").dataset.motion==="running",null,{timeout:4000});
-    const glow=()=>page.locator(".portrait-stars .star-light").first()
-      .evaluate(el=>getComputedStyle(el,"::before").animationPlayState);
-    assert.equal(await glow(),"running");
-    await page.locator("#world-motion-toggle").click();
-    assert.equal(await glow(),"paused");
-    await page.locator("#world-motion-toggle").click();
-    assert.equal(await glow(),"running");
-    const glAvailable=await page.evaluate(()=>!!document.createElement("canvas").getContext("webgl"));
-    if(glAvailable) {
-      await portrait.locator(".portrait-live").waitFor({state:"visible",timeout:5000});
-      await page.mouse.move(135,194);
-      await page.waitForFunction(()=>document.querySelector(".gw-hero-art").hasAttribute("data-animated"),null,{timeout:4000});
-      await page.screenshot({path:"qa-screenshots/portrait-live.png"});
-    } else assert.ok(await portrait.locator(".gw-launch-figure").isVisible());
-    console.log("Portrait WebGL available",glAvailable);
-    await page.emulateMedia({reducedMotion:"reduce"});
-    await portrait.locator(".gw-launch-figure").waitFor({state:"visible",timeout:3500});
-    assert.equal(await page.locator("#athena-view,#athena-framing").count(),0);
-    await page.emulateMedia({reducedMotion:"no-preference"});
-    await page.goto(ORIGIN+"/aegis.html",{waitUntil:"load"});
-    const shield=page.locator(".guardian-portrait img");
-    assert.match(await shield.getAttribute("src"),/aegis-flaming-shield\.webp/);
-    assert.ok(await shield.evaluate(async image=>{await image.decode();return image.naturalWidth>0}));
-    assert.equal(await page.locator("img[src*='aegis-fire'],img[src*='aegis-cybernetic'],img[src*='spartan-patrol']").count(),0);
-    for (const [persona, art] of [["athena","athena-current.webp"],["aegis","aegis-flame.webp"]]) {
-      await page.goto(ORIGIN+"/"+persona+".html",{waitUntil:"load"});
-      const sky = await page.locator(".site-sky.elemental-scene").evaluate(element =>
-        getComputedStyle(element,"::before").backgroundImage);
-      assert.ok(sky.includes(art),sky);
-    }
-    console.log("PASS Aegis shield art and shared persona backgrounds");
-  } catch(err){failures.push("scene motion: "+err.message);console.log("FAIL scene motion",err.message);}
-  finally{await page.emulateMedia({reducedMotion:"reduce"});}
-  try{
-    await page.goto(ORIGIN+"/index.html",{waitUntil:"load"});
-    await page.locator(".nav-toggle").click();
-    assert.equal(await page.locator(".nav-toggle").getAttribute("aria-expanded"),"true");
-    await page.keyboard.press("Escape");
-    assert.equal(await page.locator(".nav-toggle").getAttribute("aria-expanded"),"false");
-    assert.ok(await page.locator(".nav-toggle").evaluate(el=>el===document.activeElement));
-    await page.locator(".nav-toggle").click();
-    await page.locator(".primary-nav a").last().focus();
-    await page.keyboard.press("Tab");
-    assert.equal(await page.locator(".nav-toggle").getAttribute("aria-expanded"),"false");
-    console.log("PASS mobile navigation toggle/Escape");
-  }catch(err){failures.push("mobile navigation: "+err.message);console.log("FAIL mobile navigation",err.message.slice(0,400));}
-  try {
-    for (const [card, interest, value] of [["desktop","windows","Desktop Edition"],["mobile","android-lite","Android Lite"],["mobile","android","Android Edition"]]) {
-      await page.goto(ORIGIN+"/editions.html#"+card);
-      await page.locator(`#${card} a[href$="?interest=${interest}#contact"]`).click();
-      await page.waitForURL(url => url.searchParams.get("interest")===interest && url.hash==="#contact");
-      await page.locator("#inquiry-form").waitFor({state:"visible"});
-      assert.equal(await page.locator("#inquiry-plan").inputValue(),value);
-    }
-    await page.locator("#inquiry-name").fill("Browser QA");
-    await page.locator("#inquiry-email").fill("qa@example.invalid");
-    await page.locator("#inquiry-message").fill("   ");
-    await page.locator("#inquiry-form button[type=submit]").click();
-    assert.ok(await page.locator("#inquiry-draft").isHidden());
-    assert.ok(await page.locator("#inquiry-message").evaluate(el=>el.validity.customError));
-    await page.locator("#inquiry-message").fill("Android & Windows + accessibility");
-    await page.locator("#inquiry-form button[type=submit]").click();
-    const mail=new URL(await page.locator("#inquiry-mailto").getAttribute("href"));
-    assert.equal(mail.protocol,"mailto:");
-    assert.match(mail.searchParams.get("subject"),/Android edition/);
-    assert.match(mail.searchParams.get("body"),/Android & Windows \+ accessibility/);
-    assert.ok(!page.url().includes("example.invalid"));
-    const draft=page.locator("#inquiry-draft-text");
-    await context.grantPermissions(["clipboard-read","clipboard-write"]);
-    await page.locator("#inquiry-copy").click();
-    await page.getByText("Email copied, including the recipient and subject.").waitFor();
-    assert.equal(await page.evaluate(()=>navigator.clipboard.readText()),await draft.inputValue());
-    await page.evaluate(()=>Object.defineProperty(navigator,"clipboard",{value:undefined,configurable:true}));
-    await page.locator("#inquiry-copy").click();
-    assert.ok(await draft.evaluate(el=>el.selectionStart===0 && el.selectionEnd===el.value.length));
-    await page.locator("#inquiry-message").fill("Revised draft");
-    assert.ok(await page.locator("#inquiry-draft").isHidden());
-    assert.equal(await page.locator("#inquiry-mailto").getAttribute("href"),null);
-    const faq=page.locator("#faq details").last();
-    await faq.locator("summary").click();
-    assert.match(await faq.locator("p").innerText(),/signed Windows installer/);
-    assert.equal(await page.locator("#pricing a[href*='stripe.com']").count(),0);
-    assert.equal(await page.locator("#pricing .purchase-card a").getAttribute("href"),"#contact");
-    console.log("PASS both edition inquiries, prepared email, clipboard and manual copy, FAQ and sales-paused pricing (no checkout link)");
-  } catch(err) {
-    failures.push("visitor access: "+err.message);
-    console.log("FAIL visitor access",err.message);
-    await page.screenshot({path:"qa-screenshots/failed-inquiry.png",animations:"disabled"});
-    const samples=await page.evaluate(async ()=>{
-      const target=document.getElementById("inquiry-copy");
-      if (!target) return {url:location.href};
-      const samples=[];
-      for (let i=0;i<3;i++) {
-        await new Promise(resolve=>requestAnimationFrame(resolve));
-        const bounds=target.getBoundingClientRect();
-        samples.push({top:bounds.top,height:bounds.height,width:bounds.width,scrollY,
-          pageHeight:document.documentElement.scrollHeight,transform:getComputedStyle(target).transform,
-          focus:document.activeElement.id,status:document.getElementById("inquiry-feedback").textContent});
-      }
-      return samples;
-    });
-    console.log("Inquiry layout at failure",JSON.stringify(samples));
-  }
-  try {
-    await page.goto(ORIGIN+"/integration.html");
-    const block=page.getByRole("region",{name:"Installation commands"});
-    await block.focus();
-    assert.ok(await block.evaluate(el=>el===document.activeElement));
-    await context.grantPermissions(["clipboard-read","clipboard-write"]);
-    const copy=page.getByRole("button",{name:"Copy installation commands"});
-    await copy.click();
-    await page.getByRole("button",{name:"Copied ✓"}).waitFor();
-    assert.equal(await page.evaluate(()=>navigator.clipboard.readText()),await block.locator("code").textContent());
-    await page.evaluate(()=>Object.defineProperty(navigator,"clipboard",{value:undefined,configurable:true}));
-    await page.getByRole("button",{name:"Copy verification commands"}).click();
-    assert.equal(await page.evaluate(()=>getSelection().toString()),await page.locator("#code-verify").textContent());
-    console.log("PASS keyboard access to commands, clipboard copy and manual selection");
-  } catch(err) {failures.push("developer guide: "+err.message);console.log("FAIL developer guide",err.message.slice(0,400));}
-  try {
-    await page.goto(ORIGIN+"/aegis.html");
-    await page.locator("[data-gate-example=safe]").click();
-    assert.equal(await page.locator("#gate-verdict").innerText(),"NO PATTERN FLAGGED");
-    assert.equal(await page.locator("[data-gate-example=safe]").getAttribute("aria-pressed"),"true");
-    await page.getByRole("link",{name:"Request an Aegis pilot"}).click();
-    await page.locator("#inquiry-form").waitFor({state:"visible"});
-    assert.equal(await page.locator("#inquiry-plan").inputValue(),"Aegis Security");
-    await page.goto(ORIGIN+"/experience.html");
-    await page.locator("[data-topic=integrations]").click();
-    assert.match(await page.locator("#script-body").innerText(),/sales remain paused/);
-    await page.locator("[data-topic=trust]").click();
-    assert.equal(await page.locator("#script-title").innerText(),"Trust must be earned.");
-    console.log("PASS Aegis example and pilot destination, Athena transcripts and pricing");
-  } catch(err) {failures.push("persona pages: "+err.message);console.log("FAIL persona pages",err.message);}
-  try {
-    const offline=await browser.newContext({viewport:{width:360,height:800},javaScriptEnabled:false});
-    const plain=await offline.newPage();
-    await plain.route(/^https:\/\/fonts\./,route=>route.abort());
-    await plain.goto(ORIGIN+"/index.html#contact");
-    assert.ok(await plain.locator("#primary-nav a[href='./editions.html']").isVisible());
-    assert.ok(await plain.locator("#inquiry-direct a[href^='mailto:']").isVisible());
-    assert.ok(await plain.locator("#inquiry-form").isHidden());
-    const notFound=await readFile("404.html","utf8");
-    await plain.route("**/missing/nested/page",route=>route.fulfill({status:404,contentType:"text/html",body:notFound}));
-    const response=await plain.goto(ORIGIN+"/missing/nested/page");
-    assert.equal(response.status(),404);
-    assert.equal(await plain.locator("header img").evaluate(el=>el.naturalWidth>0),true);
-    await plain.getByRole("link",{name:"Return home"}).click();
-    assert.equal(new URL(plain.url()).pathname,"/");
-    await offline.close();
-    console.log("PASS no-JavaScript navigation, direct inquiry and nested 404 recovery");
-  } catch(err) {failures.push("static fallback: "+err.message);console.log("FAIL static fallback",err.message.slice(0,400));}
-  if(interactionErrors.length) failures.push("browser exceptions: "+interactionErrors.join(", "));
-  await context.close();
-} finally {
-  if(browser)await browser.close();
-  server.kill("SIGTERM");
+
+const require = createRequire(import.meta.url);
+let chromium;
+try { ({ chromium } = require("playwright")); } catch { ({ chromium } = require(join(execSync("npm root -g").toString().trim(), "playwright"))); }
+const root = new URL("..", import.meta.url).pathname;
+const types = { ".html": "text/html", ".css": "text/css", ".mjs": "text/javascript", ".js": "text/javascript", ".json": "application/json", ".svg": "image/svg+xml", ".webp": "image/webp", ".jpg": "image/jpeg", ".png": "image/png", ".mp3": "audio/mpeg", ".woff2": "font/woff2" };
+const server = createServer(async (ask, reply) => {
+  const path = normalize(decodeURIComponent(new URL(ask.url, "http://x").pathname)).replace(/\/$/, "/index.html");
+  try { const data = await readFile(join(root, path)); reply.writeHead(200, { "content-type": types[extname(path)] ?? "application/octet-stream" }); reply.end(data); } catch { reply.writeHead(404); reply.end(); }
+});
+await new Promise(done => server.listen(0, done));
+const home = `http://localhost:${server.address().port}/`;
+const browser = await chromium.launch({ args: ["--use-angle=swiftshader", "--enable-unsafe-swiftshader", "--autoplay-policy=no-user-gesture-required"] });
+
+async function visit(options, { feeds = "live", init } = {}) {
+  const context = await browser.newContext(options), page = await context.newPage(), wrong = [];
+  page.on("pageerror", error => wrong.push(error.stack));
+  page.on("console", line => { if (line.type() === "error" && !/ERR_FAILED/.test(line.text()) || /could not start|did not load/.test(line.text())) wrong.push(line.text()); });
+  await page.route(url => !url.href.startsWith(home), route => {
+    const url = route.request().url();
+    if (feeds === "live" && url.includes("earthquake.usgs.gov")) return route.fulfill({ headers: { "access-control-allow-origin": "*" }, json: { features: [{ properties: { mag: 6.1, place: "<b>test</b> sea", time: Date.now() - 3600e3, url: "javascript:alert(1)" }, geometry: { coordinates: [140, 36, 10] } }] } });
+    return route.abort();
+  });
+  if (init) await page.addInitScript(init);
+  await page.goto(home);
+  return { context, page, wrong };
 }
-if(failures.length){
-  console.error("\nBROWSER QA FAILURES ("+failures.length+"): \n"+failures.join("\n"));
-  process.exitCode=1;
-}
+const ready = page => page.waitForFunction(() => document.querySelectorAll("#planet-list button").length === 10, null, { polling: 200, timeout: 40000 });
+const go = async (page, id) => { await page.evaluate(id => { document.documentElement.style.scrollBehavior = "auto"; const n = document.getElementById(id); scrollTo(0, id === "top" ? 0 : n.offsetTop + 2); }, id); await page.waitForFunction(id => id === "questions" || document.getElementById(id).dataset.scene === document.documentElement.dataset.scene, id, { polling: 100 }); };
+const fits = async (page, name) => {
+  const wide = await page.evaluate(() => document.documentElement.scrollWidth - innerWidth); assert.ok(wide <= 0, `${name}: ${wide}px too wide`);
+};
+
+const checks = {
+  async desktop() {
+    const { context, page, wrong } = await visit({ viewport: { width: 1280, height: 760 } }); await ready(page);
+    assert.equal(await page.evaluate(() => document.documentElement.className), "alive");
+    await go(page, "constellation"); await page.getByRole("group", { name: "What she can do" }).waitFor({ state: "attached" });
+    await page.locator("#orb-list").getByText("Night sky").click(); assert.match(await page.locator("#orb-card p").textContent(), /constellation/);
+    await go(page, "world"); await page.click("#happening"); await page.locator("#world-card h3").getByText("Magnitude 6.1").waitFor();
+    assert.equal(await page.locator("#world-card p").first().textContent(), "<b>test</b> sea", "feed text stays text");
+    assert.equal(await page.locator("#world-card a").count(), 0, "only https links");
+    const box = await page.locator("#globe").boundingBox(); await page.mouse.click(box.x + box.width / 2 + 20, box.y + box.height / 2 + 20);
+    await page.locator("#world-card p").getByText("by the sun").waitFor();
+    await go(page, "planets"); await page.locator('[data-id="saturn"]').click(); assert.match(await page.locator("#planet-card p").first().textContent(), /km from Earth/);
+    await go(page, "aegis"); await page.locator('[data-answer="no"]').click(); assert.match(await page.locator("#ask-words").textContent(), /nothing was opened/);
+    await fits(page, "desktop"); assert.deepEqual(wrong, []); await context.close();
+  },
+  async chess() {
+    const { context, page, wrong } = await visit({ viewport: { width: 900, height: 640 } }); await ready(page);
+    await go(page, "chess"); await page.click("#chess-start"); await page.locator("#chess-status").getByText("Your move").waitFor({ timeout: 30000 });
+    await page.fill("#chess-move", "e4"); await page.press("#chess-move", "Enter");
+    await page.waitForFunction(() => document.getElementById("chess-status").textContent === "Your move" && !/board is set/.test(document.getElementById("chess-words").textContent), null, { polling: 200, timeout: 40000 });
+    await page.click("#chess-back"); assert.match(await page.locator("#chess-words").textContent(), /move is back/);
+    assert.deepEqual(wrong, []); await context.close();
+  },
+  async phone() {
+    const { context, page, wrong } = await visit({ viewport: { width: 360, height: 740 }, isMobile: true, hasTouch: true }, { feeds: "down" }); await ready(page);
+    for (const id of ["constellation", "world", "planets", "chess", "aegis", "download"]) {
+      await go(page, id); await fits(page, id);
+      const cut = await page.evaluate(id => { const c = document.querySelector(`#${id} .copy`).getBoundingClientRect(); return Math.round(Math.max(c.bottom - innerHeight, 60 - c.top)); }, id);
+      assert.ok(cut <= 0, `${id}: words are cut off by ${cut}px`);
+    }
+    await go(page, "world"); await page.click("#happening"); await page.locator("#world-note").getByText("saved on").waitFor();
+    assert.deepEqual(wrong, []); await context.close();
+  },
+  async plain() {   // no WebGL 2, and motion turned down
+    const { context, page, wrong } = await visit({ viewport: { width: 1000, height: 700 }, reducedMotion: "reduce" }, { init: () => { HTMLCanvasElement.prototype.getContext = () => null; } });
+    await page.waitForFunction(() => document.documentElement.classList.contains("flat"), null, { polling: 100 });
+    assert.ok(await page.locator(".still").isVisible()); await fits(page, "plain"); assert.deepEqual(wrong, []); await context.close();
+  },
+  async voice() {
+    const { context, page, wrong } = await visit({ viewport: { width: 800, height: 600 } });
+    await page.click("#hear"); await page.locator("#caption").getByText("I am Athena").waitFor(); await page.click("#hear");
+    await page.waitForFunction(() => document.getElementById("caption").textContent === ""); assert.deepEqual(wrong, []); await context.close();
+  },
+};
+const names = process.argv.slice(2).length ? process.argv.slice(2) : Object.keys(checks);
+let failed = 0;
+for (const name of names) { try { await checks[name](); console.log("ok  ", name); } catch (error) { failed++; console.log("FAIL", name, error.message.slice(0, 600)); } }
+await browser.close(); server.close(); process.exit(failed ? 1 : 0);

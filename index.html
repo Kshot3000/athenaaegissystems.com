@@ -1,292 +1,200 @@
 <!doctype html>
 <html lang="en">
 <head>
-  <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="theme-color" content="#080e1a">
-  <meta name="description" content="Athena is a local-first AI workspace for Windows and Android, with holographic conversation, a visual file workspace and Aegis security. Explore the launch preview.">
-  <meta property="og:type" content="website">
-  <meta property="og:title" content="Athena Aegis Systems — Wisdom Has a Guardian">
-  <meta property="og:description" content="Enter the Digital Acropolis of intelligence and the Spartan Citadel of AI security. Two forces. One responsible AI system.">
-  <meta property="og:image" content="https://athenaaegissystems.com/assets/goddess/athena-social-card-v2.jpg">
-  <meta property="og:image:alt" content="Holographic Athena in a cyan and gold Greek sanctuary, with her mechanical owl">
-  <meta property="og:image:width" content="1200"><meta property="og:image:height" content="630">
-  <meta property="og:image:type" content="image/jpeg">
-  <meta name="twitter:image" content="https://athenaaegissystems.com/assets/goddess/athena-social-card-v2.jpg">
-  <meta name="twitter:image:alt" content="Holographic Athena in a cyan and gold Greek sanctuary, with her mechanical owl">
-  
-  <meta name="twitter:card" content="summary_large_image">
-  <title>Athena Aegis Systems — Wisdom Has a Guardian</title>
-  <link rel="icon" type="image/png" href="./assets/emblem.png">
-  <link rel="preload" href="./assets/fonts/cinzel-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="preload" href="./assets/fonts/manrope-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="stylesheet" href="./fonts.css">
-  <link rel="stylesheet" href="./styles.css">
-  <link rel="stylesheet" href="./worlds.css">
-  <link rel="stylesheet" href="./guardian.css?v=20261211-real-app">
-  <link rel="stylesheet" href="./living-realms.css?v=20261211-real-app">
-  <link rel="stylesheet" href="./canonical-worlds.css">
-  <script src="./app.js?v=20261212-inquiry" defer></script>
-  <script src="./worlds.js" defer></script>
-  <script src="./living-realms.js" defer></script>
-  <link rel="canonical" href="https://athenaaegissystems.com/">
-  <meta property="og:url" content="https://athenaaegissystems.com/">
-  <meta property="og:site_name" content="Athena Aegis Systems">
-  <link rel="stylesheet" href="./obelisk-showcase.css?v=4">
-  <link rel="stylesheet" href="./goddess-workspace.css?v=20261211-real-app">
-  <script src="./goddess-workspace.js?v=20261211-real-app" defer></script>
-  <script type="application/ld+json">
-  {"@context":"https://schema.org","@graph":[
-    {"@type":"Organization","@id":"https://athenaaegissystems.com/#org","name":"Athena Aegis Systems","url":"https://athenaaegissystems.com/","logo":"https://athenaaegissystems.com/assets/emblem.png"},
-    {"@type":"WebSite","@id":"https://athenaaegissystems.com/#site","name":"Athena Aegis Systems","url":"https://athenaaegissystems.com/","publisher":{"@id":"https://athenaaegissystems.com/#org"}},
-    {"@type":"SoftwareApplication","name":"Athena","alternateName":"Athena + Aegis","url":"https://athenaaegissystems.com/","applicationCategory":"ProductivityApplication","operatingSystem":"Windows, Android","description":"A local-first AI assistant in development for Windows and Android, designed to run a Qwen model on your own device: Qwen3.5-4B for the current Windows bundle and Android Standard, Qwen3.5-0.8B for Android Lite and a planned Qwen4-35B-A3B option for capable Windows PCs. Aegis screens inputs, checks outputs and holds consequential actions for your confirmation.","publisher":{"@id":"https://athenaaegissystems.com/#org"},"image":"https://athenaaegissystems.com/assets/goddess/athena-social-card-v2.jpg"}
-  ]}
-  </script>
-  <link rel="stylesheet" href="./sanctuary.css?v=8">
-  <script type="module" src="./sphere-home.mjs?v=8"></script>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Athena</title>
+<meta name="description" content="Athena is a free, open-source AI who lives on your own device. She talks, sees, remembers and gets things done, on Windows and Android.">
+<meta name="theme-color" content="#04070d">
+<link rel="canonical" href="https://athenaaegissystems.com/">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Athena Aegis Systems">
+<meta property="og:url" content="https://athenaaegissystems.com/">
+<meta property="og:title" content="Athena, an AI who lives on your own device">
+<meta property="og:description" content="Free and open source. Step into her world.">
+<meta property="og:image" content="https://athenaaegissystems.com/assets/share.jpg">
+<meta property="og:image:width" content="1200"><meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Athena, a goddess made of blue and gold light, with her owl on her shoulder">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" type="image/png" href="./assets/emblem.png">
+<link rel="preload" href="./assets/fonts/cinzel-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="./assets/fonts/dm-sans-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="./site.css">
 </head>
-<body class="world-site home-world">
-  <a class="skip-link" href="#main">Skip to content</a>
-  <div class="site-sky" aria-hidden="true"></div>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<div id="nebula" aria-hidden="true"></div>
+<canvas id="space" aria-hidden="true"></canvas>
+<div id="orbs" role="group" aria-label="What she can do"></div>
 
-  <header class="site-header world-header" id="top">
-    <div class="shell nav-wrap">
-      <a class="brand world-brand" href="./index.html" title="Athena Aegis Systems home" aria-current="page">
-        <span class="brand-symbol" aria-hidden="true"><img src="./assets/emblem-128.webp" alt="" width="34" height="34"></span>
-        <span class="brand-lockup"><b><span class="wm-athena">ATHENA</span><span class="brand-dot" aria-hidden="true">.</span><span class="wm-aegis">AEGIS</span></b><small class="wm-systems">SYSTEMS</small></span>
-      </a>
-      <button class="nav-toggle" type="button" aria-expanded="false" aria-controls="primary-nav" aria-label="Open navigation"><span></span><span></span><span></span></button>
-      <nav class="primary-nav" id="primary-nav" aria-label="Primary navigation">
-        <a href="./athena.html">Athena</a>
-        <a href="./aegis.html">Aegis</a>
-        <a href="./terminal-preview.html">App preview</a>
-        <a href="./editions.html">Editions</a>
-        <a href="./integration.html">Integrate</a>
-        <a href="#pricing">Pricing</a>
-        <a class="button button-sm button-outline" href="#contact">Request access</a>
-      </nav>
+<header>
+  <a class="name" href="#top">Athena</a>
+  <nav aria-label="Main">
+    <a href="#world">Earth now</a>
+    <a href="#planets">Planets</a>
+    <a href="#chess">Chess</a>
+    <a href="#questions">Questions</a>
+  </nav>
+  <button id="voice" type="button" aria-pressed="false"><img src="./assets/marks/voice.svg" alt="" width="20" height="20"><span>Hear her</span></button>
+  <a class="gold" href="#download">Get Athena</a>
+</header>
+
+<main id="main">
+
+<section class="scene" id="top" data-scene="arrive">
+  <div class="hold">
+    <div class="copy">
+      <h1>Athena</h1>
+      <p class="lead">An AI who lives on your own device.</p>
+      <p>She talks, sees, remembers and gets things done. She is free, and her code is open.</p>
+      <div class="acts"><a class="gold" href="#download">Get Athena</a><button class="line" id="hear" type="button">Hear her speak</button></div>
+      <p class="hint">Scroll to enter her world</p>
     </div>
-  </header>
+    <div class="stage"><img class="still" loading="lazy" src="./assets/goddess/athena-light.webp" width="1216" height="1600" alt="Athena, a goddess made of blue and gold light, with her owl on her shoulder"></div>
+  </div>
+</section>
 
-  <main id="main">
-    <section class="orrery-hero" aria-labelledby="hero-title">
-      <div class="shell orrery-hero-grid">
-        <div class="orrery-hero-copy">
-          <p class="obelisk-eyebrow">Local AI &nbsp; / &nbsp; Windows + Android</p>
-          <h1 id="hero-title">Athena</h1>
-          <p class="hero-promise">Your AI, on your device.</p>
-          <p class="hero-summary">Chat, work with files and set reminders in one place. Aegis asks for your approval before sensitive actions.</p>
-          <div class="orrery-hero-actions">
-            <a class="obelisk-primary" href="./terminal-preview.html">See the app <span aria-hidden="true">↗</span></a>
-            <a class="obelisk-demo-link" href="#pricing">Launch details</a>
-          </div>
-          <p class="orrery-price"><strong>$1.99</strong> one-time at launch · Updates included</p>
-          <button id="world-motion-toggle" class="world-motion-toggle" type="button" aria-pressed="false">Pause ambient motion</button>
-        </div>
-        <div class="orrery-hero-visual">
-<div class="gw-hero-art" data-view="portrait" data-frame="close" data-motion="held" aria-label="Holographic Athena with her owl above a pool of light" role="img"><div class="gw-current" aria-hidden="true"></div><div class="gw-halo" aria-hidden="true"><img src="./assets/goddess/source/constellation-meander.webp" alt="" width="512" height="512"></div><img fetchpriority="high" class="gw-launch-figure" src="./assets/goddess/source/athena-launch.webp" alt="" width="1024" height="1536"><img class="gw-column gw-column-left" src="./assets/goddess/source/column-left.webp" alt="" width="196" height="1090"><img class="gw-column gw-column-right" src="./assets/goddess/source/column-right.webp" alt="" width="196" height="1090"><img class="gw-plinth" src="./assets/constellation-pedestal.webp" width="600" height="324" alt=""></div>
-        </div>
-      </div>
-    </section>
-
-    <nav class="chapter-links shell" aria-label="On this page">
-      <a href="#obelisk-showcase">Workspace</a>
-      <a href="#why">Athena &amp; Aegis</a>
-      <a href="#local-editions">Devices</a>
-      <a href="#pricing">Pricing</a>
-      <a href="#faq">FAQ</a>
-    </nav>
-
-    <section class="obelisk-home" id="obelisk-showcase" aria-labelledby="obelisk-home-title">
-      <div class="shell obelisk-home-layout">
-        <div class="obelisk-copy">
-          <p class="obelisk-eyebrow">Windows &amp; Android</p>
-          <h2 id="obelisk-home-title">Your living workspace.</h2>
-          <p>Six stars around Athena open Tools, Sessions, Files, Photos, Memory and Skills. See the desktop and phone layouts below.</p>
-          <a class="obelisk-primary" href="./terminal-preview.html">Browse all four views <span aria-hidden="true">↗</span></a>
-        </div>
-        <div class="obelisk-teaser-grid">
-          <a class="obelisk-teaser" href="./terminal-preview.html#live-obelisk" aria-label="Desktop layout preview">
-            <img class="gw-product-image" src="./assets/app-20261212/desktop-main.webp?v=20261212-stars" srcset="./assets/app-20261212/desktop-main-720.webp?v=20261212-stars 720w, ./assets/app-20261212/desktop-main-1080.webp?v=20261212-stars 1080w, ./assets/app-20261212/desktop-main.webp?v=20261212-stars 1440w" sizes="(max-width: 800px) 97vw, 640px" width="1440" height="900" alt="Desktop preview with six stars around Athena, a workspace menu and the Aegis inspector" loading="lazy" decoding="async">
-            <span>Desktop</span>
-          </a>
-          <a class="obelisk-teaser" href="./terminal-preview.html#obelisk-android" aria-label="Android layout preview">
-            <img class="gw-product-image" src="./assets/app-20261212/phone-main.webp?v=20261212-stars" srcset="./assets/app-20261212/phone-main-390.webp?v=20261212-stars 390w, ./assets/app-20261212/phone-main.webp?v=20261212-stars 780w" sizes="(max-width: 800px) 97vw, 390px" width="780" height="1688" alt="Phone preview with six labeled shortcuts around Athena and a message box below" loading="lazy" decoding="async">
-            <span>Android</span>
-          </a>
-        </div>
-      </div>
-    </section>
-
-    <section class="world-section shell" id="why" aria-labelledby="worlds-title">
-      <div class="world-section-head reveal">
-        <div><p class="world-kicker">I / THE PAIR</p><h2 id="worlds-title">Athena <em>&amp; Aegis.</em></h2></div>
-        <p>Athena helps you get things done. Aegis checks the work and gives you a chance to review sensitive actions. Both are included.</p>
-      </div>
-      <div class="realm-grid">
-        <article class="realm-card realm-card-athena reveal">
-          <div class="realm-art" aria-hidden="true">
-            <img class="realm-card-athena-portrait" src="./assets/goddess/source/athena-launch.webp" width="1024" height="1536" alt="" role="presentation" loading="lazy" decoding="async">
-            <canvas class="realm-canvas realm-card-canvas" data-realm="water" aria-hidden="true"></canvas>
-          </div>
-          <div class="realm-card-content">
-            <span class="realm-index">01 / LOCAL ASSISTANT</span>
-            <h3>Athena.</h3>
-            <p>Ask about a file, pick up a conversation or turn a note into a reminder. Choose what Athena can access.</p>
-            <a class="world-button world-button-gold" href="./athena.html">Explore Athena <span aria-hidden="true">↗</span></a>
-          </div>
-        </article>
-        <article class="realm-card realm-card-aegis reveal">
-          <div class="realm-art" aria-hidden="true">
-            <canvas class="realm-canvas realm-card-canvas" data-realm="fire" aria-hidden="true"></canvas>
-            <picture class="realm-card-warrior aegis-shield-art" aria-hidden="true"><img src="./assets/aegis-flaming-shield.webp?v=20261211-real-app" width="192" height="192" alt="" role="presentation" loading="lazy" decoding="async"></picture>
-          </div>
-          <div class="realm-card-content">
-            <span class="realm-index">02 / SAFETY CONTROLS</span>
-            <h3>Aegis.</h3>
-            <p>Review proposed actions before they run. Aegis screens requests and checks responses for potential risks.</p>
-            <a class="world-button world-button-iron" href="./aegis.html">Explore Aegis <span aria-hidden="true">↗</span></a>
-          </div>
-        </article>
-      </div>
-    </section>
-
-    <section class="world-section shell" id="local-editions" aria-labelledby="local-editions-title">
-      <div class="world-section-head">
-        <div><p class="world-kicker">YOUR DEVICE. YOUR INTELLIGENCE.</p><h2 id="local-editions-title">One Athena.<br><em id="editions-title">Two devices.</em></h2></div>
-        <p>See which local model is planned for your hardware. Both editions are still in development.</p>
-      </div>
-      <div class="edition-portal-grid" id="platforms">
-        <a class="edition-portal" href="./editions.html#desktop"><span>WINDOWS / PLANNED</span><strong>Qwen4-35B-A3B</strong><small>Capable PCs · Qwen3.5-4B on lighter PCs · Current test bundle uses 4B</small><i aria-hidden="true">↗</i></a>
-        <a class="edition-portal" href="./editions.html#mobile"><span>ANDROID / PLANNED</span><strong>Qwen3.5-4B</strong><small>Aegis included · Standard on Snapdragon Hexagon · Lite with Qwen3.5-0.8B on CPU</small><i aria-hidden="true">↗</i></a>
-      </div>
-      <p><a class="world-text-link" href="./editions.html">Compare device requirements <span aria-hidden="true">↗</span></a></p>
-    </section>
-
-    <section class="world-section purchase-world" id="pricing" aria-labelledby="access-title">
-      <div class="shell purchase-layout">
-        <div class="reveal"><p class="world-kicker">LAUNCH ACCESS</p><h2 id="access-title">One price.<br><em>All of Athena.</em></h2><p>Choose your device and prepare an email to request availability and installation details. Send it from your email app when you’re ready.</p><div class="purchase-seal" aria-hidden="true">Α<span>◆</span>⛨</div></div>
-        <div class="purchase-card reveal"><span class="purchase-label">ATHENA + AEGIS / BUNDLED</span><h3>Athena + Aegis</h3><p class="purchase-price">$1.99 <small>one-time</small></p><p>Athena is in development and is not on sale yet. Request launch details by email.</p><ul><li>Local AI assistant</li><li>Aegis defensive checks and approval controls</li><li>PC / Android editions planned</li><li>Lifetime free updates included</li></ul><a class="world-button world-button-gold" href="#contact" data-plan="Athena One-Time Purchase">Request launch details <span aria-hidden="true">↗</span></a><small>Sales are paused until the finished product launches. No checkout is open and no payment is being taken.</small></div>
-      </div>
-    </section>
-
-    <section class="world-section philosophy-section" id="how" aria-labelledby="philosophy-title">
-      <div class="shell philosophy-layout">
-        <div class="philosophy-art reveal" role="img" aria-label="The glowing statue of Athena in a futuristic Greek sanctuary">
-          <div class="philosophy-art-disc" aria-hidden="true"></div>
-          <canvas class="realm-canvas realm-portrait-canvas" data-realm="water" aria-hidden="true"></canvas>
-          <img src="./assets/goddess/source/athena-launch.webp" width="1024" height="1536" alt="Holographic Athena with marble face, cyan circuitry and gold crown" loading="lazy">
-          <span class="art-caption">ΑΘΗΝΑ / THE INTELLIGENCE</span>
-        </div>
-        <div class="philosophy-copy reveal">
-          <p class="world-kicker">II / ENGINEERED WISDOM</p>
-          <h2 id="philosophy-title">How Athena <em>learns.</em></h2>
-          <p>Athena coordinates model providers, recalls verified lessons and evaluates proposed improvements. People review proposed changes against repeatable tests before accepting them.</p>
-          <div class="principles">
-            <div><span>01</span><div><strong>Recall what proved useful</strong><p>Evidence-linked memory keeps verified lessons available and refutations on the record.</p></div></div>
-            <div><span>02</span><div><strong>Challenge every proposed change</strong><p>Training gains are checked against separate evaluation cases before adoption.</p></div></div>
-            <div><span>03</span><div><strong>Keep operators in command</strong><p>Consequential actions and core code changes require explicit approval.</p></div></div>
-          </div>
-          <a class="world-text-link" href="./athena.html">Discover the intelligence <span aria-hidden="true">↗</span></a>
-        </div>
-      </div>
-    </section>
-
-    <section class="world-section citadel-teaser" id="security" aria-labelledby="citadel-title">
-      <div class="shell citadel-teaser-layout">
-        <div class="reveal"><p class="world-kicker bronze">III / THE SPARTAN DISCIPLINE</p><h2 id="citadel-title">Built to think.<br><em>Trained to question.</em></h2><p>Aegis screens requests, checks responses and holds sensitive actions for review. These checks complement your existing security controls.</p><div class="citadel-badges"><span>INPUT SCREEN</span><span>ACTION GATE</span><span>OUTPUT SCAN</span></div><a class="world-button world-button-iron" href="./aegis.html">Explore Aegis checks <span aria-hidden="true">↗</span></a></div>
-        <div class="citadel-art citadel-art-warrior reveal" role="img" aria-label="Aegis, a bronze Spartan shield wreathed in flames">
-          <picture class="aegis-shield-art" aria-hidden="true"><img src="./assets/aegis-flaming-shield.webp?v=20261211-real-app" width="192" height="192" alt="" role="presentation" loading="lazy" decoding="async"></picture>
-          <canvas class="realm-canvas realm-portrait-canvas" data-realm="fire" aria-hidden="true"></canvas>
-          <div class="citadel-guardian-caption" aria-hidden="true"><span>THE SHIELD</span><span>THE SPARTAN CITADEL</span></div>
-        </div>
-      </div>
-    </section>
-
-    <section class="world-section shell" id="solutions" aria-labelledby="solutions-title">
-      <div class="world-section-head reveal"><div><p class="world-kicker">IV / WHERE IT BELONGS</p><h2 id="solutions-title">Ways to <em>use Athena.</em></h2></div><p>Start with one defined workflow. Validate performance on your own tasks, then expand under review—no claims of production readiness without the supporting deployment work.</p></div>
-      <div class="world-use-grid">
-        <article class="use-portal reveal"><span class="portal-num">01 / APPLICATIONS</span><span class="portal-glyph">⌘</span><h3>Product copilots</h3><p>Design a branded assistant for your software, backed by evaluated workflows and a reviewable action layer.</p><a href="./integration.html">Developer integration <span aria-hidden="true">↗</span></a></article>
-        <article class="use-portal reveal"><span class="portal-num">02 / OPERATIONS</span><span class="portal-glyph">◇</span><h3>Business workflows</h3><p>Explore routing, triage and research pilots with clearer evidence of what worked and what failed.</p><a href="#contact" data-plan="Business Pilot">Request a pilot <span aria-hidden="true">↗</span></a></article>
-        <article class="use-portal reveal"><span class="portal-num">03 / DEFENSE</span><span class="portal-glyph">⬡</span><h3>Guarded AI agents</h3><p>Evaluate known prompt-injection patterns, risky actions and output leakage in existing agent workflows.</p><a href="./aegis.html">Explore Aegis <span aria-hidden="true">↗</span></a></article>
-      </div>
-    </section>
-
-    <section class="world-section system-section" id="integrate" aria-labelledby="system-title">
-      <div class="shell">
-        <div class="world-section-head reveal"><div><p class="world-kicker">V / ONE SYSTEM. TWO FORCES.</p><h2 id="system-title">Wisdom meets<br><em>its shield.</em></h2></div><p>Athena is the agent intelligence. Aegis guards the boundaries around that intelligence. Together they offer a framework for building responsibly evaluated AI products.</p></div>
-        <div class="system-pipeline reveal" role="img" aria-label="A task passes through Aegis input screening, Athena model coordination, Aegis output review and operator approval">
-          <div class="pipeline-step"><span>01</span><strong>YOUR APPLICATION</strong><small>Task or workflow</small></div>
-          <div class="pipeline-arrow" aria-hidden="true">⟶</div>
-          <div class="pipeline-step pipeline-aegis"><span>02</span><strong>AEGIS</strong><small>Input screening</small></div>
-          <div class="pipeline-arrow" aria-hidden="true">⟶</div>
-          <div class="pipeline-step pipeline-athena"><span>03</span><strong>ATHENA</strong><small>Model council + memory</small></div>
-          <div class="pipeline-arrow" aria-hidden="true">⟶</div>
-          <div class="pipeline-step pipeline-aegis"><span>04</span><strong>AEGIS</strong><small>Output checks + gates</small></div>
-          <div class="pipeline-arrow" aria-hidden="true">⟶</div>
-          <div class="pipeline-step"><span>05</span><strong>YOUR REVIEW</strong><small>Human-controlled actions</small></div>
-        </div>
-        <div class="system-bottom reveal"><div><p class="world-kicker">DEVELOPER PREVIEW</p><p>Athena is currently distributed as a private Python framework. Approved developers can run evaluations, connect compatible model endpoints and build their own controlled integration. No hosted public API is offered yet.</p></div><a href="./integration.html" class="world-button world-button-gold">Read integration guide <span aria-hidden="true">↗</span></a></div>
-      </div>
-    </section>
-
-    <section class="world-section shell" id="app-showcase" aria-labelledby="app-showcase-heading">
-      <div class="world-section-head">
-        <div><p class="world-kicker">BEHIND THE WORKSPACE</p><h2 id="app-showcase-heading">Tools <em>&amp; memory.</em></h2></div>
-        <p>Explore the tools library or see how memories and reminders appear in a conversation. These are development screenshots with no model loaded.</p>
-      </div>
-      <div class="gw-gallery gw-platform-gallery">
-        <a href="./terminal-preview.html#app-tools"><img class="gw-product-image" src="./assets/app-20261212/desktop-tools.webp?v=20261212-stars" srcset="./assets/app-20261212/desktop-tools-720.webp?v=20261212-stars 720w, ./assets/app-20261212/desktop-tools-1080.webp?v=20261212-stars 1080w, ./assets/app-20261212/desktop-tools.webp?v=20261212-stars 1440w" sizes="(max-width: 800px) 97vw, 640px" width="1440" height="900" alt="Athena’s tools library with search, availability filters and the first row of actions" loading="lazy" decoding="async"><span>Tools library · See the capture ↗</span></a>
-        <a href="./terminal-preview.html#app-conversation"><img class="gw-product-image" src="./assets/app-20261212/desktop-conversation.webp?v=20261212-stars" srcset="./assets/app-20261212/desktop-conversation-720.webp?v=20261212-stars 720w, ./assets/app-20261212/desktop-conversation-1080.webp?v=20261212-stars 1080w, ./assets/app-20261212/desktop-conversation.webp?v=20261212-stars 1440w" sizes="(max-width: 800px) 97vw, 640px" width="1440" height="900" alt="Memory panel with an example preference, a reminder and local history settings" loading="lazy" decoding="async"><span>Memory &amp; reminders · See the capture ↗</span></a>
-      </div>
-    </section>
-
-    <section class="world-section shell questions-world" id="faq" aria-labelledby="faq-title">
-      <div class="world-section-head reveal"><div><p class="world-kicker">FAQ</p><h2 id="faq-title">Common <em>questions.</em></h2></div><p>Check launch plans, security and device support.</p></div>
-      <div class="world-faq reveal">
-        <details><summary>Is Athena available to purchase and install immediately?<span aria-hidden="true">+</span></summary><p>Not yet. Athena is in development and sales are paused until the finished product launches, for a one-time price of $1.99. The Python framework is in private developer preview. You can request launch details by email.</p></details>
-        <details><summary>Is the digital goddess a live, fully animated AI?<span aria-hidden="true">+</span></summary><p>The homepage portrait reacts to movement. In the apps, Athena’s mouth and glow follow her voice during playback. Mic motion is optional and reacts to sound without transcribing it. <a href="./experience.html">Meet Athena</a> offers browser narration and a written transcript. The <a href="./terminal-preview.html#preview-lab-title">app preview</a> shows the current desktop and phone layouts in a browser, with no model running.</p></details>
-        <details><summary>Can Aegis guarantee my system is secure?<span aria-hidden="true">+</span></summary><p>No. Aegis is defense in depth: pattern screens, instruction boundaries, action gates and output checks. No security tool should be described as invulnerable or a replacement for architecture and independent testing.</p></details>
-        <details><summary>How do I integrate Athena with my software?<span aria-hidden="true">+</span></summary><p>Approved pilots use the private Python package and command-line interface with compatible providers. A public hosted API, automatic deployment, and production integrations are not generally available yet. <a href="./integration.html">Read the developer guide</a>.</p></details>
-        <details><summary>Are the Windows and Android editions released?<span aria-hidden="true">+</span></summary><p>Both editions are in development. The current test bundle for the planned signed Windows installer uses Qwen3.5-4B. We plan to offer Qwen4-35B-A3B for more powerful PCs. Android Standard requires compatible Snapdragon Hexagon hardware. Android Lite is a separate CPU package. <a href="./editions.html#mobile">Compare the Android packages</a> before choosing. Downloads will follow device testing and signing.</p></details>
-      </div>
-    </section>
-
-    <section class="world-section contact-world" id="contact" aria-labelledby="contact-title">
-      <div class="shell contact-world-layout">
-        <div class="reveal"><p class="world-kicker">CONTACT</p><h2 id="contact-title">Request <em>access.</em></h2><p>Ask when Athena will be available for your device, or tell us about a developer or business pilot.</p><div class="contact-motif" aria-hidden="true">ΑΘΗΝΑ <span>✦</span> ΑΙΓΙΣ</div></div>
-        <div class="world-form-card reveal">
-          <p class="world-kicker">REQUEST ACCESS / ATHENA AEGIS SYSTEMS</p><h3>Which edition interests you?</h3>
-          <p id="inquiry-direct" class="world-form-note">Email <a href="mailto:kcaidevelopment@gmail.com">kcaidevelopment@gmail.com</a> with your edition or pilot inquiry.</p>
-          <form id="inquiry-form" hidden>
-            <label for="inquiry-name">Name or company</label><input id="inquiry-name" name="name" type="text" maxlength="120" placeholder="Your company or name" autocomplete="organization" required>
-            <label for="inquiry-email">Email address</label><input id="inquiry-email" name="email" type="email" maxlength="160" placeholder="you@company.com" autocomplete="email" required>
-            <label for="inquiry-plan">What interests you?</label>
-            <select id="inquiry-plan" name="plan"><option value="Athena One-Time Purchase">Athena One-Time Purchase</option><option value="Business Pilot">Business Pilot</option><option value="Developer">Developer Preview</option><option value="Aegis Security">Aegis Security</option><option value="Desktop Edition">Windows PC edition</option><option value="Android Edition">Android edition</option><option value="Android Lite">Android Lite edition</option></select>
-            <label for="inquiry-message">Your question or use case</label><textarea id="inquiry-message" name="message" maxlength="1400" rows="4" placeholder="For example, will Athena run on my phone?" required></textarea>
-            <button class="world-button world-button-gold world-submit" type="submit">Prepare email draft</button>
-            <div id="inquiry-draft" class="inquiry-draft" hidden>
-              <label for="inquiry-draft-text">Your email draft</label>
-              <textarea id="inquiry-draft-text" rows="6" readonly></textarea>
-              <div class="draft-actions">
-                <a id="inquiry-mailto" class="world-button world-button-gold">Open email app</a>
-                <button type="button" class="world-button world-button-iron" id="inquiry-copy">Copy email</button>
-              </div>
-            </div>
-            <p id="inquiry-feedback" role="status" class="world-form-note">Preparing a draft stays on this page. Review it before sending from your email app. Leave out passwords and private files.</p>
-          </form>
-        </div>
-      </div>
-    </section>
-  </main>
-
-  <footer class="site-footer world-footer">
-    <div class="shell world-footer-top">
-      <div><a class="brand world-brand" href="./index.html"><span class="brand-symbol" aria-hidden="true"><img src="./assets/emblem-128.webp" alt="" width="34" height="34"></span><span class="brand-lockup"><b><span class="wm-athena">ATHENA</span><span class="brand-dot" aria-hidden="true">.</span><span class="wm-aegis">AEGIS</span></b><small class="wm-systems">SYSTEMS</small></span></a><p>Intelligence guided by evidence.<br>Security guided by discipline.</p></div>
-      <div><span>EXPLORE THE REALMS</span><a href="./athena.html">The Digital Acropolis</a><a href="./aegis.html">The Spartan Citadel</a><a href="./experience.html">Meet the digital goddess</a><a href="./editions.html">Desktop &amp; Android</a></div>
-      <div><span>PRODUCT &amp; COMPANY</span><a href="./integration.html">Integrations</a><a href="#pricing">Access &amp; licensing</a><a href="./legal.html">Preview terms</a><a href="https://kshot.tech" target="_blank" rel="noopener noreferrer">Kshot Applications</a></div>
+<section class="scene" id="constellation" data-scene="constellation">
+  <div class="hold">
+    <div class="copy">
+      <h2>Everything she can do circles her</h2>
+      <p>This is her home screen in the app. Each light is a part of her that you can open. Choose one.</p>
+      <div class="card" id="orb-card" aria-live="polite"><h3></h3><p></p></div>
+      <div class="chips" id="orb-list"></div>
     </div>
-    <div class="shell world-footer-bottom"><span>© <span id="year">2026</span> ATHENA AEGIS SYSTEMS</span><span>WISDOM FOR INTELLIGENCE · DISCIPLINE FOR DEFENSE</span><a href="#top">RETURN TO THE SUMMIT ↑</a></div>
-  </footer>
+    <div class="stage"></div>
+  </div>
+</section>
+
+<section class="scene" id="world" data-scene="world">
+  <div class="hold">
+    <div class="copy">
+      <h2>Ask her what is going on in the world</h2>
+      <p>This is Earth, with day and night where they are right now. Turn it, or tap a country.</p>
+      <div class="acts"><button class="gold" id="happening" type="button">Show me what is going on</button></div>
+      <div class="card" id="world-card" aria-live="polite" hidden><h3></h3><p></p><p class="small"></p><div class="acts"><button class="line" data-go="-1" type="button">Back</button><button class="line" data-go="1" type="button">Next</button></div></div>
+      <p class="small" id="world-note">Pressing the button asks the US Geological Survey and NASA for today’s earthquakes, storms and volcanoes. In the app she also brings the news, and tells you the story aloud.</p>
+    </div>
+    <div class="stage" id="globe" tabindex="0" role="application" aria-label="Globe of Earth. Arrow keys turn it."></div>
+  </div>
+</section>
+
+<section class="scene" id="planets" data-scene="planets">
+  <div class="hold">
+    <div class="copy">
+      <h2>The planets, where they stand tonight</h2>
+      <p>Worked out for this minute, on your device. Directions are true. Distances and sizes are drawn closer together, or you would see only dark.</p>
+      <div class="chips" id="planet-list"></div>
+      <div class="card" id="planet-card" aria-live="polite"><h3></h3><p></p><p class="small"></p></div>
+    </div>
+    <div class="stage" id="orrery"></div>
+  </div>
+</section>
+
+<section class="scene" id="chess" data-scene="chess">
+  <div class="hold">
+    <div class="copy">
+      <h2>Play her</h2>
+      <p>This is the board from the app, with the same engine. You have white.</p>
+      <div class="acts" id="chess-open"><button class="gold" id="chess-start" type="button">Set the board</button></div>
+      <div id="chess-game" hidden>
+        <div class="card" aria-live="polite"><h3 id="chess-status"></h3><p id="chess-words"></p></div>
+        <form id="chess-form"><label for="chess-move">Tap a piece, or type a move</label><input id="chess-move" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="e4, or knight to f3"><button class="line" type="submit">Move</button></form>
+        <div class="acts"><button class="line" id="chess-back" type="button">Take back</button><button class="line" id="chess-new" type="button">New game</button><label class="pick">Strength <select id="chess-level"></select></label></div>
+      </div>
+    </div>
+    <div class="stage"><canvas id="board" hidden aria-label="Chess board"></canvas></div>
+  </div>
+</section>
+
+<section class="scene" id="rooms" data-scene="rooms">
+  <div class="hold wide">
+    <div class="copy">
+      <h2>Say it, and the room opens</h2>
+      <p>These are pictures of the app as it is being built, with sample content.</p>
+      <div class="acts"><button class="line" id="rooms-back" type="button" aria-label="Previous picture">Back</button><button class="line" id="rooms-next" type="button" aria-label="Next picture">Next</button></div>
+    </div>
+    <div class="stage"></div>
+    <div class="rooms" id="room-list" tabindex="0" role="region" aria-label="Pictures of the app">
+      <figure><img src="./assets/rooms/night.webp" width="1440" height="860" alt="Night sky view with Orion drawn in gold and a panel telling its story"><figcaption>“Show me Orion”</figcaption></figure>
+      <figure><img loading="lazy" src="./assets/rooms/molecules.webp" width="1440" height="860" alt="Molecules view with a short piece of DNA in 3D"><figcaption>“Show me DNA”</figcaption></figure>
+      <figure><img loading="lazy" src="./assets/rooms/pc.webp" width="1440" height="900" alt="Athena waiting for approval before opening a letter she found on the PC"><figcaption>“Find the letter I wrote about the boiler”</figcaption></figure>
+      <figure><img loading="lazy" src="./assets/rooms/music.webp" width="1440" height="860" alt="Music view, a ring of gold and blue light moving with a song"><figcaption>“Play some music”</figcaption></figure>
+      <figure><img loading="lazy" src="./assets/rooms/jobs.webp" width="1440" height="900" alt="A finished research report about electric bikes with numbered sources"><figcaption>“Research e-bikes for steep hills and have it ready tonight”</figcaption></figure>
+      <figure><img loading="lazy" src="./assets/rooms/photos.webp" width="1440" height="900" alt="Athena reading the total from a photo of a receipt"><figcaption>“What is this?”</figcaption></figure>
+      <figure><img loading="lazy" src="./assets/rooms/graphs.webp" width="1440" height="860" alt="Graphs view with a blue 3D wave surface"><figcaption>“Plot sin x times cos y”</figcaption></figure>
+      <figure><img loading="lazy" src="./assets/rooms/studio.webp" width="1440" height="860" alt="Studio view with a finished slide titled The Birth of Black Holes"><figcaption>“Make slides about black holes”</figcaption></figure>
+      <figure><img loading="lazy" src="./assets/rooms/memory.webp" width="1440" height="900" alt="Athena answering a question from an earlier conversation"><figcaption>“When is my sister’s trip?”</figcaption></figure>
+    </div>
+  </div>
+</section>
+
+<section class="scene" id="aegis" data-scene="aegis">
+  <div class="hold">
+    <div class="copy">
+      <h2>She asks before she acts</h2>
+      <p>Aegis is her shield. Before she opens a file, moves anything or changes something that matters, it stops her and shows you exactly what she wants to do.</p>
+      <div class="card ask" id="ask" aria-live="polite">
+        <p class="small">An example. Nothing here touches your files.</p>
+        <h3>Open this file on your PC?</h3>
+        <p id="ask-words">Boiler letter.txt, in Documents</p>
+        <div class="acts"><button class="gold" data-answer="yes" type="button">Allow once</button><button class="line" data-answer="no" type="button">Don’t allow</button></div>
+      </div>
+      <p>One switch keeps her offline. When she does go online, she keeps a list of every address she used, and you can read it.</p>
+    </div>
+    <div class="stage"></div>
+  </div>
+</section>
+
+<section class="scene last" id="download" data-scene="home">
+  <div class="hold">
+    <div class="copy">
+      <h2>Bring her home</h2>
+      <p>One small download, free. The first time you open her she checks your device, suggests the right mind for it, and fetches her voice, her sight and her tools with one tap.</p>
+      <ul id="packages">
+        <li data-package="windows"><h3>Athena for Windows</h3><p>The small installer. She sets up the rest herself.</p><span class="soon">Not out yet</span></li>
+        <li data-package="android"><h3>Athena for Android</h3><p>For recent phones.</p><span class="soon">Not out yet</span></li>
+      </ul>
+      <details id="complete"><summary>No internet at home? Get a complete package</summary>
+        <ul>
+          <li data-package="complete-qwen"><h3>Everything, with Qwen3.5 4B</h3><p>For most Windows PCs.</p><span class="soon">Not out yet</span></li>
+          <li data-package="complete-glimmer"><h3>Everything, with Glimmer 1.5 30B</h3><p>For powerful Windows PCs. Far larger.</p><span class="soon">Not out yet</span></li>
+        </ul>
+      </details>
+      <p class="small">She is still being finished and tested. <a href="https://github.com/Kshot3000/Athena-Open-Source-">Follow the work on GitHub</a>.</p>
+    </div>
+    <div class="stage"></div>
+  </div>
+</section>
+
+<section class="plain" id="questions">
+  <h2>Questions</h2>
+  <div class="asks">
+    <details><summary>What does she cost?</summary><p>Nothing. Athena is free, and her code is open source under the Apache 2.0 licence. The AI models inside her come from other makers and keep their own licences.</p></details>
+    <details><summary>Does she need the internet?</summary><p>Not to think, talk, listen or remember. She goes online for things that live there, such as news, weather, web searches and updates. A switch in Privacy keeps her offline.</p></details>
+    <details><summary>Where do my conversations go?</summary><p>They stay on your device. Her thinking, hearing and voice all run there. When she searches the web, the search itself leaves your device, and Privacy shows you what was sent.</p></details>
+    <details><summary>Which mind should I choose?</summary><p>She looks at your device and suggests one. Qwen3.5 4B is much smaller and suits most computers and recent phones. Glimmer 1.5 30B is a bigger mind that needs a powerful PC. You can change later.</p></details>
+    <details><summary>What about extras, such as Wikipedia?</summary><p>You add them inside the app, whenever you want them. Each one shows its size before it downloads.</p></details>
+    <details><summary>Can I use her on my PC and my phone?</summary><p>Yes. The two can share what she remembers directly over your own Wi-Fi, without an account or a cloud.</p></details>
+    <details><summary>When can I have her?</summary><p>There is no date yet. The lines above will turn into download buttons when she is ready.</p></details>
+  </div>
+</section>
+</main>
+
+<footer>
+  <p class="name">Athena</p>
+  <nav aria-label="More"><a href="https://github.com/Kshot3000/Athena-Open-Source-">Source code</a><a href="./legal.html">Legal and privacy</a><a href="./credits.html">Credits</a></nav>
+  <p class="small">Athena Aegis Systems. This site sets no cookies and tracks nobody.</p>
+</footer>
+
+<p id="caption" role="status"></p>
+<!-- To release a package, put its address and size here. The page turns the line into a download button. -->
+<script type="application/json" id="release">{
+  "windows": { "url": "", "size": "" },
+  "android": { "url": "", "size": "" },
+  "complete-qwen": { "url": "", "size": "" },
+  "complete-glimmer": { "url": "", "size": "" }
+}</script>
+<script type="module" src="./site/journey.mjs"></script>
 </body>
 </html>

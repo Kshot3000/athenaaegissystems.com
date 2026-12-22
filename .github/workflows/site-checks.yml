@@ -20,7 +20,7 @@ jobs:
         run: python -m unittest discover -s tests -v
       - name: Check JavaScript syntax
         run: |
-          for file in *.js; do node --check "$file"; done
+          for file in site/*.mjs; do node --check "$file"; done
       - name: Save short-lived browser QA snapshot
         if: github.event_name == 'push'
         uses: actions/upload-artifact@v4
