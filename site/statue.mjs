@@ -38,10 +38,23 @@ export function headPose({ seconds = 0, toward = null, listening = false, thinki
   // Unevenly spaced, the same every time: about one blink in five seconds.
   const beat = seconds / 5.2, turn = Math.floor(beat), late = Math.abs(Math.sin(turn * 127.1) * 43758.5453) % 1 * .7, since = (beat - turn - late) * 5.2;
   return {
-    yaw: hold(to.x) * .15, pitch: -hold(to.y) * .11 - (thinking ? .035 : 0), roll: listening ? .055 : .018 * Math.sin(seconds * .41),
+    yaw: hold(to.x) * .34, pitch: -hold(to.y) * .16 - (thinking ? .035 : 0), roll: listening ? .055 : .018 * Math.sin(seconds * .41),
     gaze: { x: hold(to.x) * .0024, y: -hold(to.y) * .0011 },
     lids: since > 0 && since < .24 ? Math.sin(since / .24 * Math.PI) : 0,
   };
+}
+
+/**
+ * How far each forearm is lifted, in radians. She opens her hands as she
+ * speaks, one after the other, with the real loudness behind it; she lifts one
+ * to what she is using, and lets both hang otherwise.
+ */
+export function gestureOf({ seconds = 0, voice = 0, state = "standby", toward = 0 }) {
+  const rest = .035 + .02 * Math.sin(seconds * .7), beat = Math.sin(seconds * .9), talk = Math.min(1, voice * 1.6);
+  if (state === "tool") return [toward < 0 ? .62 : rest, toward < 0 ? rest : .62];
+  if (state === "aegis") return [.42, .42];
+  if (state === "speaking") return [.16 + .42 * talk * Math.max(0, beat), .16 + .42 * talk * Math.max(0, -beat)];
+  return state === "listening" ? [.14 + rest, .14 + rest] : [rest, rest * .8];
 }
 
 /** The last moments of loudness, newest first, evenly spaced in time. */
@@ -63,9 +76,27 @@ export function createEcho() {
 export const FACE = Object.freeze({ middle: [.505, .110], reach: [.050, .046], eyes: [[.4799, .0992], [.5264, .0992]], mouth: [.5049, .1318], neck: .158 });
 const at2 = pair => `vec2(${pair.map(value => value.toFixed(5)).join(",")})`;
 // Her head turns on her neck. The crown goes with it; the owl does not.
+const SKULL = `
+float skull(vec2 uv){return (1.-smoothstep(.138,.182,uv.y))*(1.-(1.-smoothstep(.405,.432,uv.x))*smoothstep(.108,.132,uv.y));}`;
+// Her forearms lift from the elbow, her gown sways more the lower it hangs,
+// and she breathes. Which part a point belongs to is read off the painting.
+const CLOTH = `
+float limb(vec2 uv){float along=smoothstep(.36,.50,uv.y);return step(.345,uv.y)*step(uv.y,.61)*(step(uv.x,mix(.405,.316,along))-step(mix(.600,.673,along),uv.x));}
+float cloth(vec2 uv){return smoothstep(.40,.95,uv.y)*(1.-abs(limb(uv)));}`;
 export const HEAD = `
-uniform vec3 head;
-float skull(vec2 uv){return (1.-smoothstep(.138,.182,uv.y))*(1.-(1.-smoothstep(.405,.432,uv.x))*smoothstep(.108,.132,uv.y));}
+uniform vec3 head;uniform vec2 arms;uniform float flow;${SKULL}${CLOTH}
+vec3 swayed(vec3 at,vec2 uv){
+ float side=limb(uv),lift=(side>0.?arms.x:arms.y)*abs(side)*smoothstep(.345,.415,uv.y),c=cos(lift),s=sin(lift)*-side;
+ vec2 elbow=vec2((side>0.?.362-.5:.636-.5)*${STATUE.aspect.toFixed(5)},.5-.368),from=at.xy-elbow;
+ at.xy=mix(at.xy,elbow+vec2(c*from.x-s*from.y,s*from.x+c*from.y),abs(side));
+ at.z+=lift*length(from)*.45;
+ float hang=cloth(uv);
+ at.x+=hang*(.011*sin(uv.y*11.-flow*1.15+uv.x*5.)+.006*sin(uv.y*19.-flow*1.9+uv.x*13.));
+ at.z+=hang*(.020*sin(uv.x*17.+uv.y*9.-flow*1.3)+.008*sin(uv.x*31.-uv.y*7.+flow*1.7));
+ vec2 chest=(uv-vec2(.505,.27))/vec2(.13,.09);
+ at.z+=.0032*sin(flow*1.05)*exp(-dot(chest,chest));
+ return at;
+}
 vec3 headed(vec3 at,vec2 uv){
  float hold=skull(uv);vec3 neck=vec3((${FACE.middle[0]}-.5)*${STATUE.aspect.toFixed(5)},.5-${FACE.neck},.02);
  vec3 c=cos(head*hold),s=sin(head*hold);at-=neck;
@@ -77,38 +108,57 @@ vec3 headed(vec3 at,vec2 uv){
 
 export const BODY_VERTEX = `#version 300 es
 in vec3 spot;uniform mat3 turn;uniform vec4 place;uniform vec3 lens;
-out vec2 uv;out vec3 at;${HEAD}
+out vec2 uv;out vec3 at;out float side;${HEAD}
 void main(){
  uv=spot.xy;
- at=turn*headed(vec3((spot.x-.5)*${STATUE.aspect.toFixed(5)},.5-spot.y,(spot.z-.5)*${STATUE.relief}),spot.xy);
+ at=turn*headed(swayed(vec3((spot.x-.5)*${STATUE.aspect.toFixed(5)},.5-spot.y,(spot.z-.5)*${STATUE.relief}),spot.xy),spot.xy);side=limb(uv);
  at.y+=lens.y;
  float near=lens.x/(lens.x-at.z);
  gl_Position=vec4(place.xy+at.xy*near*place.zw,-at.z*.5,1.);
 }`;
 export const BODY = `#version 300 es
 precision highp float;
-in vec2 uv;in vec3 at;out vec4 paint;
-uniform sampler2D skin,form,echo;uniform mat3 turn;
+in vec2 uv;in vec3 at;in float side;out vec4 paint;
+uniform sampler2D skin,form,echo,fine;uniform mat3 turn;
 uniform vec3 key,star,tint;uniform vec2 fade;
-uniform vec2 gaze;uniform float time,energy,swirl,fault,ward,inward,wake,glow,solid,voice,lids;
+uniform vec2 gaze;uniform float time,energy,swirl,fault,ward,inward,wake,glow,voice,lids,lifted;
 const vec3 GOLD=vec3(1.,.8,.46),MARBLE=vec3(.863,.91,.941);
+// Where the finer picture of her head lies on her painting.
+const vec2 CORNER=vec2(.3515625,0.),SPAN=vec2(.3125,.2083333);
+${SKULL}${CLOTH}
 float hash(vec2 p){p=fract(p*vec2(123.34,456.21));p+=dot(p,p+45.32);return fract(p.x*p.y);}
 void main(){
- // Her lips part with the real loudness of her voice, on light, not teeth.
- vec2 lip=(uv-${at2(FACE.mouth)})/vec2(.0135,.0200);
- float gap=voice*.0078*max(0.,1.-lip.x*lip.x),below=uv.y-${FACE.mouth[1]};
- vec2 from=uv-vec2(0.,step(0.,below)*gap*(1.-smoothstep(0.,1.15,lip.y))*step(abs(lip.x),1.));
- float inside=smoothstep(0.,.0008,below)*(1.-smoothstep(gap*.72,gap+.0004,below))*step(.0006,gap);
- // Her eyelids: the skin above each eye comes down over it.
- vec2 leftEye=(uv-${at2(FACE.eyes[0])})/vec2(.0135,.0052),rightEye=(uv-${at2(FACE.eyes[1])})/vec2(.0135,.0052);
- float eye=max(0.,1.-min(dot(leftEye,leftEye),dot(rightEye,rightEye)));
- float shut=step(uv.y,${FACE.eyes[0][1]}-.0052+.0104*lids)*smoothstep(0.,.25,eye)*step(.02,lids);
- from.y-=shut*.0085;
+ // Her face, in dots of the finer picture. The jaw comes down with the real
+ // loudness of her voice, on light, and her lids come down over her eyes.
+ vec2 p=(uv-CORNER)/SPAN*1280.,q=p;
+ float x=p.x-626.,u=x/66.,arch=pow(max(0.,1.-u*u),.7),seam=806.+3.5*u*u-1.5*cos(u*6.)*step(abs(u),1.);
+ float open_=voice*.62,gap=open_*34.*arch,below=p.y-seam,deep_=(below+gap*.16)/max(gap,1.);
+ float jaw=open_*34.*mix(exp(-pow(x/150.,4.)),arch,exp(-max(0.,below-gap)/26.));
+ float inside=step(.6,gap)*smoothstep(0.,2.5,min(below+gap*.16,gap*.84-below));
+ if(below>0.)q.y-=min(below,jaw*.84*(1.-smoothstep(905.,985.,p.y)));else q.y+=gap*.16*exp(below/14.);
+ vec2 near=vec2(x/95.,below/52.);q.x+=clamp(x,-60.,60.)*exp(-dot(near,near))*open_*.16;
+ float left=step(p.x,626.),flip=left*2.-1.,middle=mix(717.,526.,left),e=((p.x-middle)*flip+40.)/86.*2.-1.;
+ float round_=max(0.,1.-pow(abs(e),2.1)),line=609.+7.5*(e+1.),top=line-23.*round_,low=line+9.*round_;
+ float shut=clamp(lids,0.,1.),rim_=mix(top,low,shut),here=step(abs(e),1.)*step(uv.y,.12);
+ float over=smoothstep(top-7.,top+1.,p.y)*smoothstep(rim_+1.2,rim_-.8,p.y)*smoothstep(.02,.12,shut)*here;
+ float eye=round_*step(top,p.y)*step(p.y,low)*here;
+ vec2 from=CORNER+q/1280.*SPAN;
  vec4 art=texture(skin,from);
+ // Her head comes from the finer picture, every line of the painting kept.
+ vec2 at_=(from-CORNER)/SPAN;
+ float finer=(1.-smoothstep(.160,.185,uv.y))*(1.-(1.-smoothstep(.405,.425,uv.x))*smoothstep(.108,.122,uv.y))*smoothstep(0.,.02,at_.x)*(1.-smoothstep(.98,1.,at_.x));
+ float down=clamp((p.y-top)/max(8.,rim_-top),0.,1.);
+ vec3 close=texture(fine,at_).rgb;
+ close=mix(close,textureLod(fine,vec2(middle+e*26.*flip,mix(578.,586.,down))/1280.,3.2).rgb*(.80+.20*sin(down*3.1416)-.16*down*down),over);
+ close*=1.-.70*smoothstep(3.6,.4,abs(p.y-rim_+.6))*smoothstep(1.,.85,abs(e))*smoothstep(.02,.15,shut)*here;
+ art.rgb=mix(art.rgb,close,finer);
  if(art.a<.02)discard;
  vec3 shape=texture(form,uv).rgb;
  vec3 n=vec3(shape.rg*2.-1.,0.);
  n.z=sqrt(max(.04,1.-dot(n,n)));
+ // The folds catch the light as they move. A lifted arm lets go of the gown.
+ float hang=cloth(uv);n.x+=hang*(.34*cos(uv.x*17.+uv.y*9.-time*1.3)+.20*cos(uv.x*31.-uv.y*7.+time*1.7));
+ if(abs(side)>.02&&abs(side)<.98&&uv.y>.38&&lifted>.01)discard;
  n=normalize(turn*n);
  float metal=smoothstep(.10,.34,art.r-art.b)*(1.-smoothstep(1.4,.9,length((uv-${at2(FACE.mouth)})/vec2(.017,.011))));
  // The painting already holds soft light. Shade around it, never over it.
@@ -131,47 +181,64 @@ void main(){
  float hair=(1.-smoothstep(.138,.160,uv.y))*(1.-face)*(1.-metal)*step(.425,uv.x);
  float shade=dot(color,vec3(.3,.5,.2))*(1.+.40*face-.30*hair);
  vec3 deep=mix(vec3(.010,.045,.10),vec3(.09,.045,.012),metal);
- vec3 mid=mix(mix(tint,vec3(.10,.48,.76),.62)*.8,GOLD*vec3(1.,.82,.5),metal);
- vec3 high=mix(mix(tint,vec3(.88,.98,1.),.8),vec3(1.,.95,.78),metal);
+ // She herself is always the same blue light. What she is doing colours the
+ // light around her and running through her, and only touches her own.
+ vec3 own=mix(vec3(.38,.90,1.),tint,.14);
+ vec3 mid=mix(mix(own,vec3(.10,.48,.76),.62)*.8,GOLD*vec3(1.,.82,.5),metal);
+ vec3 high=mix(mix(own,vec3(.88,.98,1.),.8),vec3(1.,.95,.78),metal);
  vec3 lightly=mix(deep,mid,smoothstep(.10,.66,shade));
  lightly=mix(lightly,high,smoothstep(.50,1.,shade)*mix(.7,.9,max(face,metal)));
  // A fine weave of scan lines, and one slow bright band that climbs her.
- float weave=.93+.07*sin(uv.y*1500.-time*2.),band=pow(.5+.5*cos((uv.y+time*.075)*6.2832),60.);
- lightly=lightly*weave*(1.+.55*band)+mix(tint,GOLD,metal)*(rim*(.55+.35*energy)+band*.05);
- lightly+=hair*mix(tint,vec3(.8,.97,1.),.4)*(shape.b*.7+.25*shade)*pow(.5+.5*sin(length(facing)*9.-time*1.6+facing.x*2.),3.);
- color=mix(lightly,color,solid);
- float whole=max(solid,max(max(metal*.6,face*.66),min(.85,smoothstep(.25,.95,shade)*.7+rim*.8)));
+ float weave=.975+.025*sin(uv.y*1500.-time*2.),band=pow(.5+.5*cos((uv.y+time*.075)*6.2832),60.);
+ lightly=lightly*weave*(1.+.55*band)+mix(own,GOLD,metal)*(rim*(.55+.35*energy)+band*.05);
+ lightly+=hair*mix(own,vec3(.8,.97,1.),.4)*(shape.b*.7+.25*shade)*pow(.5+.5*sin(length(facing)*9.-time*1.6+facing.x*2.),3.);
+ // Her head is one blue light with her body (owner's choice, 2026-12-22). The
+ // seams in it are threads of gold.
+ float lum=dot(art.rgb,vec3(.3,.55,.15)),mine=finer*smoothstep(.02,.10,lum);
+ float gilt=smoothstep(.15,.33,art.r-art.b)*smoothstep(.9,1.4,length((uv-${at2(FACE.mouth)})/vec2(.019,.013)));
+ float tone=lum*(.70+.42*max(dot(n,key),0.));tone=mix(tone,tone*tone*1.45,.62)*.95;
+ vec3 lamp=mix(vec3(.006,.035,.085),mix(own,vec3(.05,.42,.78),.6)*.75,smoothstep(.02,.42,tone));
+ lamp=mix(lamp,mix(own,vec3(.90,.99,1.),.82),smoothstep(.42,1.08,tone));
+ lamp=mix(lamp,mix(vec3(.16,.07,.015),vec3(1.,.76,.34),smoothstep(.12,.95,lum)),gilt*.92);
+ lamp+=mix(own,vec3(1.),.2)*smoothstep(.10,.34,art.b-art.r)*lum*.28*(1.-smoothstep(.96,1.22,length(facing)));
+ lamp+=mix(own,MARBLE,.4)*rim*.34*(1.-gilt);
+ lightly=mix(lightly,lamp*mix(1.,weave,.8)*(1.+.45*band),mine);
+ color=lightly;
+ float whole=max(max(max(metal*.6,face*.66),mine*(.66+.32*smoothstep(.10,.5,lum))),min(.85,smoothstep(.25,.95,shade)*.7+rim*.8));
  // Light in the threads of the marble.
  float reach=distance((uv-vec2(${STATUE.heart}))*vec2(${STATUE.aspect.toFixed(5)},1.),vec2(0.));
  float rest=pow(.5+.5*cos(reach*21.-time*1.15),10.)*.34;
  float moment=reach/.72;
  float heard=texture(echo,vec2(mix(moment,1.-moment,inward),.5)).r;
- float climb=pow(fract(uv.y*1.7+time*.42+.06*sin(uv.x*19.)),7.)*swirl;
+ // Soft on both sides, and faint on her face, so no line crosses it.
+ float wave=fract(uv.y*1.7+time*.42+.06*sin(uv.x*19.)),climb=pow(wave,7.)*smoothstep(1.,.86,wave)*1.6*swirl*(1.-.6*mine);
  float charge=.10+rest*(1.-.6*swirl)+energy*.26+heard*heard*mix(1.5,.7,metal)+climb*1.25+ward*(.25+.25*sin(time*2.2-reach*16.));
  color+=mix(mix(tint,MARBLE,.25),GOLD,metal*.85)*shape.b*charge*(1.-fault);
  color+=art.rgb*heard*heard*.2;
  // Her eyes are lit, and look where she is looking.
  vec2 l=(uv-${at2(FACE.eyes[0])}-gaze)/vec2(.0050,.0034),r=(uv-${at2(FACE.eyes[1])}-gaze)/vec2(.0050,.0034);
- float iris=min(dot(l,l),dot(r,r)),open_=smoothstep(.05,.45,eye)*(1.-shut)*(1.-fault*.7);
- color+=open_*(mix(tint,vec3(.75,.97,1.),.35)*exp(-iris*1.6)*(.80+.7*energy)+vec3(.45)*exp(-iris*16.));
- color+=(1.-fault)*(1.-lids)*tint*.16*exp(-iris*.10)*face;
- color=mix(color,vec3(.01,.05,.09)+tint*(.10+.35*voice)*smoothstep(.0,gap+.0001,below),inside);
- color=mix(color,vec3(dot(color,vec3(.3,.55,.15)))*vec3(.62,.74,.84),fault*.8);
+ float iris=min(dot(l,l),dot(r,r)),seeing=smoothstep(.05,.45,eye)*(1.-over)*(1.-fault*.7);
+ color+=seeing*(mix(tint,vec3(.75,.97,1.),.35)*exp(-iris*1.6)*(.22+.45*energy)+vec3(.30)*exp(-iris*22.));
+ color+=(1.-fault)*(1.-lids)*tint*.05*exp(-iris*.10)*face;
+ color=mix(color,vec3(.006,.035,.075)+tint*.10*voice+mix(tint,vec3(1.),.45)*.34*smoothstep(.02,.12,deep_)*smoothstep(.44,.24,deep_)*smoothstep(1.,.5,abs(u)),inside);
+ // Trouble dims her. It never turns her to stone.
+ color=mix(color,vec3(dot(color,vec3(.3,.55,.15)))*vec3(.36,.70,.95),fault*.8);
  // She wakes from the heart outward: the threads first, then the marble.
  float front=wake*1.25;
  float awake=smoothstep(reach-.02,reach+.30,front);
  float edge=smoothstep(.16,0.,abs(front-reach-.03))*step(wake,.999);
  color=color*awake+mix(tint,MARBLE,.4)*(shape.b*1.6+.10)*edge;
- float body=max(awake,edge*(.15+shape.b))*mix(mix(.30,.12,hair),1.,whole*(1.-.35*hair));
+ float body=max(awake,edge*(.15+shape.b))*mix(mix(.30,.12,hair*(1.-mine)),1.,whole*(1.-.35*hair*(1.-mine)));
  // Below the star she dissolves into light.
  float grain=hash(floor(uv*vec2(1024.,1536.)));
  float gone=smoothstep(fade.x,fade.y,uv.y+(grain-.5)*.05);
  color+=tint*shape.b*gone*.5;
  float a=art.a*body*(1.-gone);
+ if(a<.004)discard;
  paint=vec4(color*a,a);
 }`;
 // The light she is projected in, behind her: rays from her crown that swell
-// with sound, and a beam rising from below.
+// with sound, and a beam rising from below. `here` is in her own heights.
 export const AIR = `#version 300 es
 precision highp float;in vec2 uv;out vec4 paint;
 uniform vec4 place;uniform vec3 tint;uniform float time,energy,fault,wake,low;
