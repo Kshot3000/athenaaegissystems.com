@@ -4,7 +4,8 @@
  * section holds still while you read; its `.stage` box says where its shape
  * belongs, so the drawing always follows the layout.
  */
-import { STATUE, statuePlace, statuePose } from "./statue.mjs";
+import { SPREAD, createWorlds, worldOf } from "./worlds.mjs";
+import { STATUE, headPose, statuePlace, statuePose } from "./statue.mjs";
 import { HOOPS, drift, earth, helix, herself, hoopSpot, knight, orbits, shield, withHoops } from "./shapes.mjs";
 import { createSpace, picture, pixels } from "./stars.mjs";
 import { mood } from "./sky.mjs";
@@ -68,13 +69,16 @@ $("rooms-back").addEventListener("click", () => step(-1)); $("rooms-next").addEv
 rooms.addEventListener("keydown", e => { const way = { ArrowLeft: -1, ArrowRight: 1 }[e.key]; if (way) { e.preventDefault(); step(way); } });
 
 // --- Constellation -----------------------------------------------------------
-const HUES = [192, 214, 40, 202, 184, 256, 36, 190, 228, 176, 268, 206, 42, 186];
+/** Which kind of world each orb is comes from the app; this is the light around it. */
+const AIRS = { world: "#62e5ff", memory: "#f18fb7", photos: "#8ab6ff", read: "#62e5ff", pc: "#67e6ae", jobs: "#b398ff", studio: "#e9b36b", voice: "#62e5ff", sky: "#b398ff", molecules: "#67e6ae", music: "#e9b36b", graphs: "#8ab6ff", chess: "#f2f7ff", privacy: "#62e5ff" };
+const worlds = createWorlds();
 let orbTurn = 0;
 const orbs = ORBS.map(([mark, name, words], i) => {
   const hoop = i < 6 ? 0 : i < 11 ? 1 : 2, first = [0, 6, 11][hoop], seats = [6, 5, 3][hoop];
-  const node = make("button"), icon = make("img"); node.type = "button"; node.tabIndex = -1; node.setAttribute("aria-label", name); node.title = name; icon.src = `./assets/marks/${mark}.svg`; icon.alt = ""; node.append(icon, make("span", name)); node.style.setProperty("--hue", HUES[i % HUES.length]);
+  const node = make("button"), icon = make("img"); node.type = "button"; node.tabIndex = -1; node.setAttribute("aria-label", name); node.title = name; icon.src = `./assets/marks/${mark}.svg`; icon.alt = ""; node.append(icon, make("span", name));
+  const ball = make("canvas"); ball.width = ball.height = 160; if (worlds) { node.prepend(ball); node.classList.add("world"); }
   const chip = make("button", name); chip.type = "button";
-  const orb = { name, words, hoop, phase: (i - first) / seats * Math.PI * 2 + hoop * .8, node, chip };
+  const orb = { id: mark, ...worldOf("app", mark, mark), color: AIRS[mark], page: ball.getContext("2d"), name, words, hoop, phase: (i - first) / seats * Math.PI * 2 + hoop * .8, node, chip };
   for (const n of [node, chip]) n.addEventListener("click", () => chooseOrb(orb));
   $("orbs").append(node); $("orb-list").append(chip);
   return orb;
@@ -82,6 +86,7 @@ const orbs = ORBS.map(([mark, name, words], i) => {
 function chooseOrb(orb) {
   const card = $("orb-card"); card.querySelector("h3").textContent = orb.name; card.querySelector("p").textContent = orb.words;
   for (const o of orbs) for (const n of [o.node, o.chip]) n.setAttribute("aria-pressed", String(o === orb));
+  for (const o of orbs) o.lit = o === orb;
 }
 chooseOrb(orbs[0]);
 
@@ -206,8 +211,9 @@ async function begin() {
   if (!space) { root.classList.add("flat"); return; }
   const her = herself(space.stars, STATUE), shapes = { drift: space.shape(drift(count)), her: space.shape(her) }, maps = {};
   let started = performance.now(), last = started, seconds = 0, formed = still.matches ? 1 : 0, quality = 1, slow = 0, quick = 0, wasHere = "", loud = 0, lastScroll = scrollY, rush = 0;
+  const face = headPose({}), glance = { x: 0, y: 0, until: 0 };   // where she looks: at your pointer for a while, else about
   const swing = { x: 0, y: 0, toX: 0, toY: 0 };
-  addEventListener("pointermove", e => { if (e.pointerType === "mouse") { swing.toX = e.clientX / width * 2 - 1; swing.toY = e.clientY / height * 2 - 1; } }, { passive: true });
+  addEventListener("pointermove", e => { if (e.pointerType === "mouse") { swing.toX = e.clientX / width * 2 - 1; swing.toY = e.clientY / height * 2 - 1; glance.x = e.clientX; glance.y = e.clientY; glance.until = performance.now() + 5000; } }, { passive: true });
 
   /** Where a scene's shape is right now. */
   function pose(index) {
@@ -261,7 +267,8 @@ async function begin() {
     const a = pose(from), b = next === from ? a : pose(next), sharpness = Math.min(small ? 1.75 : 1.6, devicePixelRatio || 1) * quality;
     const pace = calm ? 0 : clamp((scrollY - lastScroll) / height / Math.max(.008, passed), -4, 4); lastScroll = scrollY; rush = mix(rush, pace, 1 - Math.exp(-passed * 7));
     const k = soft(t), focus = { x: mix(a.x, b.x, k), y: mix(a.y, b.y, k) };
-    space.begin({ width, height, sharpness, seconds, rise: scrollY / height, speed: rush, center: focus, colors: mood(scenes[from].id, scenes[next].id, k) });
+    space.begin({ width, height, sharpness, seconds, rise: scrollY / height, speed: rush, center: focus, colors: mood(scenes[from].id, scenes[next].id, k), tint: TINT, sound: loud,
+      galaxy: (a.her ? (next === from ? 1 : 1 - k) : 0) + (next !== from && b.her ? k : 0), reach: Math.max(Math.min(width * .5, height * .85), 330) });
 
     // Globes come first, so her stars shine over them.
     const iw = at("world"), ip = at("planets"), seeWorld = show_(iw), seeSky = show_(ip), world = seeWorld || seeSky ? pose(iw) : null;
@@ -285,16 +292,23 @@ async function begin() {
       }
     }
 
+    { // Her eyes arrive first, then her head.
+      const seer = a.her ? a : b, hold = n => clamp(n, -1, 1), toward = !calm && now < glance.until && seer.her ? { x: hold((glance.x - seer.x) / (width * .4)), y: hold((seer.y - seer.scale * .39 - glance.y) / (height * .6)) } : null;
+      const aim = headPose({ seconds, toward }), share = 1 - Math.exp(-passed / .33), quick_ = 1 - Math.exp(-passed / .09);
+      for (const way of ["yaw", "pitch", "roll"]) face[way] += (aim[way] - face[way]) * share;
+      for (const axis of ["x", "y"]) face.gaze[axis] += (aim.gaze[axis] - face.gaze[axis]) * quick_;
+      face.lids = calm ? 0 : aim.lids;
+    }
     // Her body, waking once her stars are in place.
     const hers = [a, b].map((s, i) => ({ s, much: s.her ? (a.her && b.her ? 1 : i ? t : 1 - t) : 0 })).sort((p, q) => q.much - p.much)[0];
     const stand = a.her && b.her && a !== b ? { ...a, x: mix(a.x, b.x, soft(t)), y: mix(a.y, b.y, soft(t)), scale: mix(a.scale, b.scale, soft(t)), fade: a.fade.map((n, i) => mix(n, b.fade[i], t)) } : hers.s;
     const wake = hers.much ? clamp((Math.min(formed, hers.much) - .5) / .5) : 0, energy = .06 + loud * .9;
     const heart = { x: stand.x, y: stand.y - stand.scale * (.5 - .385) }, fade = stand.her ? stand.fade : [1.2, 1.3];
-    if (wake > 0) space.body({ middle: stand, tall: stand.scale, fade, turn: stand.turn, bob: stand.bob, wake, star: heart, energy, tint: TINT, seconds });
+    if (wake > 0) space.body({ middle: stand, tall: stand.scale, fade, turn: stand.turn, bob: stand.bob, wake, star: heart, energy, tint: TINT, seconds, face, voice: loud });
     if (a.her && b.her) for (const s of [a, b]) Object.assign(s, { x: stand.x, y: stand.y, scale: stand.scale });
     const lit = formed < 1 ? { from: { ...pose(at("chess")), shape: shapes.drift, x: width / 2, y: height / 2, scale: Math.max(width, height) * .62, turn: turned(seconds * .06, .1), solid: 0, her: false }, to: t < .5 ? a : b, mixed: formed } : { from: a, to: b, mixed: a === b ? 0 : t };
     if (wake > 0) space.core({ x: heart.x, y: heart.y, size: stand.scale * .135 * soft(wake), seconds, energy: loud * .8, sound: loud, tint: TINT });
-    space.dust({ ...lit, seconds, energy, tint: TINT, fade, share: quality < .6 ? .55 : 1, size: mix(lit.from.size ?? 2.2, lit.to.size ?? 2.2, lit.mixed), power: mix(1.5, 1.05, seeWorld) });
+    space.dust({ ...lit, seconds, energy, tint: TINT, fade, share: quality < .6 ? .55 : 1, size: mix(lit.from.size ?? 2.2, lit.to.size ?? 2.2, lit.mixed), power: mix(1.5, 1.05, seeWorld), face });
 
     if (quality > .55) space.finish(.9 + loud * .8);
 
@@ -305,6 +319,11 @@ async function begin() {
       for (const orb of orbs) {
         const v = hoopSpot(HOOPS[orb.hoop], orb.phase + orbTurn * (1 + orb.hoop * .25)), p = project(spot, [v[0] * spot.hoops * open, .1 + v[1] * spot.hoops * open, v[2] * spot.hoops * open]), front = v[2] > 0;
         orb.node.style.transform = `translate3d(${p.x.toFixed(1)}px,${p.y.toFixed(1)}px,0) scale(${(p.near ** 2.2 * .94).toFixed(3)})`; orb.node.style.opacity = (open * (front ? 1 : .55)).toFixed(2); orb.node.style.zIndex = front ? "2" : "-1"; orb.node.classList.toggle("near", front);
+        orb.x = p.x; orb.y = p.y; orb.front = front;
+      }
+      if (worlds && !worlds.lost) {
+        worlds.paint(orbs, { heart, seconds, slow: quality < .8 });
+        orbs.forEach((orb, i) => { orb.page.clearRect(0, 0, 160, 160); worlds.lay(orb.page, i, 80, 80, 160 / SPREAD, 1); });
       }
     }
     for (const s of stops) { const v = project(world ?? globeSpot, spotOf(s.lat, s.lon)), on = seeWorld > .97 && v.z > .1; show(s.pin, on); if (on) s.pin.style.transform = `translate3d(${v.x.toFixed(1)}px,${v.y.toFixed(1)}px,0)`; }

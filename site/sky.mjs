@@ -9,7 +9,7 @@ in vec2 p;out vec2 uv;void main(){uv=p*.5+.5;gl_Position=vec4(p,0.,1.);}`;
 
 export const CLOUDS = `#version 300 es
 precision highp float;in vec2 uv;out vec4 paint;
-uniform vec2 screen,center;uniform float time,rise,much;uniform vec3 cloud,edge,heart;
+uniform vec2 screen,center;uniform float time,rise,much,spread,reach,level;uniform vec3 tint;uniform vec3 cloud,edge,heart;
 float hash(vec2 p){vec3 q=fract(vec3(p.xyx)*.1031);q+=dot(q,q.yzx+33.33);return fract((q.x+q.y)*q.z);}
 float noise(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);
  return mix(mix(hash(i),hash(i+vec2(1,0)),f.x),mix(hash(i+vec2(0,1)),hash(i+vec2(1,1)),f.x),f.y);}
@@ -27,6 +27,14 @@ void main(){
  vec3 c3=mix(cloud,edge,.75*smoothstep(.38,.75,bend.y))*body*(.35+.6*fine);
  c3*=mix(1.,.28,lanes*river);
  c3+=edge*pow(max(0.,fine-.42),2.)*river*(1.-lanes)*2.0;
+ // Her galaxy, wound like its stars, with dark lanes of dust, from the app's cosmos.mjs.
+ if(spread>.01){
+  vec2 flat_=(p-c)/reach;flat_.y/=TILT;float r=length(flat_),a=atan(flat_.y,flat_.x),turn=time*SPIN,wind=a-2.5*log(r+.12)-turn,arm=pow(.5+.5*cos(2.*wind),2.2);
+  vec2 on=vec2(cos(a-turn),sin(a-turn))*r;float grain=cloudy(on*3.4+bend*.9),dust=smoothstep(.40,.72,cloudy(on*5.2+vec2(cos(wind),sin(wind))*.8+4.));
+  float disc=exp(-r*1.5)*smoothstep(2.1,.9,r);vec3 gold=vec3(1.,.66,.30);
+  vec3 light=mix(mix(vec3(.16,.62,.80),tint,.45),gold,exp(-r*2.6));
+  c3*=1.-.35*spread;c3+=spread*(light*disc*(.12+3.7*arm*grain*grain)*(1.-.62*dust*smoothstep(.12,.5,r))+mix(gold,vec3(1.,.93,.8),.4)*exp(-r*7.5)*(.45+.3*level));
+ }
  // Light behind whatever the scene shows.
  float d=length(p-c);
  c3+=heart*(exp(-d*d*2.6)*.20+exp(-d*1.5)*.10)*(.5+.9*soft);
@@ -34,7 +42,31 @@ void main(){
  c3*=.34+.66*exp(-d*d*.55);
  // Kept as a square root, so the dark end stays smooth.
  paint=vec4(sqrt(1.-exp(-c3*much)),1.);
-}`;
+}`.replaceAll("TILT", ".2955").replaceAll("SPIN", ".035");
+/** The galaxy's stars, wound in two great arms. */
+export function gatherGalaxy(count) {
+  let seed = 20261222; const next = () => (seed = seed * 48271 % 2147483647) / 2147483647, bell = () => (next() + next() + next() - 1.5) / 1.5;
+  const at = new Float32Array(count * 3), gift = new Float32Array(count * 2);
+  for (let i = 0; i < count; i++) {
+    const r = .05 + 1.95 * next() ** .8, turn = next() < .22 ? next() * 6.2832 : (next() < .5 ? 0 : Math.PI) + 2.5 * Math.log(r + .12) + bell() * (.62 - .12 * r);
+    at.set([Math.cos(turn) * r, bell() * .05 * (1 + 1.4 * Math.exp(-r * 6)), Math.sin(turn) * r], i * 3); gift.set([.16 + .84 * next() ** 5, Math.exp(-r * 2.1) + .3 * next()], i * 2);
+  }
+  return { at, gift };
+}
+export const DISC_VERTEX = `#version 300 es
+in vec3 at;in vec2 gift;uniform vec4 place;uniform vec3 tint;uniform float time,spread,level,ratio;out vec3 color;
+void main(){
+ float luck=fract(gift.x*91.7+gift.y*37.3),r=length(at.xz),angle=time*SPIN+(1.-spread)*(3.-r);vec3 p=at*mix(.6,1.,spread);
+ p.xz=mat2(cos(angle),sin(angle),-sin(angle),cos(angle))*p.xz;
+ float y=p.z*TILT+p.y*.954,z=-p.z*.954,grow=3.4/(3.4-z*.5);
+ gl_Position=vec4(vec2(p.x,y)*grow*place.zw+place.xy,0.,1.);
+ float twinkle=.72+.28*sin(time*(.6+2.2*luck)+luck*60.);
+ color=mix(mix(vec3(.62,.86,1.),tint,.35),vec3(1.,.8,.5),smoothstep(.25,.9,gift.y))*(.14+gift.x)*twinkle*(1.+1.4*level)*spread;
+ gl_PointSize=ratio*(1.3+2.1*gift.x*grow);
+}`.replaceAll("TILT", ".2955").replaceAll("SPIN", ".035");
+export const DISC = `#version 300 es
+precision mediump float;in vec3 color;out vec4 paint;
+void main(){float d=length(gl_PointCoord-.5)*2.;vec3 c=color*exp(-d*d*3.4)*smoothstep(1.,.6,d);paint=vec4(c,max(c.r,max(c.g,c.b))*.4);}`;
 export const STRETCH = `#version 300 es
 precision highp float;in vec2 uv;out vec4 paint;uniform sampler2D map;
 float grain(vec2 p){return fract(sin(dot(p,vec2(12.9898,78.233)))*43758.5453);}

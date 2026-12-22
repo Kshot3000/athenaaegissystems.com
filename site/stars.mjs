@@ -5,19 +5,20 @@
  * the page.
  */
 import { HOOPS, HOOP_TILT } from "./shapes.mjs";
-import { BODY, BODY_VERTEX, ECHO, STATUE, createEcho, gatherStars, reliefMesh } from "./statue.mjs";
+import { AIR, BODY, BODY_VERTEX, ECHO, HEAD, STATUE, createEcho, gatherStars, reliefMesh } from "./statue.mjs";
 import { CORE } from "./core.mjs";
-import { BLUR, BRIGHT, CLOUDS, GLOW, SCREEN_VERTEX, STRETCH } from "./sky.mjs";
+import { BLUR, BRIGHT, CLOUDS, DISC, DISC_VERTEX, GLOW, SCREEN_VERTEX, STRETCH, gatherGalaxy } from "./sky.mjs";
 
 const STAR_VERTEX = `#version 300 es
 in vec4 here,there,luck;in vec3 hueHere,hueThere;
 uniform mat3 turn[2];uniform vec4 place[2],kind[2];uniform vec3 focus[2],tint;uniform vec2 screen,fade;uniform sampler2D echo;
-uniform float mixed,time,size,energy,power,ward;
-out vec3 color;
+uniform float mixed,time,size,energy,power;
+out vec3 color;${HEAD}
 // place: centre x, y, scale, how much depth shows. kind: is it her, hoop size,
 // radius of a solid globe, float.
-vec4 spot(vec4 home,int i,out float light){
- vec3 at=home.xyz;light=home.w;
+// lock_ is her hair: how much of a star is in it, and which strand.
+vec4 spot(vec4 home,int i,out float light,out vec3 lock_){
+ vec3 at=home.xyz;light=home.w;lock_=vec3(0.,0.,1.);
  float phase=luck.x*6.2832;
  float twinkle=.62+.38*sin(time*(1.1+2.6*luck.z)+phase*3.);
  if(kind[i].x>.5){
@@ -39,6 +40,17 @@ vec4 spot(vec4 home,int i,out float light){
    float loose=step(.86,luck.z)*smoothstep(.24,.5,uv.y),life=fract(luck.w+time*(.05+.05*luck.y)),bend=phase+time*.25+life*2.;
    at+=loose*life*vec3(sin(bend)*.16+away.x*.10,.20*life-.02,cos(bend)*.16);
    light*=mix(1.,sin(life*3.1416),loose)*(1.+1.1*energy+1.6*heard*heard)*(1.-smoothstep(fade.x-.05,fade.y+.03,uv.y));
+   vec2 own=uv;float hair;
+ float strand=floor(luck.z*64.);hair=step(fract(luck.y*31.7+luck.x*7.3),.20);float down=fract(luck.w+time*.018);
+ float side=mod(strand,2.)*2.-1.,which=fract(strand*.618);
+ // From the parting, over the waves at her temple, then loose past her shoulder.
+ float over=smoothstep(0.,.34,down),fall=max(0.,down-.26)/.74;
+ vec3 lock=vec3(.0033+side*(.008+(.038+.014*which)*sin(over*1.5708)),.5-.058-.012*which-(.050+.020*which)*over*over,mix(.062,.004-.04*which,over));
+ lock.x+=side*(.042+.062*which)*pow(fall,.7)+sin(down*11.-time*(.8+.3*which)+strand*.35)*.012*sqrt(down)*(1.+.8*energy);
+ lock.y-=(.12+.17*which)*fall-.010*sin(time*.4+strand)*fall;
+ lock.z-=.05*fall;lock+=(vec3(luck.x,fract(luck.x*17.),fract(luck.x*41.))-.5)*vec3(.0024,.0024,.006);
+ at=mix(headed(at,own),headed(lock,vec2(.505,mix(.09,.17,down))),hair);
+   light=mix(light,home.w*(1.+1.1*energy)*smoothstep(0.,.05,down)*(1.-smoothstep(.5,1.,down))*1.15,hair);lock_=vec3(hair,which,mix(1.,.62,step(uv.y,.150)));
   }
   at=turn[i]*at;at.y+=kind[i].w;
  }else{
@@ -50,7 +62,7 @@ vec4 spot(vec4 home,int i,out float light){
  return vec4(place[i].x+at.x*place[i].z*near,place[i].y-at.y*place[i].z*near,kind[i].x>.5?-at.z*.5-.004:-.6,near);
 }
 void main(){
- float a,b;vec4 from=spot(here,0,a),to=spot(there,1,b);
+ float a,b;vec3 p,q;vec4 from=spot(here,0,a,p),to=spot(there,1,b,q);
  // They leave a few at a time and travel on a curve.
  float t=clamp((mixed*1.55-luck.x*.55),0.,1.);t=t*t*(3.-2.*t);
  float mid=sin(t*3.1416);
@@ -58,8 +70,9 @@ void main(){
  vec2 way=to.xy-from.xy;float reach=min(screen.x,screen.y);
  at.xy+=vec2(-way.y,way.x)*mid*(luck.y-.35)*.55+vec2(cos(luck.w*6.28+t*3.),sin(luck.w*6.28+t*3.))*mid*reach*(.05+.22*luck.z*luck.z);
  gl_Position=vec4(at.x/screen.x*2.-1.,1.-at.y/screen.y*2.,at.z,1.);
- color=mix(mix(hueHere,hueThere,t),tint,.22)*mix(a,b,t)*(1.+mid*1.3)*power;
- gl_PointSize=size*(.72+2.*pow(luck.y,9.)+.5*mid)*at.w;
+ vec3 old=mix(hueHere,mix(vec3(.30,.80,1.),vec3(1.,.83,.52),step(.82,p.y)),p.x),new_=mix(hueThere,mix(vec3(.30,.80,1.),vec3(1.,.83,.52),step(.82,q.y)),q.x);
+ color=mix(mix(old,new_,t),tint,.22)*mix(a,b,t)*(1.+mid*1.3)*power;
+ gl_PointSize=size*mix(p.z,q.z,t)*(.72+2.*pow(luck.y,9.)+.5*mid)*at.w;
 }`;
 const STAR = `#version 300 es
 precision mediump float;in vec3 color;out vec4 paint;
@@ -174,8 +187,8 @@ export async function createSpace(canvas, { count, detail = 1 }) {
   const gl = canvas.getContext("webgl2", { alpha: true, premultipliedAlpha: true, antialias: false, powerPreference: "high-performance" });
   if (!gl) return null;
   const [painting, form, relief] = await Promise.all(["launch", "surface", "depth"].map(name => picture(`./assets/goddess/athena-${name}.webp`)));
-  const body = build(gl, BODY_VERTEX, BODY), dust = build(gl, STAR_VERTEX, STAR), far = build(gl, FAR_VERTEX, STAR), dash = build(gl, DASH_VERTEX, DASH);
-  const [clouds, stretch, bright, blur, glow] = [CLOUDS, STRETCH, BRIGHT, BLUR, GLOW].map(paint => build(gl, SCREEN_VERTEX, paint));
+  const body = build(gl, BODY_VERTEX, BODY), dust = build(gl, STAR_VERTEX, STAR), far = build(gl, FAR_VERTEX, STAR), dash = build(gl, DASH_VERTEX, DASH), disc = build(gl, DISC_VERTEX, DISC);
+  const [clouds, stretch, bright, blur, glow, air] = [CLOUDS, STRETCH, BRIGHT, BLUR, GLOW, AIR].map(paint => build(gl, SCREEN_VERTEX, paint));
   const globe = build(gl, GLOBE_VERTEX, GLOBE), core = build(gl, FLAT_VERTEX, CORE.replace("precision highp float;\nvarying vec2 q;", "#version 300 es\nprecision highp float;in vec2 q;out vec4 paint;").replace("gl_FragColor", "paint"));
 
   const store = data => { const buffer = gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER, buffer); gl.bufferData(gl.ARRAY_BUFFER, data, gl.STATIC_DRAW); return buffer; };
@@ -185,10 +198,12 @@ export async function createSpace(canvas, { count, detail = 1 }) {
   gl.bindVertexArray(body.shape); point(body, "spot", store(mesh.spots), 3);
   gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, gl.createBuffer()); gl.bufferData(gl.ELEMENT_ARRAY_BUFFER, mesh.cells, gl.STATIC_DRAW);
   const square = store(new Float32Array([-1, -1, 1, -1, -1, 1, 1, 1]));
-  for (const kit of [globe, core, clouds, stretch, bright, blur, glow]) { gl.bindVertexArray(kit.shape); point(kit, "p", square, 2); }
+  for (const kit of [globe, core, clouds, stretch, bright, blur, glow, air]) { gl.bindVertexArray(kit.shape); point(kit, "p", square, 2); }
   const [w0, h0] = [512, 768], stars = gatherStars({ width: w0, height: h0, skin: pixels(painting, w0, h0), form: pixels(form, w0, h0), relief: pixels(relief, w0, h0) }, count);
   const luck = store(stars.luck), FAR = 1600, sky = new Float32Array(FAR * 4).map(() => Math.random());
   gl.bindVertexArray(far.shape); point(far, "star", store(sky), 4);
+  const DISC_STARS = Math.round(count * .3), galaxy = gatherGalaxy(DISC_STARS);
+  gl.bindVertexArray(disc.shape); point(disc, "at", store(galaxy.at), 3); point(disc, "gift", store(galaxy.gift), 2);
   const pairs = new Float32Array(FAR * 10);
   for (let i = 0; i < FAR * 2; i++) { pairs.set(sky.subarray((i >> 1) * 4, (i >> 1) * 4 + 4), i * 5); pairs[i * 5 + 4] = i & 1; }
   { gl.bindVertexArray(dash.shape); gl.bindBuffer(gl.ARRAY_BUFFER, gl.createBuffer()); gl.bufferData(gl.ARRAY_BUFFER, pairs, gl.STATIC_DRAW);
@@ -241,7 +256,7 @@ export async function createSpace(canvas, { count, detail = 1 }) {
     get lost() { return lost; }, stars, texture, hear: echo.hear,
     shape: ({ at, hue }) => ({ at: store(at), hue: store(hue) }),
     /** Start a frame: the far stars. `rise` is how far down the page we are, in screens. */
-    begin({ width: w, height: h, sharpness, seconds, rise, speed = 0, center, colors }) {
+    begin({ width: w, height: h, sharpness, seconds, rise, speed = 0, center, colors, galaxy: spread = 0, reach = 1, sound: heard = 0, tint }) {
       width = w; height = h; ratio = sharpness;
       const x = Math.max(1, Math.round(w * ratio)), y = Math.max(1, Math.round(h * ratio));
       if (canvas.width !== x || canvas.height !== y) { canvas.width = x; canvas.height = y; }
@@ -250,6 +265,7 @@ export async function createSpace(canvas, { count, detail = 1 }) {
       if (heaven.fresh || turnOf++ % 2 === 0) pass(clouds, heaven, null, kit => {   // clouds drift slowly, so every other frame will do
         heaven.fresh = false; gl.uniform2f(kit.at("screen"), w, h); gl.uniform2f(kit.at("center"), at, up);
         gl.uniform1f(kit.at("time"), seconds); gl.uniform1f(kit.at("rise"), rise); gl.uniform1f(kit.at("much"), .92);
+        gl.uniform1f(kit.at("spread"), spread); gl.uniform1f(kit.at("reach"), reach / Math.min(w, h)); gl.uniform1f(kit.at("level"), heard); gl.uniform3fv(kit.at("tint"), tint);
         ["cloud", "edge", "heart"].forEach((name, i) => gl.uniform3fv(kit.at(name), colors[i]));
       });
       gl.bindFramebuffer(gl.FRAMEBUFFER, null); gl.viewport(0, 0, x, y); gl.depthMask(true); gl.clearColor(0, 0, 0, 0); gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT); gl.disable(gl.DEPTH_TEST);
@@ -261,6 +277,11 @@ export async function createSpace(canvas, { count, detail = 1 }) {
       gl.useProgram(far.program); gl.bindVertexArray(far.shape);
       gl.uniform2f(far.at("screen"), w, h); gl.uniform1f(far.at("time"), seconds); gl.uniform1f(far.at("rise"), rise); gl.uniform1f(far.at("size"), 1.9 * ratio);
       gl.drawArrays(gl.POINTS, 0, FAR);
+      if (spread > .01) { // the galaxy she is the heart of
+        gl.useProgram(disc.program); gl.bindVertexArray(disc.shape); gl.uniform4f(disc.at("place"), at * 2 - 1, up * 2 - 1, reach * 2 / w, reach * 2 / h);
+        gl.uniform3fv(disc.at("tint"), tint); for (const [name, value] of Object.entries({ time: seconds, spread, level: heard, ratio })) gl.uniform1f(disc.at(name), value);
+        gl.drawArrays(gl.POINTS, 0, DISC_STARS);
+      }
     },
     /** Everything bright glows. */
     finish(much) {
@@ -275,29 +296,37 @@ export async function createSpace(canvas, { count, detail = 1 }) {
         return one;
       };
       const near = soften("near", whole, .25, true), wide = soften("wide", near, 1 / 16, false);
-      gl.enable(gl.BLEND);
+      // Screened on, so light never burns her face out.
+      gl.enable(gl.BLEND); gl.blendFuncSeparate(gl.ONE, gl.ONE_MINUS_SRC_COLOR, gl.ONE, gl.ONE);
       pass(glow, null, null, kit => { bindMap(5, near.map); bindMap(6, wide.map); gl.uniform1i(kit.at("near1"), 5); gl.uniform1i(kit.at("wide"), 6); gl.uniform1f(kit.at("much"), much); });
+      gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA);
     },
     /** Her glass, marble and gold. `wake` spreads from her heart, 0 to 1. */
-    body({ middle, tall, fade, turn, bob, wake, star, energy, tint, seconds }) {
+    body({ middle, tall, fade, turn, bob, wake, star, energy, tint, seconds, face, voice }) {
+      if (ratio >= .6) { // the light she is projected in
+        gl.useProgram(air.program); gl.bindVertexArray(air.shape); gl.uniform4f(air.at("place"), middle.x / width * 2 - 1, 1 - middle.y / height * 2, tall / width * 2, tall / height * 2); gl.uniform3fv(air.at("tint"), tint);
+        for (const [name, value] of Object.entries({ time: seconds, energy, fault: 0, wake: wake * wake, low: .5 - Math.min(1, (fade[0] + fade[1]) / 2) })) gl.uniform1f(air.at(name), value);
+        gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
+      }
       gl.useProgram(body.program); gl.bindVertexArray(body.shape); bindMap(0, skin); bindMap(1, surface); bindMap(2, sound);
       gl.texImage2D(gl.TEXTURE_2D, 0, gl.LUMINANCE, ECHO.slots, 1, 0, gl.LUMINANCE, gl.UNSIGNED_BYTE, echo.levels);
       gl.uniformMatrix3fv(body.at("turn"), false, turn);
       gl.uniform4f(body.at("place"), middle.x / width * 2 - 1, 1 - middle.y / height * 2, tall / width * 2, tall / height * 2);
       gl.uniform3f(body.at("lens"), STATUE.eye, bob, 0); gl.uniform3fv(body.at("tint"), tint); gl.uniform2f(body.at("fade"), ...fade);
       gl.uniform3f(body.at("key"), -.42, .5, .757); gl.uniform3f(body.at("star"), (star.x - middle.x) / tall, (middle.y - star.y) / tall, .24);
-      for (const [name, value] of Object.entries({ time: seconds, energy, swirl: 0, fault: 0, ward: 0, inward: 0, wake, glow: .85 + 2.2 * energy, solid: 0 })) gl.uniform1f(body.at(name), value);
+      for (const [name, value] of Object.entries({ time: seconds, energy, swirl: 0, fault: 0, ward: 0, inward: 0, wake, glow: .85 + 2.2 * energy, solid: 0, voice, lids: face.lids })) gl.uniform1f(body.at(name), value);
+      gl.uniform3f(body.at("head"), face.yaw, face.pitch, face.roll); gl.uniform2f(body.at("gaze"), face.gaze.x, face.gaze.y);
       gl.enable(gl.DEPTH_TEST); gl.depthMask(true); gl.drawElements(gl.TRIANGLES, mesh.cells.length, gl.UNSIGNED_SHORT, 0); gl.disable(gl.DEPTH_TEST);
     },
     /** The stars, part of the way from one shape to another. */
-    dust({ from, to, mixed, seconds, energy, tint, fade, share = 1, size, power = 1.5 }) {
+    dust({ from, to, mixed, seconds, energy, tint, fade, share = 1, size, power = 1.5, face }) {
       gl.useProgram(dust.program); gl.bindVertexArray(dust.shape); bindMap(2, sound);
       point(dust, "here", from.shape.at, 4); point(dust, "hueHere", from.shape.hue, 3); point(dust, "there", to.shape.at, 4); point(dust, "hueThere", to.shape.hue, 3); point(dust, "luck", luck, 4);
       gl.uniformMatrix3fv(dust.at("turn[0]"), false, [...from.turn, ...to.turn]);
       gl.uniform4fv(dust.at("place[0]"), [from, to].flatMap(s => [s.x, s.y, s.scale, s.deep ?? 1]));
       gl.uniform4fv(dust.at("kind[0]"), [from, to].flatMap(s => [s.her ? 1 : 0, s.hoops ?? 0, s.solid ?? 0, s.bob ?? 0]));
       gl.uniform3fv(dust.at("focus[0]"), [from, to].flatMap(s => s.focus ?? [0, 0, 0]));
-      gl.uniform3fv(dust.at("tint"), tint); gl.uniform2f(dust.at("screen"), width, height); gl.uniform2f(dust.at("fade"), ...fade);
+      gl.uniform3f(dust.at("head"), face.yaw, face.pitch, face.roll); gl.uniform3fv(dust.at("tint"), tint); gl.uniform2f(dust.at("screen"), width, height); gl.uniform2f(dust.at("fade"), ...fade);
       for (const [name, value] of Object.entries({ mixed, time: seconds, size: size * ratio, energy, power })) gl.uniform1f(dust.at(name), value);
       gl.enable(gl.DEPTH_TEST); gl.depthMask(false); gl.drawArrays(gl.POINTS, 0, Math.round(count * share)); gl.depthMask(true); gl.disable(gl.DEPTH_TEST);
     },
