@@ -12,7 +12,7 @@ import { BLUR, BRIGHT, CLOUDS, DISC, DISC_VERTEX, GLOW, SCREEN_VERTEX, STRETCH, 
 const STAR_VERTEX = `#version 300 es
 in vec4 here,there,luck;in vec3 hueHere,hueThere;
 uniform mat3 turn[2];uniform vec4 place[2],kind[2];uniform vec3 focus[2],tint;uniform vec2 screen,fade;uniform sampler2D echo;
-uniform float mixed,time,size,energy,power;
+uniform float mixed,time,size,energy,power,wake;
 out vec3 color;${HEAD}
 // place: centre x, y, scale, how much depth shows. kind: is it her, hoop size,
 // radius of a solid globe, float.
@@ -49,8 +49,12 @@ vec4 spot(vec4 home,int i,out float light,out vec3 lock_){
  lock.x+=side*(.042+.062*which)*pow(fall,.7)+sin(down*11.-time*(.8+.3*which)+strand*.35)*.012*sqrt(down)*(1.+.8*energy);
  lock.y-=(.12+.17*which)*fall-.010*sin(time*.4+strand)*fall;
  lock.z-=.05*fall;lock+=(vec3(luck.x,fract(luck.x*17.),fract(luck.x*41.))-.5)*vec3(.0024,.0024,.006);
- at=mix(headed(at,own),headed(lock,vec2(.505,mix(.09,.17,down))),hair);
-   light=mix(light,home.w*(1.+1.1*energy)*smoothstep(0.,.05,down)*(1.-smoothstep(.5,1.,down))*1.15,hair);lock_=vec3(hair,which,mix(1.,.62,step(uv.y,.150)));
+ at=mix(headed(swayed(at,own),own),headed(lock,vec2(.505,mix(.09,.17,down))),hair);
+   light=mix(light,home.w*(1.+1.1*energy)*smoothstep(.34,.60,down)*(1.-smoothstep(.62,1.,down))*.7,hair);lock_=vec3(hair,which,mix(1.,.62,step(uv.y,.150)));
+   // Few stars before her head once she is awake, and fewest over her features, so she reads clearly.
+   float still=(1.-hair)*wake;
+   light*=1.-.90*still*(1.-smoothstep(.7,1.35,length((uv-vec2(.503,.098))/.040)));
+   light*=1.-.62*still*(1.-smoothstep(.135,.165,uv.y))*step(.43,uv.x);
   }
   at=turn[i]*at;at.y+=kind[i].w;
  }else{
@@ -186,7 +190,7 @@ export function pixels(image, width, height) {
 export async function createSpace(canvas, { count, detail = 1 }) {
   const gl = canvas.getContext("webgl2", { alpha: true, premultipliedAlpha: true, antialias: false, powerPreference: "high-performance" });
   if (!gl) return null;
-  const [painting, form, relief] = await Promise.all(["launch", "surface", "depth"].map(name => picture(`./assets/goddess/athena-${name}.webp`)));
+  const [painting, form, relief, fine] = await Promise.all(["launch", "surface", "depth", "face"].map(name => picture(`./assets/goddess/athena-${name}.webp`)));
   const body = build(gl, BODY_VERTEX, BODY), dust = build(gl, STAR_VERTEX, STAR), far = build(gl, FAR_VERTEX, STAR), dash = build(gl, DASH_VERTEX, DASH), disc = build(gl, DISC_VERTEX, DISC);
   const [clouds, stretch, bright, blur, glow, air] = [CLOUDS, STRETCH, BRIGHT, BLUR, GLOW, AIR].map(paint => build(gl, SCREEN_VERTEX, paint));
   const globe = build(gl, GLOBE_VERTEX, GLOBE), core = build(gl, FLAT_VERTEX, CORE.replace("precision highp float;\nvarying vec2 q;", "#version 300 es\nprecision highp float;in vec2 q;out vec4 paint;").replace("gl_FragColor", "paint"));
@@ -241,16 +245,22 @@ export async function createSpace(canvas, { count, detail = 1 }) {
     gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
     return made;
   }
-  const skin = texture(painting), surface = texture(form), sound = gl.createTexture(), echo = createEcho();
+  const skin = texture(painting), surface = texture(form), finer = texture(fine), sound = gl.createTexture(), echo = createEcho();
   gl.activeTexture(gl.TEXTURE2); gl.bindTexture(gl.TEXTURE_2D, sound); gl.pixelStorei(gl.UNPACK_ALIGNMENT, 1);
   for (const [name, value] of [[gl.TEXTURE_MIN_FILTER, gl.LINEAR], [gl.TEXTURE_MAG_FILTER, gl.LINEAR], [gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE], [gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE]]) gl.texParameteri(gl.TEXTURE_2D, name, value);
-  gl.useProgram(body.program); ["skin", "form", "echo"].forEach((name, unit) => gl.uniform1i(body.at(name), unit));
+  gl.useProgram(body.program); ["skin", "form", "echo"].forEach((name, unit) => gl.uniform1i(body.at(name), unit)); gl.uniform1i(body.at("fine"), 8);
   gl.useProgram(dust.program); gl.uniform1i(dust.at("echo"), 2);
   gl.useProgram(globe.program); gl.uniform1i(globe.at("day"), 3); gl.uniform1i(globe.at("night"), 4);
   gl.enable(gl.BLEND); gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA);
   let width = 1, height = 1, ratio = 1, lost = false, turnOf = 0;
   canvas.addEventListener("webglcontextlost", event => { event.preventDefault(); lost = true; });
   const bindMap = (unit, map) => { gl.activeTexture(gl.TEXTURE0 + unit); gl.bindTexture(gl.TEXTURE_2D, map); };
+
+  /** How she holds herself, for every shader that draws a part of her. */
+  function hold(kit, { face, arms }, seconds) {
+    const free = .45;   // the painted head has no far side to show, so it turns less
+    gl.uniform3f(kit.at("head"), face.yaw * free, face.pitch * free, face.roll); gl.uniform2f(kit.at("arms"), ...arms); gl.uniform1f(kit.at("flow"), seconds);
+  }
 
   return {
     get lost() { return lost; }, stars, texture, hear: echo.hear,
@@ -302,32 +312,32 @@ export async function createSpace(canvas, { count, detail = 1 }) {
       gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA);
     },
     /** Her glass, marble and gold. `wake` spreads from her heart, 0 to 1. */
-    body({ middle, tall, fade, turn, bob, wake, star, energy, tint, seconds, face, voice }) {
+    body({ middle, tall, fade, turn, bob, wake, star, energy, tint, seconds, face, arms, voice }) {
       if (ratio >= .6) { // the light she is projected in
         gl.useProgram(air.program); gl.bindVertexArray(air.shape); gl.uniform4f(air.at("place"), middle.x / width * 2 - 1, 1 - middle.y / height * 2, tall / width * 2, tall / height * 2); gl.uniform3fv(air.at("tint"), tint);
         for (const [name, value] of Object.entries({ time: seconds, energy, fault: 0, wake: wake * wake, low: .5 - Math.min(1, (fade[0] + fade[1]) / 2) })) gl.uniform1f(air.at(name), value);
         gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
       }
-      gl.useProgram(body.program); gl.bindVertexArray(body.shape); bindMap(0, skin); bindMap(1, surface); bindMap(2, sound);
+      gl.useProgram(body.program); gl.bindVertexArray(body.shape); bindMap(0, skin); bindMap(1, surface); bindMap(8, finer); bindMap(2, sound);
       gl.texImage2D(gl.TEXTURE_2D, 0, gl.LUMINANCE, ECHO.slots, 1, 0, gl.LUMINANCE, gl.UNSIGNED_BYTE, echo.levels);
       gl.uniformMatrix3fv(body.at("turn"), false, turn);
       gl.uniform4f(body.at("place"), middle.x / width * 2 - 1, 1 - middle.y / height * 2, tall / width * 2, tall / height * 2);
       gl.uniform3f(body.at("lens"), STATUE.eye, bob, 0); gl.uniform3fv(body.at("tint"), tint); gl.uniform2f(body.at("fade"), ...fade);
       gl.uniform3f(body.at("key"), -.42, .5, .757); gl.uniform3f(body.at("star"), (star.x - middle.x) / tall, (middle.y - star.y) / tall, .24);
-      for (const [name, value] of Object.entries({ time: seconds, energy, swirl: 0, fault: 0, ward: 0, inward: 0, wake, glow: .85 + 2.2 * energy, solid: 0, voice, lids: face.lids })) gl.uniform1f(body.at(name), value);
-      gl.uniform3f(body.at("head"), face.yaw, face.pitch, face.roll); gl.uniform2f(body.at("gaze"), face.gaze.x, face.gaze.y);
+      for (const [name, value] of Object.entries({ time: seconds, energy, swirl: 0, fault: 0, ward: 0, inward: 0, wake, glow: .85 + 2.2 * energy, voice: Math.min(1, voice), lids: face.lids, lifted: Math.max(...arms) })) gl.uniform1f(body.at(name), value);
+      hold(body, { face, arms }, seconds); gl.uniform2f(body.at("gaze"), face.gaze.x, face.gaze.y);
       gl.enable(gl.DEPTH_TEST); gl.depthMask(true); gl.drawElements(gl.TRIANGLES, mesh.cells.length, gl.UNSIGNED_SHORT, 0); gl.disable(gl.DEPTH_TEST);
     },
     /** The stars, part of the way from one shape to another. */
-    dust({ from, to, mixed, seconds, energy, tint, fade, share = 1, size, power = 1.5, face }) {
+    dust({ from, to, mixed, seconds, energy, tint, fade, share = 1, size, power = 1.5, face, arms, wake = 0 }) {
       gl.useProgram(dust.program); gl.bindVertexArray(dust.shape); bindMap(2, sound);
       point(dust, "here", from.shape.at, 4); point(dust, "hueHere", from.shape.hue, 3); point(dust, "there", to.shape.at, 4); point(dust, "hueThere", to.shape.hue, 3); point(dust, "luck", luck, 4);
       gl.uniformMatrix3fv(dust.at("turn[0]"), false, [...from.turn, ...to.turn]);
       gl.uniform4fv(dust.at("place[0]"), [from, to].flatMap(s => [s.x, s.y, s.scale, s.deep ?? 1]));
       gl.uniform4fv(dust.at("kind[0]"), [from, to].flatMap(s => [s.her ? 1 : 0, s.hoops ?? 0, s.solid ?? 0, s.bob ?? 0]));
       gl.uniform3fv(dust.at("focus[0]"), [from, to].flatMap(s => s.focus ?? [0, 0, 0]));
-      gl.uniform3f(dust.at("head"), face.yaw, face.pitch, face.roll); gl.uniform3fv(dust.at("tint"), tint); gl.uniform2f(dust.at("screen"), width, height); gl.uniform2f(dust.at("fade"), ...fade);
-      for (const [name, value] of Object.entries({ mixed, time: seconds, size: size * ratio, energy, power })) gl.uniform1f(dust.at(name), value);
+      hold(dust, { face, arms }, seconds); gl.uniform3fv(dust.at("tint"), tint); gl.uniform2f(dust.at("screen"), width, height); gl.uniform2f(dust.at("fade"), ...fade);
+      for (const [name, value] of Object.entries({ mixed, time: seconds, size: size * ratio, energy, power, wake })) gl.uniform1f(dust.at(name), value);
       gl.enable(gl.DEPTH_TEST); gl.depthMask(false); gl.drawArrays(gl.POINTS, 0, Math.round(count * share)); gl.depthMask(true); gl.disable(gl.DEPTH_TEST);
     },
     globe({ x, y, radius, kind, day, night, stance, sun, shown, seconds }) {

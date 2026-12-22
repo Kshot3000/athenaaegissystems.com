@@ -25,7 +25,7 @@ shield, then Athena again.
 | `site/stars.mjs` | All WebGL 2 drawing except the chess board |
 | `site/sky.mjs` | The living galaxy behind every scene, each scene's colours, and the glow |
 | `site/shapes.mjs` | The shapes the stars take |
-| `site/statue.mjs`, `site/core.mjs`, `site/worlds.mjs` | Her body of light, her core and the little worlds, from the app |
+| `site/statue.mjs`, `site/core.mjs`, `site/worlds.mjs` | Her body of light and her blue light face, her core and the little worlds, from the app |
 | `site/earth-now.mjs` | Sun position, countries, and the live USGS and NASA feeds |
 | `site/voice.mjs` | Her recorded lines, off until asked for |
 | `site/board.mjs`, `site/chess-*.mjs`, `site/solar-source.mjs` | Chess and planet positions, from the app |
