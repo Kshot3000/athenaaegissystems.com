@@ -5,7 +5,8 @@
  * belongs, so the drawing always follows the layout.
  */
 import { SPREAD, createWorlds, worldOf } from "./worlds.mjs";
-import { STATUE, headPose, statuePlace, statuePose } from "./statue.mjs";
+import { toneOf } from "./athena-head.mjs";
+import { STATUE, gestureOf, headPose, statuePlace, statuePose } from "./statue.mjs";
 import { HOOPS, drift, earth, helix, herself, hoopSpot, knight, orbits, shield, withHoops } from "./shapes.mjs";
 import { createSpace, picture, pixels } from "./stars.mjs";
 import { mood } from "./sky.mjs";
@@ -83,10 +84,12 @@ const orbs = ORBS.map(([mark, name, words], i) => {
   $("orbs").append(node); $("orb-list").append(chip);
   return orb;
 });
+let picked = null;   // she lifts a hand to the orb you chose
 function chooseOrb(orb) {
   const card = $("orb-card"); card.querySelector("h3").textContent = orb.name; card.querySelector("p").textContent = orb.words;
   for (const o of orbs) for (const n of [o.node, o.chip]) n.setAttribute("aria-pressed", String(o === orb));
   for (const o of orbs) o.lit = o === orb;
+  picked = { orb, until: performance.now() + 3500 };
 }
 chooseOrb(orbs[0]);
 
@@ -207,11 +210,11 @@ new ResizeObserver(() => { measure(); locate(); }).observe(root); addEventListen
 
 async function begin() {
   measure(); locate();
-  const count = small ? 26000 : 60000, space = await createSpace($("space"), { count, detail: small ? .7 : 1 });
+  const count = small ? 26000 : 60000, space = await createSpace($("space"), { count, detail: small ? .7 : 1, strands: small ? 1500 : 5200 });
   if (!space) { root.classList.add("flat"); return; }
   const her = herself(space.stars, STATUE), shapes = { drift: space.shape(drift(count)), her: space.shape(her) }, maps = {};
   let started = performance.now(), last = started, seconds = 0, formed = still.matches ? 1 : 0, quality = 1, slow = 0, quick = 0, wasHere = "", loud = 0, lastScroll = scrollY, rush = 0;
-  const face = headPose({}), glance = { x: 0, y: 0, until: 0 };   // where she looks: at your pointer for a while, else about
+  const arms = [0, 0], face = headPose({}), glance = { x: 0, y: 0, until: 0 };   // where she looks: at your pointer for a while, else about
   const swing = { x: 0, y: 0, toX: 0, toY: 0 };
   addEventListener("pointermove", e => { if (e.pointerType === "mouse") { swing.toX = e.clientX / width * 2 - 1; swing.toY = e.clientY / height * 2 - 1; glance.x = e.clientX; glance.y = e.clientY; glance.until = performance.now() + 5000; } }, { passive: true });
 
@@ -221,7 +224,7 @@ async function begin() {
     const hers = extra => {
       const zoom = extra.zoom ?? 1, place = statuePlace({ x: box.x, y: extra.top ?? 24, width: box.width, height: height - (extra.top ?? 24) - (extra.foot ?? 0), zoom });
       const p = statuePose({ seconds: t, turn: swing.x * .2, lift: swing.y * .05 });
-      return { shape: extra.shape ?? shapes.her, her: true, x: place.middle.x, y: place.middle.y, scale: place.tall, turn: turned(p.yaw, p.pitch), bob: p.bob, fade: place.fade, hoops: extra.hoops ?? 0, size: Math.max(1.9, place.tall / 400) };
+      return { shape: extra.shape ?? shapes.her, her: true, x: place.middle.x, y: place.middle.y, scale: place.tall, turn: turned(p.yaw, p.pitch), yaw: p.yaw, bob: p.bob, fade: place.fade, hoops: extra.hoops ?? 0, size: Math.max(1.9, place.tall / 400) };
     };
     const thing = (shape, scale, yaw, pitch, extra) => ({ shape: shape ?? shapes.drift, x, y, scale: shape ? scale : Math.max(width, height) * .5, turn: turned(yaw, pitch), size: 2.3, ...extra });
     const phone = narrow.matches;
@@ -264,7 +267,7 @@ async function begin() {
     else if (!globe.held) { globe.spin *= Math.exp(-passed * 2.4); globe.lon += globe.spin + moved * 1.6; }
     { const target = sky.bodies.find(b => b.id === sky.chosen), ease = calm ? 1 : 1 - Math.exp(-passed * 2.4); sky.zoom = Math.exp(mix(Math.log(sky.zoom), Math.log(sky.toZoom), ease)); sky.focus = sky.focus.map((n, k) => mix(n, target?.at[k] ?? 0, calm ? 1 : 1 - Math.exp(-passed * 4))); if (!target) sky.yaw += moved * .012; }
 
-    const a = pose(from), b = next === from ? a : pose(next), sharpness = Math.min(small ? 1.75 : 1.6, devicePixelRatio || 1) * quality;
+    const a = pose(from), b = next === from ? a : pose(next), sharpness = Math.min(small ? 1.75 : 1.6, Math.max(space.strong ? 1.5 : 1, devicePixelRatio || 1)) * quality;
     const pace = calm ? 0 : clamp((scrollY - lastScroll) / height / Math.max(.008, passed), -4, 4); lastScroll = scrollY; rush = mix(rush, pace, 1 - Math.exp(-passed * 7));
     const k = soft(t), focus = { x: mix(a.x, b.x, k), y: mix(a.y, b.y, k) };
     space.begin({ width, height, sharpness, seconds, rise: scrollY / height, speed: rush, center: focus, colors: mood(scenes[from].id, scenes[next].id, k), tint: TINT, sound: loud,
@@ -292,23 +295,29 @@ async function begin() {
       }
     }
 
+    let mood_ = loud > .02 ? "speaking" : "standby", sign = 0;
     { // Her eyes arrive first, then her head.
-      const seer = a.her ? a : b, hold = n => clamp(n, -1, 1), toward = !calm && now < glance.until && seer.her ? { x: hold((glance.x - seer.x) / (width * .4)), y: hold((seer.y - seer.scale * .39 - glance.y) / (height * .6)) } : null;
+      const seer = a.her ? a : b, hold = n => clamp(n, -1, 1), pointing = !calm && picked && now < picked.until && scenes[Math.round(where)].id === "constellation" && picked.orb.x !== undefined,
+        toward = pointing ? { x: hold((picked.orb.x - seer.x) / (width * .2)), y: hold((seer.y - seer.scale * .39 - picked.orb.y) / (height * .6)) } : !calm && now < glance.until && seer.her ? { x: hold((glance.x - seer.x) / (width * .4)), y: hold((seer.y - seer.scale * .39 - glance.y) / (height * .6)) } : null;
+      if (pointing) { mood_ = "tool"; sign = toward.x; }
       const aim = headPose({ seconds, toward }), share = 1 - Math.exp(-passed / .33), quick_ = 1 - Math.exp(-passed / .09);
       for (const way of ["yaw", "pitch", "roll"]) face[way] += (aim[way] - face[way]) * share;
       for (const axis of ["x", "y"]) face.gaze[axis] += (aim.gaze[axis] - face.gaze[axis]) * quick_;
       face.lids = calm ? 0 : aim.lids;
+      const raised = gestureOf({ seconds, voice: loud, state: mood_, toward: sign }), slowly = 1 - Math.exp(-passed / .52);
+      arms.forEach((n, i) => { arms[i] = n + (raised[i] - n) * slowly; });
     }
     // Her body, waking once her stars are in place.
     const hers = [a, b].map((s, i) => ({ s, much: s.her ? (a.her && b.her ? 1 : i ? t : 1 - t) : 0 })).sort((p, q) => q.much - p.much)[0];
     const stand = a.her && b.her && a !== b ? { ...a, x: mix(a.x, b.x, soft(t)), y: mix(a.y, b.y, soft(t)), scale: mix(a.scale, b.scale, soft(t)), fade: a.fade.map((n, i) => mix(n, b.fade[i], t)) } : hers.s;
     const wake = hers.much ? clamp((Math.min(formed, hers.much) - .5) / .5) : 0, energy = .06 + loud * .9;
     const heart = { x: stand.x, y: stand.y - stand.scale * (.5 - .385) }, fade = stand.her ? stand.fade : [1.2, 1.3];
-    if (wake > 0) space.body({ middle: stand, tall: stand.scale, fade, turn: stand.turn, bob: stand.bob, wake, star: heart, energy, tint: TINT, seconds, face, voice: loud });
+    if (wake > 0) space.body({ middle: stand, tall: stand.scale, fade, turn: stand.turn, bob: stand.bob, wake, star: heart, energy, tint: TINT, seconds, face, arms, voice: loud });
     if (a.her && b.her) for (const s of [a, b]) Object.assign(s, { x: stand.x, y: stand.y, scale: stand.scale });
     const lit = formed < 1 ? { from: { ...pose(at("chess")), shape: shapes.drift, x: width / 2, y: height / 2, scale: Math.max(width, height) * .62, turn: turned(seconds * .06, .1), solid: 0, her: false }, to: t < .5 ? a : b, mixed: formed } : { from: a, to: b, mixed: a === b ? 0 : t };
     if (wake > 0) space.core({ x: heart.x, y: heart.y, size: stand.scale * .135 * soft(wake), seconds, energy: loud * .8, sound: loud, tint: TINT });
-    space.dust({ ...lit, seconds, energy, tint: TINT, fade, share: quality < .6 ? .55 : 1, size: mix(lit.from.size ?? 2.2, lit.to.size ?? 2.2, lit.mixed), power: mix(1.5, 1.05, seeWorld), face });
+    space.dust({ ...lit, seconds, energy, tint: TINT, fade, share: quality < .6 ? .55 : 1, size: mix(lit.from.size ?? 2.2, lit.to.size ?? 2.2, lit.mixed), power: mix(1.5, 1.05, seeWorld), face, arms, wake });
+    if (wake > 0) space.head({ middle: stand, tall: stand.scale, fade, turn: stand.turn, bob: stand.bob, yaw: stand.yaw ?? 0, wake, energy, tint: TINT, seconds, face, arms, voice: loud, state: mood_, tone: loud > .02 ? toneOf($("caption").textContent) : 0, slow: quality < .6 });
 
     if (quality > .55) space.finish(.9 + loud * .8);
 
