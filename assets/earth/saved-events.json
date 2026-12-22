@@ -1,0 +1,209 @@
+{
+ "saved": "2026-12-22T19:57:00Z",
+ "quakes": {
+  "features": [
+   {
+    "properties": {
+     "mag": 5.4,
+     "place": "120 km S of Akureyri, Iceland",
+     "time": 1797961411332,
+     "url": "https://earthquake.usgs.gov/earthquakes/eventpage/us7000u7xj"
+    },
+    "geometry": {
+     "type": "Point",
+     "coordinates": [
+      -17.7905,
+      64.6137,
+      10
+     ]
+    }
+   },
+   {
+    "properties": {
+     "mag": 4.6,
+     "place": "Carlsberg Ridge",
+     "time": 1797957479594,
+     "url": "https://earthquake.usgs.gov/earthquakes/eventpage/us7000u7x8"
+    },
+    "geometry": {
+     "type": "Point",
+     "coordinates": [
+      67.6018,
+      -1.3491,
+      10
+     ]
+    }
+   },
+   {
+    "properties": {
+     "mag": 4.8,
+     "place": "2 km WNW of Agr\u00f3n, Spain",
+     "time": 1797957155699,
+     "url": "https://earthquake.usgs.gov/earthquakes/eventpage/us7000u7x6"
+    },
+    "geometry": {
+     "type": "Point",
+     "coordinates": [
+      -3.8537,
+      37.0406,
+      7.412
+     ]
+    }
+   },
+   {
+    "properties": {
+     "mag": 4.5,
+     "place": "46 km SW of Kandrian, Papua New Guinea",
+     "time": 1797951629682,
+     "url": "https://earthquake.usgs.gov/earthquakes/eventpage/us7000u7w9"
+    },
+    "geometry": {
+     "type": "Point",
+     "coordinates": [
+      149.3026,
+      -6.5535,
+      68.056
+     ]
+    }
+   },
+   {
+    "properties": {
+     "mag": 4.5,
+     "place": "203 km ESE of Ust\u2019-Kamchatsk Staryy, Russia",
+     "time": 1797939198465,
+     "url": "https://earthquake.usgs.gov/earthquakes/eventpage/us7000u7vj"
+    },
+    "geometry": {
+     "type": "Point",
+     "coordinates": [
+      165.4691,
+      55.5117,
+      10
+     ]
+    }
+   },
+   {
+    "properties": {
+     "mag": 5,
+     "place": "111 km SW of Bandar Lampung, Indonesia",
+     "time": 1797931813456,
+     "url": "https://earthquake.usgs.gov/earthquakes/eventpage/us7000u7v7"
+    },
+    "geometry": {
+     "type": "Point",
+     "coordinates": [
+      104.4741,
+      -6.0516,
+      30.82
+     ]
+    }
+   },
+   {
+    "properties": {
+     "mag": 4.9,
+     "place": "41 km WSW of Carahue, Chile",
+     "time": 1797918170246,
+     "url": "https://earthquake.usgs.gov/earthquakes/eventpage/us7000u7uc"
+    },
+    "geometry": {
+     "type": "Point",
+     "coordinates": [
+      -73.5616,
+      -38.9123,
+      34.867
+     ]
+    }
+   },
+   {
+    "properties": {
+     "mag": 4.7,
+     "place": "56 km ESE of Neiafu, Tonga",
+     "time": 1797911210062,
+     "url": "https://earthquake.usgs.gov/earthquakes/eventpage/us7000u7u1"
+    },
+    "geometry": {
+     "type": "Point",
+     "coordinates": [
+      -173.463,
+      -18.7536,
+      10
+     ]
+    }
+   },
+   {
+    "properties": {
+     "mag": 4.5,
+     "place": "53 km WSW of Carahue, Chile",
+     "time": 1797906041181,
+     "url": "https://earthquake.usgs.gov/earthquakes/eventpage/us7000u7tr"
+    },
+    "geometry": {
+     "type": "Point",
+     "coordinates": [
+      -73.7341,
+      -38.8972,
+      32.091
+     ]
+    }
+   },
+   {
+    "properties": {
+     "mag": 4.9,
+     "place": "176 km SE of Vilyuchinsk, Russia",
+     "time": 1797902179029,
+     "url": "https://earthquake.usgs.gov/earthquakes/eventpage/us7000u7tf"
+    },
+    "geometry": {
+     "type": "Point",
+     "coordinates": [
+      160.2466,
+      51.8132,
+      23.278
+     ]
+    }
+   },
+   {
+    "properties": {
+     "mag": 5.5,
+     "place": "54 km W of Atka, Alaska",
+     "time": 1797886024311,
+     "url": "https://earthquake.usgs.gov/earthquakes/eventpage/us7000u7qu"
+    },
+    "geometry": {
+     "type": "Point",
+     "coordinates": [
+      -174.9995,
+      52.2169,
+      118.503
+     ]
+    }
+   }
+  ]
+ },
+ "events": {
+  "events": [
+   {
+    "title": "Tropical Cyclone 08P",
+    "link": "https://eonet.gsfc.nasa.gov/api/v3/events/EONET_27376",
+    "categories": [
+     {
+      "id": "severeStorms",
+      "title": "Severe Storms"
+     }
+    ],
+    "geometry": [
+     {
+      "magnitudeValue": 35.0,
+      "magnitudeUnit": "kts",
+      "date": "2026-12-22T06:00:00Z",
+      "type": "Point",
+      "coordinates": [
+       -147.0,
+       -10.3
+      ]
+     }
+    ]
+   }
+  ]
+ }
+}
