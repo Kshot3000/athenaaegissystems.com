@@ -4,8 +4,10 @@
  * the globes. Places and sizes are CSS pixels. This file knows nothing about
  * the page.
  */
+import { HOOPS, HOOP_TILT } from "./shapes.mjs";
 import { BODY, BODY_VERTEX, ECHO, STATUE, createEcho, gatherStars, reliefMesh } from "./statue.mjs";
 import { CORE } from "./core.mjs";
+import { BLUR, BRIGHT, CLOUDS, GLOW, SCREEN_VERTEX, STRETCH } from "./sky.mjs";
 
 const STAR_VERTEX = `#version 300 es
 in vec4 here,there,luck;in vec3 hueHere,hueThere;
@@ -19,7 +21,14 @@ vec4 spot(vec4 home,int i,out float light){
  float phase=luck.x*6.2832;
  float twinkle=.62+.38*sin(time*(1.1+2.6*luck.z)+phase*3.);
  if(kind[i].x>.5){
-  if(home.w>2.){at=vec3(0.,.1,0.)+at*kind[i].y;light=(home.w-2.)*step(.01,kind[i].y);}
+  if(home.w>2.){
+   // Streams of light: each star runs along its own orbit, in bright trains.
+   float far=length(at),roll=far>.9?${HOOPS[0][1].toFixed(3)}:far>.71?${HOOPS[1][1].toFixed(3)}:${HOOPS[2][1].toFixed(3)};
+   vec3 up=vec3(cos(${HOOP_TILT.toFixed(3)})*sin(roll),-cos(${HOOP_TILT.toFixed(3)})*cos(roll),-sin(${HOOP_TILT.toFixed(3)}));
+   float a=-time*(.10+.05*luck.y),c=cos(a),s=sin(a);at=at*c+cross(up,at)*s+up*dot(up,at)*(1.-c);
+   float train=fract(atan(at.z,at.x)/6.2832*2.-time*.07+far*3.);
+   light=(home.w-2.)*step(.01,kind[i].y)*(.35+2.6*pow(train,5.));at=vec3(0.,.1,0.)+at*kind[i].y;
+  }
   else{
    vec2 uv=vec2(at.x/${STATUE.aspect.toFixed(5)}+.5,.5-at.y);
    float reach=distance((uv-vec2(${STATUE.heart}))*vec2(${STATUE.aspect.toFixed(5)},1.),vec2(0.));
@@ -57,6 +66,19 @@ precision mediump float;in vec3 color;out vec4 paint;
 void main(){float d=length(gl_PointCoord-.5)*2.;
  vec3 light=min(vec3(1.),color*max(0.,exp(-d*d*4.5)-.011));
  paint=vec4(light,max(light.r,max(light.g,light.b)));}`;
+
+// Far stars drawn out into lines while the page flies.
+const DASH_VERTEX = `#version 300 es
+in vec4 star;in float tail;uniform vec2 center;uniform float time,rise,speed;out vec3 color;
+void main(){
+ float deep=.25+.75*star.z;
+ vec2 at=vec2(fract(star.x+time*.0012*deep),fract(star.y-rise*.16*deep))*2.-1.;
+ vec2 way=(at-center)*.30*abs(speed)-vec2(0.,speed*.22);
+ at+=way*deep*tail;gl_Position=vec4(at,0.,1.);
+ color=mix(vec3(.45,.80,1.),vec3(1.,.84,.58),step(.82,fract(star.w*17.)))*(1.-tail)*min(1.,abs(speed)*1.6)*(.12+.55*star.z);
+}`;
+const DASH = `#version 300 es
+precision mediump float;in vec3 color;out vec4 paint;void main(){paint=vec4(color,0.);}`;
 
 const FAR_VERTEX = `#version 300 es
 in vec4 star;uniform vec2 screen;uniform float time,rise,size;out vec3 color;
@@ -152,7 +174,8 @@ export async function createSpace(canvas, { count, detail = 1 }) {
   const gl = canvas.getContext("webgl2", { alpha: true, premultipliedAlpha: true, antialias: false, powerPreference: "high-performance" });
   if (!gl) return null;
   const [painting, form, relief] = await Promise.all(["launch", "surface", "depth"].map(name => picture(`./assets/goddess/athena-${name}.webp`)));
-  const body = build(gl, BODY_VERTEX, BODY), dust = build(gl, STAR_VERTEX, STAR), far = build(gl, FAR_VERTEX, STAR);
+  const body = build(gl, BODY_VERTEX, BODY), dust = build(gl, STAR_VERTEX, STAR), far = build(gl, FAR_VERTEX, STAR), dash = build(gl, DASH_VERTEX, DASH);
+  const [clouds, stretch, bright, blur, glow] = [CLOUDS, STRETCH, BRIGHT, BLUR, GLOW].map(paint => build(gl, SCREEN_VERTEX, paint));
   const globe = build(gl, GLOBE_VERTEX, GLOBE), core = build(gl, FLAT_VERTEX, CORE.replace("precision highp float;\nvarying vec2 q;", "#version 300 es\nprecision highp float;in vec2 q;out vec4 paint;").replace("gl_FragColor", "paint"));
 
   const store = data => { const buffer = gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER, buffer); gl.bufferData(gl.ARRAY_BUFFER, data, gl.STATIC_DRAW); return buffer; };
@@ -162,10 +185,34 @@ export async function createSpace(canvas, { count, detail = 1 }) {
   gl.bindVertexArray(body.shape); point(body, "spot", store(mesh.spots), 3);
   gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, gl.createBuffer()); gl.bufferData(gl.ELEMENT_ARRAY_BUFFER, mesh.cells, gl.STATIC_DRAW);
   const square = store(new Float32Array([-1, -1, 1, -1, -1, 1, 1, 1]));
-  for (const kit of [globe, core]) { gl.bindVertexArray(kit.shape); point(kit, "p", square, 2); }
+  for (const kit of [globe, core, clouds, stretch, bright, blur, glow]) { gl.bindVertexArray(kit.shape); point(kit, "p", square, 2); }
   const [w0, h0] = [512, 768], stars = gatherStars({ width: w0, height: h0, skin: pixels(painting, w0, h0), form: pixels(form, w0, h0), relief: pixels(relief, w0, h0) }, count);
   const luck = store(stars.luck), FAR = 1600, sky = new Float32Array(FAR * 4).map(() => Math.random());
   gl.bindVertexArray(far.shape); point(far, "star", store(sky), 4);
+  const pairs = new Float32Array(FAR * 10);
+  for (let i = 0; i < FAR * 2; i++) { pairs.set(sky.subarray((i >> 1) * 4, (i >> 1) * 4 + 4), i * 5); pairs[i * 5 + 4] = i & 1; }
+  { gl.bindVertexArray(dash.shape); gl.bindBuffer(gl.ARRAY_BUFFER, gl.createBuffer()); gl.bufferData(gl.ARRAY_BUFFER, pairs, gl.STATIC_DRAW);
+    for (const [name, size, from] of [["star", 4, 0], ["tail", 1, 16]]) { const slot = gl.getAttribLocation(dash.program, name); gl.enableVertexAttribArray(slot); gl.vertexAttribPointer(slot, size, gl.FLOAT, false, 20, from); } }
+
+  // Small pictures the sky and the glow are worked out in.
+  const layers = {};
+  function layer(name, w, h) {
+    const kept = layers[name]; w = Math.max(2, Math.round(w)); h = Math.max(2, Math.round(h));
+    if (kept?.w === w && kept.h === h) return kept;
+    if (kept) { gl.deleteTexture(kept.map); gl.deleteFramebuffer(kept.frame); }
+    const map = gl.createTexture(), frame = gl.createFramebuffer();
+    gl.activeTexture(gl.TEXTURE7); gl.bindTexture(gl.TEXTURE_2D, map); gl.texStorage2D(gl.TEXTURE_2D, 1, gl.RGBA8, w, h);
+    for (const [key, value] of [[gl.TEXTURE_MIN_FILTER, gl.LINEAR], [gl.TEXTURE_MAG_FILTER, gl.LINEAR], [gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE], [gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE]]) gl.texParameteri(gl.TEXTURE_2D, key, value);
+    gl.bindFramebuffer(gl.FRAMEBUFFER, frame); gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.COLOR_ATTACHMENT0, gl.TEXTURE_2D, map, 0); gl.bindFramebuffer(gl.FRAMEBUFFER, null);
+    return layers[name] = { map, frame, w, h, fresh: true };
+  }
+  /** Fill a layer, or the page when there is none, from another. */
+  function pass(kit, into, from, set = () => {}) {
+    gl.bindFramebuffer(gl.FRAMEBUFFER, into?.frame ?? null); gl.viewport(0, 0, into?.w ?? canvas.width, into?.h ?? canvas.height);
+    gl.useProgram(kit.program); gl.bindVertexArray(kit.shape);
+    if (from) { gl.activeTexture(gl.TEXTURE5); gl.bindTexture(gl.TEXTURE_2D, from.map); gl.uniform1i(kit.at("map"), 5); }
+    set(kit); gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
+  }
 
   const sharp = gl.getExtension("EXT_texture_filter_anisotropic");
   function texture(image, { repeat = false } = {}) {
@@ -186,7 +233,7 @@ export async function createSpace(canvas, { count, detail = 1 }) {
   gl.useProgram(dust.program); gl.uniform1i(dust.at("echo"), 2);
   gl.useProgram(globe.program); gl.uniform1i(globe.at("day"), 3); gl.uniform1i(globe.at("night"), 4);
   gl.enable(gl.BLEND); gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA);
-  let width = 1, height = 1, ratio = 1, lost = false;
+  let width = 1, height = 1, ratio = 1, lost = false, turnOf = 0;
   canvas.addEventListener("webglcontextlost", event => { event.preventDefault(); lost = true; });
   const bindMap = (unit, map) => { gl.activeTexture(gl.TEXTURE0 + unit); gl.bindTexture(gl.TEXTURE_2D, map); };
 
@@ -194,14 +241,42 @@ export async function createSpace(canvas, { count, detail = 1 }) {
     get lost() { return lost; }, stars, texture, hear: echo.hear,
     shape: ({ at, hue }) => ({ at: store(at), hue: store(hue) }),
     /** Start a frame: the far stars. `rise` is how far down the page we are, in screens. */
-    begin({ width: w, height: h, sharpness, seconds, rise }) {
+    begin({ width: w, height: h, sharpness, seconds, rise, speed = 0, center, colors }) {
       width = w; height = h; ratio = sharpness;
       const x = Math.max(1, Math.round(w * ratio)), y = Math.max(1, Math.round(h * ratio));
       if (canvas.width !== x || canvas.height !== y) { canvas.width = x; canvas.height = y; }
-      gl.viewport(0, 0, x, y); gl.depthMask(true); gl.clearColor(0, 0, 0, 0); gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT); gl.disable(gl.DEPTH_TEST);
+      gl.disable(gl.DEPTH_TEST); gl.disable(gl.BLEND);
+      const [at, up] = [center.x / w, 1 - center.y / h], heaven = layer("sky", w / 5, h / 5);
+      if (heaven.fresh || turnOf++ % 2 === 0) pass(clouds, heaven, null, kit => {   // clouds drift slowly, so every other frame will do
+        heaven.fresh = false; gl.uniform2f(kit.at("screen"), w, h); gl.uniform2f(kit.at("center"), at, up);
+        gl.uniform1f(kit.at("time"), seconds); gl.uniform1f(kit.at("rise"), rise); gl.uniform1f(kit.at("much"), .92);
+        ["cloud", "edge", "heart"].forEach((name, i) => gl.uniform3fv(kit.at(name), colors[i]));
+      });
+      gl.bindFramebuffer(gl.FRAMEBUFFER, null); gl.viewport(0, 0, x, y); gl.depthMask(true); gl.clearColor(0, 0, 0, 0); gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT); gl.disable(gl.DEPTH_TEST);
+      pass(stretch, null, heaven); gl.enable(gl.BLEND);
+      if (Math.abs(speed) > .04) {
+        gl.useProgram(dash.program); gl.bindVertexArray(dash.shape); gl.uniform2f(dash.at("center"), at * 2 - 1, up * 2 - 1);
+        gl.uniform1f(dash.at("time"), seconds); gl.uniform1f(dash.at("rise"), rise); gl.uniform1f(dash.at("speed"), speed); gl.drawArrays(gl.LINES, 0, FAR * 2);
+      }
       gl.useProgram(far.program); gl.bindVertexArray(far.shape);
       gl.uniform2f(far.at("screen"), w, h); gl.uniform1f(far.at("time"), seconds); gl.uniform1f(far.at("rise"), rise); gl.uniform1f(far.at("size"), 1.9 * ratio);
       gl.drawArrays(gl.POINTS, 0, FAR);
+    },
+    /** Everything bright glows. */
+    finish(much) {
+      const [x, y] = [canvas.width, canvas.height], whole = layer("whole", x, y);
+      gl.activeTexture(gl.TEXTURE5); gl.bindTexture(gl.TEXTURE_2D, whole.map); gl.copyTexSubImage2D(gl.TEXTURE_2D, 0, 0, 0, 0, 0, x, y);
+      gl.disable(gl.BLEND);
+      const soften = (name, from, share, first) => {
+        const one = layer(name, x * share, y * share), two = layer(`${name}-2`, x * share, y * share);
+        pass(bright, one, from, kit => { gl.uniform2f(kit.at("step1"), .5 / one.w, .5 / one.h); gl.uniform1f(kit.at("floor1"), first ? .42 : -.45); });
+        pass(blur, two, one, kit => gl.uniform2f(kit.at("step1"), 1 / one.w, 0)); pass(blur, one, two, kit => gl.uniform2f(kit.at("step1"), 0, 1 / one.h));
+        pass(blur, two, one, kit => gl.uniform2f(kit.at("step1"), 2 / one.w, 0)); pass(blur, one, two, kit => gl.uniform2f(kit.at("step1"), 0, 2 / one.h));
+        return one;
+      };
+      const near = soften("near", whole, .25, true), wide = soften("wide", near, 1 / 16, false);
+      gl.enable(gl.BLEND);
+      pass(glow, null, null, kit => { bindMap(5, near.map); bindMap(6, wide.map); gl.uniform1i(kit.at("near1"), 5); gl.uniform1i(kit.at("wide"), 6); gl.uniform1f(kit.at("much"), much); });
     },
     /** Her glass, marble and gold. `wake` spreads from her heart, 0 to 1. */
     body({ middle, tall, fade, turn, bob, wake, star, energy, tint, seconds }) {

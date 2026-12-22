@@ -7,6 +7,7 @@
 import { STATUE, statuePlace, statuePose } from "./statue.mjs";
 import { HOOPS, drift, earth, helix, herself, hoopSpot, knight, orbits, shield, withHoops } from "./shapes.mjs";
 import { createSpace, picture, pixels } from "./stars.mjs";
+import { mood } from "./sky.mjs";
 import { ago, countryAt, dayAt, happening, readCountries, spotOf, sunOver } from "./earth-now.mjs";
 import { createVoice } from "./voice.mjs";
 
@@ -67,10 +68,11 @@ $("rooms-back").addEventListener("click", () => step(-1)); $("rooms-next").addEv
 rooms.addEventListener("keydown", e => { const way = { ArrowLeft: -1, ArrowRight: 1 }[e.key]; if (way) { e.preventDefault(); step(way); } });
 
 // --- Constellation -----------------------------------------------------------
+const HUES = [192, 214, 40, 202, 184, 256, 36, 190, 228, 176, 268, 206, 42, 186];
 let orbTurn = 0;
 const orbs = ORBS.map(([mark, name, words], i) => {
   const hoop = i < 6 ? 0 : i < 11 ? 1 : 2, first = [0, 6, 11][hoop], seats = [6, 5, 3][hoop];
-  const node = make("button"), icon = make("img"); node.type = "button"; node.tabIndex = -1; node.setAttribute("aria-label", name); node.title = name; icon.src = `./assets/marks/${mark}.svg`; icon.alt = ""; node.append(icon);
+  const node = make("button"), icon = make("img"); node.type = "button"; node.tabIndex = -1; node.setAttribute("aria-label", name); node.title = name; icon.src = `./assets/marks/${mark}.svg`; icon.alt = ""; node.append(icon, make("span", name)); node.style.setProperty("--hue", HUES[i % HUES.length]);
   const chip = make("button", name); chip.type = "button";
   const orb = { name, words, hoop, phase: (i - first) / seats * Math.PI * 2 + hoop * .8, node, chip };
   for (const n of [node, chip]) n.addEventListener("click", () => chooseOrb(orb));
@@ -203,7 +205,7 @@ async function begin() {
   const count = small ? 26000 : 60000, space = await createSpace($("space"), { count, detail: small ? .7 : 1 });
   if (!space) { root.classList.add("flat"); return; }
   const her = herself(space.stars, STATUE), shapes = { drift: space.shape(drift(count)), her: space.shape(her) }, maps = {};
-  let started = performance.now(), last = started, seconds = 0, formed = still.matches ? 1 : 0, quality = 1, slow = 0, quick = 0, wasHere = "", loud = 0;
+  let started = performance.now(), last = started, seconds = 0, formed = still.matches ? 1 : 0, quality = 1, slow = 0, quick = 0, wasHere = "", loud = 0, lastScroll = scrollY, rush = 0;
   const swing = { x: 0, y: 0, toX: 0, toY: 0 };
   addEventListener("pointermove", e => { if (e.pointerType === "mouse") { swing.toX = e.clientX / width * 2 - 1; swing.toY = e.clientY / height * 2 - 1; } }, { passive: true });
 
@@ -223,7 +225,10 @@ async function begin() {
       case "world": return thing(shapes.earth, least * (phone ? .47 : .46), 0, 0, { turn: globeTurn(), solid: 1, deep: 0, size: 1.9 });
       case "planets": { const scale = Math.min(box.width * .52, box.height * .78) * sky.zoom, turn = turned(sky.yaw, sky.pitch); return thing(shapes.orbits, scale, 0, 0, { turn, focus: sky.focus, deep: .12 / Math.max(1, sky.zoom), size: 1.9 }); }
       case "chess": return thing(board ? null : shapes.knight, least * .82, .5 * Math.sin(t * .35) - .35, .06, {});
-      case "rooms": return { ...thing(shapes.helix, height * .62, t * .22, .1, { size: 2.2 }), y: height * .5, x: phone ? width * .5 : width * .76 };
+      case "rooms": { // lying on its side in the space above the pictures, turning about its length
+        const long = phone ? width * .62 : Math.min(width * .3, height * .56), tip = phone ? .1 : .16, lie = [Math.sin(tip), -Math.cos(tip), 0, Math.cos(tip), Math.sin(tip), 0, 0, 0, 1];
+        return { ...thing(shapes.helix, long, 0, 0, { size: 2.1 }), turn: join(lie, turned(t * .3, 0)), x: phone ? width * .5 : width * .72, y: phone ? 132 : height * .235 };
+      }
       case "aegis": return thing(shapes.shield, least * .92, .32 * Math.sin(t * .4), .1, { size: 2.4 });
       default: return hers({ zoom: 1, top: phone ? 58 : 62, foot: phone ? height - box.y - box.height - 60 : 0 });
     }
@@ -254,8 +259,9 @@ async function begin() {
     { const target = sky.bodies.find(b => b.id === sky.chosen), ease = calm ? 1 : 1 - Math.exp(-passed * 2.4); sky.zoom = Math.exp(mix(Math.log(sky.zoom), Math.log(sky.toZoom), ease)); sky.focus = sky.focus.map((n, k) => mix(n, target?.at[k] ?? 0, calm ? 1 : 1 - Math.exp(-passed * 4))); if (!target) sky.yaw += moved * .012; }
 
     const a = pose(from), b = next === from ? a : pose(next), sharpness = Math.min(small ? 1.75 : 1.6, devicePixelRatio || 1) * quality;
-    space.begin({ width, height, sharpness, seconds, rise: scrollY / height });
-    $("nebula").style.transform = `translate3d(${-swing.x * 10}px,${-swing.y * 8 - Math.min(1, scrollY / (root.scrollHeight - height || 1)) * height * .05}px,0)`;
+    const pace = calm ? 0 : clamp((scrollY - lastScroll) / height / Math.max(.008, passed), -4, 4); lastScroll = scrollY; rush = mix(rush, pace, 1 - Math.exp(-passed * 7));
+    const k = soft(t), focus = { x: mix(a.x, b.x, k), y: mix(a.y, b.y, k) };
+    space.begin({ width, height, sharpness, seconds, rise: scrollY / height, speed: rush, center: focus, colors: mood(scenes[from].id, scenes[next].id, k) });
 
     // Globes come first, so her stars shine over them.
     const iw = at("world"), ip = at("planets"), seeWorld = show_(iw), seeSky = show_(ip), world = seeWorld || seeSky ? pose(iw) : null;
@@ -287,8 +293,10 @@ async function begin() {
     if (wake > 0) space.body({ middle: stand, tall: stand.scale, fade, turn: stand.turn, bob: stand.bob, wake, star: heart, energy, tint: TINT, seconds });
     if (a.her && b.her) for (const s of [a, b]) Object.assign(s, { x: stand.x, y: stand.y, scale: stand.scale });
     const lit = formed < 1 ? { from: { ...pose(at("chess")), shape: shapes.drift, x: width / 2, y: height / 2, scale: Math.max(width, height) * .62, turn: turned(seconds * .06, .1), solid: 0, her: false }, to: t < .5 ? a : b, mixed: formed } : { from: a, to: b, mixed: a === b ? 0 : t };
-        if (wake > 0) space.core({ x: heart.x, y: heart.y, size: stand.scale * .135 * soft(wake), seconds, energy: loud * .8, sound: loud, tint: TINT });
+    if (wake > 0) space.core({ x: heart.x, y: heart.y, size: stand.scale * .135 * soft(wake), seconds, energy: loud * .8, sound: loud, tint: TINT });
     space.dust({ ...lit, seconds, energy, tint: TINT, fade, share: quality < .6 ? .55 : 1, size: mix(lit.from.size ?? 2.2, lit.to.size ?? 2.2, lit.mixed), power: mix(1.5, 1.05, seeWorld) });
+
+    if (quality > .55) space.finish(.9 + loud * .8);
 
     // Words and buttons that ride on the drawing.
     const ic = at("constellation"), seeOrbs = formed < 1 ? 0 : show_(ic); show($("orbs"), seeOrbs > .02);
@@ -296,7 +304,7 @@ async function begin() {
       orbTurn += moved * .06; const spot = from === ic ? a : b, open = soft(clamp(seeOrbs * 1.5 - .5));
       for (const orb of orbs) {
         const v = hoopSpot(HOOPS[orb.hoop], orb.phase + orbTurn * (1 + orb.hoop * .25)), p = project(spot, [v[0] * spot.hoops * open, .1 + v[1] * spot.hoops * open, v[2] * spot.hoops * open]), front = v[2] > 0;
-        orb.node.style.transform = `translate3d(${p.x.toFixed(1)}px,${p.y.toFixed(1)}px,0) scale(${(p.near ** 2.2 * .94).toFixed(3)})`; orb.node.style.opacity = (open * (front ? 1 : .55)).toFixed(2); orb.node.style.zIndex = front ? "2" : "-1";
+        orb.node.style.transform = `translate3d(${p.x.toFixed(1)}px,${p.y.toFixed(1)}px,0) scale(${(p.near ** 2.2 * .94).toFixed(3)})`; orb.node.style.opacity = (open * (front ? 1 : .55)).toFixed(2); orb.node.style.zIndex = front ? "2" : "-1"; orb.node.classList.toggle("near", front);
       }
     }
     for (const s of stops) { const v = project(world ?? globeSpot, spotOf(s.lat, s.lon)), on = seeWorld > .97 && v.z > .1; show(s.pin, on); if (on) s.pin.style.transform = `translate3d(${v.x.toFixed(1)}px,${v.y.toFixed(1)}px,0)`; }

@@ -23,6 +23,7 @@ shield, then Athena again.
 | `index.html`, `site.css` | The words and layout. Each `.stage` box says where a shape is drawn. |
 | `site/journey.mjs` | The scenes, scrolling and everything you can press |
 | `site/stars.mjs` | All WebGL 2 drawing except the chess board |
+| `site/sky.mjs` | The living galaxy behind every scene, each scene's colours, and the glow |
 | `site/shapes.mjs` | The shapes the stars take |
 | `site/statue.mjs`, `site/core.mjs` | Her body of light and her core, from the app |
 | `site/earth-now.mjs` | Sun position, countries, and the live USGS and NASA feeds |

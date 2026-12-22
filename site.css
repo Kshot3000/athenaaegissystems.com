@@ -27,6 +27,7 @@ button:disabled{opacity:.45;cursor:default}
 #nebula,#space{position:fixed;inset:0;width:100%;height:100%;pointer-events:none}
 #nebula{z-index:-2;background:url(./assets/nebula.webp) center/cover;opacity:.55;left:-2%;top:-6%;width:146%;height:112%}
 @media(max-width:760px){#nebula{left:-6%;width:112%}}
+.alive:not(.flat) #nebula{display:none}
 #space{z-index:0}
 main{position:relative;z-index:1;pointer-events:none}
 main .copy>*,main .stage,main .rooms,main .plain{pointer-events:auto}
@@ -51,9 +52,13 @@ header nav{display:flex;gap:24px;margin-right:12px}header nav a{color:var(--marb
 
 #orbs{position:fixed;inset:0;pointer-events:none;visibility:hidden}
 #orbs button,.pin{position:fixed;left:0;top:0;padding:0;will-change:transform}
-#orbs button{width:58px;height:58px;min-height:0;margin:-29px;border-radius:50%;border:1px solid rgba(226,191,124,.75);background:radial-gradient(circle at 34% 28%,rgba(255,236,200,.5),rgba(74,49,22,.75) 42%,rgba(20,12,6,.9) 75%);box-shadow:0 0 22px rgba(226,170,90,.42);pointer-events:auto;transition:none}
-#orbs button:hover,#orbs button[aria-pressed=true]{border-color:var(--star);box-shadow:0 0 30px rgba(98,229,255,.75)}
-#orbs img{filter:invert(1);width:26px;height:26px;pointer-events:none}
+#orbs button{width:58px;height:58px;min-height:0;margin:-29px;border-radius:50%;border:0;overflow:visible;isolation:isolate;background:radial-gradient(circle at 50% 118%,hsl(var(--hue) 95% 72%/.95),transparent 46%),radial-gradient(circle at 50% 50%,hsl(var(--hue) 70% 16%/.94) 30%,hsl(var(--hue) 85% 34%/.95) 72%,hsl(var(--hue) 100% 78%) 100%);box-shadow:0 0 10px hsl(var(--hue) 100% 70%/.75),0 0 34px hsl(var(--hue) 95% 58%/.5);pointer-events:auto;transition:none}
+#orbs button::before{content:"";position:absolute;inset:3px;border-radius:50%;z-index:-1;background:conic-gradient(from 0deg,transparent,hsl(var(--hue) 95% 70%/.6) 12%,transparent 30%,hsl(calc(var(--hue) + 40) 90% 66%/.42) 52%,transparent 68%,hsl(var(--hue) 95% 75%/.5) 86%,transparent);filter:blur(3px);animation:churn 14s linear infinite}
+#orbs button::after{content:"";position:absolute;left:20%;top:7%;width:46%;height:24%;border-radius:50%;background:radial-gradient(closest-side,rgba(255,255,255,.75),transparent);transform:rotate(-24deg)}
+@keyframes churn{to{transform:rotate(1turn)}}@media(prefers-reduced-motion:reduce){#orbs button::before{animation:none}}
+#orbs button:hover,#orbs button[aria-pressed=true]{box-shadow:0 0 0 2px #fff,0 0 18px hsl(var(--hue) 100% 75%),0 0 60px hsl(var(--hue) 100% 62%/.85)}
+#orbs span{opacity:0;position:absolute;top:calc(100% + 6px);left:50%;transform:translateX(-50%);font-size:.82rem;text-shadow:0 0 6px #000,0 0 3px #000}#orbs .near span,#orbs button:hover span,#orbs [aria-pressed=true] span{opacity:1}
+#orbs img{filter:invert(1) drop-shadow(0 0 3px rgba(0,0,0,.7));width:26px;height:26px;pointer-events:none}
 .pin{min-height:0;border:0;background:none;color:var(--marble);font-size:.9rem;pointer-events:auto;white-space:nowrap;border-radius:8px;padding:8px;text-shadow:0 0 6px #000,0 0 2px #000;visibility:hidden}
 .mark::before{content:"";position:absolute;left:0;top:0;width:16px;height:16px;margin:-8px;border-radius:50%;border:2px solid var(--gold);box-shadow:0 0 14px var(--gold)}.mark{padding:0;width:0;height:0}
 .mark.lit::before{border-color:var(--star);box-shadow:0 0 22px var(--star);background:rgba(98,229,255,.35)}
@@ -99,7 +104,7 @@ footer .name{font-size:1.4rem}footer nav{display:flex;flex-wrap:wrap;gap:6px 26p
   #top .stage{margin-bottom:-90px}#top .copy{gap:9px}.hint{margin-top:0}
   .card{padding:13px 15px;gap:4px;width:100%}
   .chips{flex-wrap:nowrap;overflow-x:auto;margin-inline:-20px;padding:2px 20px;width:calc(100% + 40px);scrollbar-width:none}.chips button{flex:none}
-  #orbs button{width:46px;height:46px;margin:-23px}#orbs img{width:21px;height:21px}
+  #orbs button{width:46px;height:46px;margin:-23px}#orbs img{width:21px;height:21px}#orbs .near:not([aria-pressed=true]) span{opacity:0}
   header{padding:12px 20px;gap:9px}header .gold,#voice{padding:0 15px;min-height:44px}
   .wide{grid-template-rows:auto auto;row-gap:16px}.wide .stage{grid-row:1/3;grid-column:1}.wide .copy{grid-row:1}.wide .copy::before{display:none}.wide .rooms{grid-row:2;grid-column:1;align-self:start}
   figure{width:84vw}#packages li{padding:9px 0}#packages p{font-size:.92rem}
