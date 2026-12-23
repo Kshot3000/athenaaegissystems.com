@@ -2,7 +2,7 @@
 
 How she thinks, remembers and acts without sending your life to someone else's server
 
-Version 1.1, December 2026
+Version 1.2, December 2026
 
 ## Abstract
 
@@ -62,15 +62,15 @@ Some abilities depend on the device. Photos, painting, websites, tidying folders
 
 ## 5. God's Eye and Last 30 days
 
-Two of her screens answer what people most often want to know about the world outside: what is happening, and what is everyone saying? Both go online to do it. Neither needs an account or a key, and both name the source of everything they show. They are shown here as they have looked since commit `5c58eda`, about twelve hours after the commit the rest of this paper describes.
+Two of her screens answer what people most often want to know about the world outside: what is happening, and what is everyone saying? Both go online to do it. Neither needs an account or a key, and both name the source of everything they show. They are shown here as they looked at commit `e64ca9e`, about fourteen hours after the commit the rest of this paper describes.
 
 ### God's Eye: the living globe
 
 God's Eye is Athena's globe of the whole Earth. In the app it is called World. Ask "what's going on in the world?" and the globe opens, flies to one event after another, and she tells you about each. No language model writes that briefing. It is put together from the facts in the feeds, each with its source and its age, so she cannot embroider it [6].
 
-Behind the Earth stands the real night sky. It holds the 5,044 stars that a person can see without a telescope, each in its place and in its own colour, and behind them the Milky Way as the Gaia telescope of the European Space Agency counted its stars.
+Behind the Earth stands the real night sky. It holds the 5,044 stars that a person can see without a telescope, each in its place and in its own colour, and behind them the Milky Way as the Gaia telescope of the European Space Agency counted its stars. On a PC, a soft blue glow of air lies around the day side of the Earth.
 
-![The Earth turns slowly in space, half in daylight and half in night with city lights. Gold marks show recent earthquakes. Lines join New York and Honolulu to their temperatures and a point east of Hokkaido to a magnitude 7.1 earthquake. Then the view flies down to Tokyo and opens a card with its weather and a nearby earthquake. At last the whole Earth turns green in night vision. Behind it all stand the stars and the Milky Way.](video/world.mp4 "Figure 2. God's Eye, drawn from real data of 23 December 2026, 03:37 UTC. The marks are the 96 earthquakes of magnitude 4.5 and up in the week before. The clouds are from the day before. The stars stand where they stood at that minute.")
+![The Earth turns slowly in space, half in daylight and half in night with city lights. A soft blue glow of air lies around its day side. Gold marks show recent earthquakes. Lines join New York and Honolulu to their temperatures and a point east of Hokkaido to a magnitude 7.1 earthquake. Then the view flies down to Tokyo and opens a card with its weather and a nearby earthquake. At last the whole Earth turns green in night vision. Behind it all stand the stars and the Milky Way.](video/world.mp4 "Figure 2. God's Eye, drawn from real data of 23 December 2026, 03:37 UTC. The marks are the 96 earthquakes of magnitude 4.5 and up in the week before. The clouds are from the day before. The stars stand where they stood at that minute.")
 
 ![The World screen of the app. Japan at night seen from space, its cities shining, with gold marks for earthquakes. A card names a magnitude 4.6 earthquake south of Oarai. Below, Athena says: USGS lists 2 earthquakes within 500 kilometres of Tokyo in the past seven days.](app-world.jpg "Figure 3. The same globe in the app, on 23 December 2026. The question was: any earthquakes near Tokyo this week?")
 
@@ -98,9 +98,9 @@ The globe also says what it does not know. A headline sits at the centre of the 
 
 Ask "what are people saying about the James Webb telescope?" and she asks eight public places at once: Hacker News, Lemmy, Google News, Polymarket, GitHub, Stack Overflow, Apple Podcasts and Dailymotion. The answers become a tunnel of light through the month. You first see it whole from outside, lying among the stars. Each orb is a post, its colour is its source, and a larger orb got more attention. The gold ring is today, and every ring behind it is one day earlier. A stream of light for each place runs along the tunnel and is brightest on the days when that place was loud. The strongest stories are named above and below it, each with a line to its orb. Press one, or ask her to talk you through them, and you fly inside [8]. On a phone held upright you start inside.
 
-![A tunnel of rings of light lies among the stars, one ring for each of the last 30 days, with a gold ring for today at its near end. About a hundred coloured orbs hang inside it, one for each public post about the James Webb telescope, and streams of light run along its wall. Three stories are named above it. Then the view flies inside to each of the three in turn, and a card names the story, its date and its source. Bars at the bottom show how much was found on each day.](video/month.mp4 "Figure 4. Last 30 days, drawn from the real results for the James Webb telescope on 23 December 2026. The stories are told in our own words.")
+![A tunnel of rings of light lies among the stars, one ring for each of the last 30 days, with a gold ring for today at its near end. About a hundred coloured orbs hang inside it, one for each public post about the James Webb telescope, and streams of light run along its wall. Three stories are named above it. Then the view flies inside to each of the three in turn, and a card names the story, its date and its source. Bars at the bottom show how much was found on each day, and the bar of the day in view carries its date and its count.](video/month.mp4 "Figure 4. Last 30 days, drawn from the real results for the James Webb telescope on 23 December 2026. The stories are told in our own words.")
 
-![The Last 30 days screen of the app. On the left, a list of stories about the James Webb telescope with the number of posts from each place. On the right, the whole month as a tunnel of rings among the stars, with a gold ring for today, coloured orbs inside it and the names of six stories above it. Bars at the bottom show how much was found on each day.](app-month.jpg "Figure 5. The same month in the app, seen whole from outside.")
+![The Last 30 days screen of the app. On the left, a list of stories about the James Webb telescope with the number of posts from each place. On the right, the whole month as a tunnel of rings among the stars, with a gold ring for today, coloured orbs inside it and the names of six stories above it. Bars at the bottom show how much was found on each day, and a line above them says how to fly in and how to walk around the month.](app-month.jpg "Figure 5. The same month in the app, seen whole from outside.")
 
 She takes at most 40 results from each place and drops what is off the subject. On 23 December 2026 this question left 97 posts, which the app sorted into 58 stories. Near the top stood a dying star shedding its layers, with 222 points on Lemmy, and the first moons outside our solar system, reported by Hacker News, Lemmy and Google News. The moons show why the sources matter. Some headlines said the telescope had found them. Others said only that it may have. Each stands in the list with its date and its link, so you can judge for yourself.
 
@@ -320,9 +320,9 @@ The code is at [github.com/Kshot3000/Athena-Open-Source-](https://github.com/Ksh
 3. OWASP, [LLM01:2025 Prompt Injection](https://genai.owasp.org/llmrisk/llm01-prompt-injection/).
 4. [Athena-Open-Source- at commit 3227656](https://github.com/Kshot3000/Athena-Open-Source-/tree/3227656).
 5. Athena, [pull request 276](https://github.com/Kshot3000/Athena-Open-Source-/pull/276) and the [list of everyday requests](https://github.com/Kshot3000/Athena-Open-Source-/blob/3227656/apps/athena-aegis/tests/everyday/requests.txt), which has grown since.
-6. Athena, [World](https://github.com/Kshot3000/Athena-Open-Source-/blob/3227656/docs/ATHENA_WORLD.md), and for its night sky [pull request 481](https://github.com/Kshot3000/Athena-Open-Source-/pull/481).
+6. Athena, [World](https://github.com/Kshot3000/Athena-Open-Source-/blob/e64ca9e/docs/ATHENA_WORLD.md).
 7. Bilawal Sidhu, [God's Eye View](https://github.com/bilawalsidhu/gods-eye-view).
-8. Athena, [Last 30 days](https://github.com/Kshot3000/Athena-Open-Source-/blob/3227656/docs/LAST_30_DAYS.md), and for the month seen from outside [pull request 481](https://github.com/Kshot3000/Athena-Open-Source-/pull/481).
+8. Athena, [Last 30 days](https://github.com/Kshot3000/Athena-Open-Source-/blob/e64ca9e/docs/LAST_30_DAYS.md).
 9. Matt Van Horn, [last30days](https://github.com/mvanhorn/last30days-skill).
 10. Athena, [pull request 328](https://github.com/Kshot3000/Athena-Open-Source-/pull/328).
 11. [llama.cpp](https://github.com/ggml-org/llama.cpp).
