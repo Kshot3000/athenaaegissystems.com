@@ -8,6 +8,8 @@ export function sunOver(date) {
   const right = Math.atan2(Math.cos(tilt) * Math.sin(along), Math.cos(along)) / RAD, spin = 280.46062 + 360.98564737 * days;
   return { lat: Math.asin(Math.sin(tilt) * Math.sin(along)) / RAD, lon: ((right - spin) % 360 + 540) % 360 - 180 };
 }
+/** How far the Earth has turned under the stars, in radians: the right ascension that stands over Greenwich. */
+export const starTime = date => (280.46062 + 360.98564737 * (date.getTime() / 86400000 - 10957.5)) % 360 * RAD;
 /** A place on a globe of radius 1: x is 90 degrees east, y north, z the Greenwich meridian. */
 export const spotOf = (lat, lon) => [Math.cos(lat * RAD) * Math.sin(lon * RAD), Math.sin(lat * RAD), Math.cos(lat * RAD) * Math.cos(lon * RAD)];
 

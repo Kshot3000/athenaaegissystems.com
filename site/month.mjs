@@ -16,12 +16,53 @@ export const STORIES = [
   { post: 49, title: "A galaxy like a swarm of fireflies", words: "It is called Firefly Sparkle, and we see it as it was about 600 million years after the big bang.", note: "Dailymotion, 20 December. 5 views so far.", link: "https://www.dailymotion.com/video/xc70riu" },
 ];
 
-/** How deep in the month a day lies, and how wide its ring is. The rings narrow, so the tunnel looks longer than it is. */
-export const ringOf = age => ({ z: 1.1 - age * .17, r: 1 - .55 * age / 29 });
+/** How deep in the month a day lies. Every ring is as wide as the next, so from outside the month is a tube of light. */
+export const ringOf = age => ({ z: 1.1 - age * .17, r: 1 });
+/** The middle of the month, which the whole of it turns about when it is seen from outside. */
+export const MIDDLE = [0, 0, ringOf(14.5).z];
+/** Every source has its own side of the tunnel: where the middle of that side is, as an angle. */
+export const laneOf = from => Math.PI / 2 - (from + .5) * Math.PI / 3;
 let seed = 31; const roll = () => (seed = seed * 48271 % 2147483647) / 2147483647;
-/** Where each post hangs: every source has its own side of the tunnel. */
+/** Where each post hangs. */
 export const PLACES = POSTS.map(([from, age]) => {
   const { z, r } = ringOf(age), turn = Math.PI / 2 - (from + .12 + .76 * roll()) * Math.PI / 3, far = r * (.5 + .42 * roll());
   return [far * Math.cos(turn), far * Math.sin(turn), z + (roll() - .5) * .07];
 });
-export const dayName = age => new Date(TODAY - age * 86400000).toLocaleDateString("en-GB", { day: "numeric", month: "long", timeZone: "UTC" });
+/** How large a post's orb is: the attention its source counted, or a small one where it counts none. */
+export const orbSize = heat => .04 + .095 * (Math.max(18, heat) / 100) ** 1.4;
+/** How many posts each day brought, today first. */
+export const FOUND = Array.from({ length: 30 }, (_, age) => POSTS.filter(post => post[1] === age).length);
+/** How loud each source was on each day, as a share of the loudest day of any of them: one row a source, today first. */
+export const LOUD = (() => {
+  const rows = SOURCES.map((_, from) => Array.from({ length: 30 }, (_, age) => POSTS.filter(post => post[0] === from && post[1] === age).length)), most = Math.max(1, ...rows.flat());
+  return rows.map(row => row.map(count => Math.sqrt(count / most)));
+})();
+export const dayName = (age, month = "long") => new Date(TODAY - age * 86400000).toLocaleDateString("en-GB", { day: "numeric", month, timeZone: "UTC" });
+
+/**
+ * Names in rows above and below the tunnel, the strongest first, none over another. A name stands over its orb, or
+ * as near beside it as there is room, in the row nearest the tunnel that has room. `wanted` are { id, x, up, wide,
+ * high }; `above` and `below` are where the first row of each side begins. As in the app.
+ */
+export function seatNames(wanted, { left, right, top, bottom, above, below, pitch = 54, gap = 10, tiers = 2, reach = 240 }) {
+  const taken = { up: Array.from({ length: tiers }, () => []), down: Array.from({ length: tiers }, () => []) }, seats = new Map();
+  for (const name of wanted) {
+    const low = left + name.wide / 2, high = right - name.wide / 2, half = name.wide / 2 + gap;
+    if (high < low) continue;
+    const want = Math.min(high, Math.max(low, name.x));
+    let best = null;
+    for (let tier = 0; tier < tiers; tier++) {
+      const y = name.up ? above - tier * pitch - name.high : below + tier * pitch;
+      if (y < top || y + name.high > bottom) break;
+      const row = taken[name.up ? "up" : "down"][tier], free = x => x >= low && x <= high && !row.some(([a, b]) => x - half < b && a < x + half);
+      const x = [want, ...row.flatMap(([a, b]) => [a - half, b + half])].filter(free).sort((p, q) => Math.abs(p - want) - Math.abs(q - want))[0];
+      if (x === undefined || Math.abs(x - want) > reach) continue;
+      const cost = Math.abs(x - want) + tier * 70;
+      if (!best || cost < best.cost) best = { tier, x, y, cost };
+    }
+    if (!best) continue;
+    taken[name.up ? "up" : "down"][best.tier].push([best.x - name.wide / 2, best.x + name.wide / 2]);
+    seats.set(name.id, { x: best.x, y: best.y, up: name.up });
+  }
+  return seats;
+}

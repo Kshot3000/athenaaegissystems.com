@@ -4,7 +4,7 @@
  * Every shape has the same number of stars, so any one can become any other.
  */
 import { HORSE, curve } from "./chess-pieces.mjs";
-import { PLACES, POSTS, SOURCES, ringOf } from "./month.mjs";
+import { FOUND, LOUD, PLACES, POSTS, SOURCES, laneOf, orbSize, ringOf } from "./month.mjs";
 
 export const CYAN = [.384, .898, 1], GOLD = [.94, .76, .43], MARBLE = [.863, .91, .941];
 function chance(seed) { let n = seed; return () => (n = n * 48271 % 2147483647) / 2147483647; }
@@ -122,22 +122,50 @@ export const shield = count => make(count, 71, next => {
 });
 
 /** A month as a tunnel: a ring for every day, gold for today, and a little cloud of light for every post. */
+const hueOf = hex => [1, 3, 5].map(i => parseInt(hex.slice(i, i + 2), 16) / 255);
+const pickOf = weights => { const all = weights.reduce((a, b) => a + b), ends = []; let sum = 0; for (const w of weights) ends.push(sum += w / all); return n => Math.max(0, ends.findIndex(end => n <= end)); };
+/** The stars of a month: a shimmer on its rings and along its streams, the light inside every orb, and dust around it. */
 export function month(count) {
-  const found = Array.from({ length: 30 }, (_, age) => POSTS.filter(post => post[1] === age).length);
-  const pickOf = weights => { const all = weights.reduce((a, b) => a + b), ends = []; let sum = 0; for (const w of weights) ends.push(sum += w / all); return n => Math.max(0, ends.findIndex(end => n <= end)); };
-  const ring = pickOf(found.map((n, age) => age ? (age % 7 ? .55 + .07 * n : 2.1) : 4.2)), post = pickOf(POSTS.map(([, , heat]) => .7 + Math.max(16, heat) / 70));
-  const hues = SOURCES.map(([, hex]) => [1, 3, 5].map(i => parseInt(hex.slice(i, i + 2), 16) / 255));
+  const ring = pickOf(FOUND.map((n, age) => age ? (age % 7 ? .55 + .07 * n : 1.7) : 3.6)), post = pickOf(POSTS.map(([, , heat]) => .7 + Math.max(16, heat) / 70));
+  const lane = pickOf(LOUD.flat().map(loud => .03 + loud)), hues = SOURCES.map(([, hex]) => hueOf(hex));
   return make(count, 83, next => {
     const pick = next();
-    if (pick < .44) {
-      const age = ring(next()), { z, r } = ringOf(age), a = next() * 6.2832, wide = r * (1 + (next() + next() - 1) * (age ? .003 : .007));
-      return [Math.cos(a) * wide, Math.sin(a) * wide, z + (next() - .5) * .012, age ? age % 7 ? .24 + .32 * next() : .55 + .5 * next() : .8 + .7 * next(), age ? CYAN : GOLD];
+    if (pick < .14) {
+      const age = ring(next()), { z, r } = ringOf(age), a = next() * 6.2832, wide = r * (1 + (next() + next() - 1) * (age ? .002 : .005));
+      return [Math.cos(a) * wide, Math.sin(a) * wide, z + (next() - .5) * .008, age ? age % 7 ? .08 + .14 * next() : .2 + .28 * next() : .4 + .6 * next(), age ? CYAN : GOLD];
     }
-    if (pick < .9) {
-      const i = post(next()), [x, y, z] = PLACES[i], [from, , heat] = POSTS[i], [a, b, c] = around(next), far = (.022 + .034 * Math.max(16, heat) / 100) * next() ** 1.6 * 1.7;
-      return [x + a * far, y + b * far, z + c * far, .5 + 1.1 * next() ** 2, hues[from]];
+    if (pick < .36) {   // more of them where a source was loud
+      const i = lane(next()), from = Math.floor(i / 30), age = Math.max(0, Math.min(29, i % 30 + next() - .5)), a = laneOf(from) + (next() + next() - 1) * .19;
+      return [Math.cos(a) * .995, Math.sin(a) * .995, ringOf(age).z, .08 + .5 * LOUD[from][i % 30] * next() ** 2, hues[from]];
     }
-    const age = next() * 29, { z, r } = ringOf(age), a = next() * 6.2832, far = r * (1.05 + next() * .9);
-    return [Math.cos(a) * far, Math.sin(a) * far, z, .08 + .3 * next() ** 3, next() > .7 ? GOLD : MARBLE];
+    if (pick < .44) {   // a few sparks in the glass of each orb
+      const i = post(next()), [x, y, z] = PLACES[i], [from, , heat] = POSTS[i], [a, b, c] = around(next), far = orbSize(heat) * .8 * next() ** .7;
+      return [x + a * far, y + b * far, z + c * far, .16 + .5 * next() ** 3, hues[from]];
+    }
+    if (pick < .62) {   // dust in the tunnel
+      const age = next() * 29, a = next() * 6.2832, far = .12 + .8 * Math.sqrt(next());
+      return [Math.cos(a) * far, Math.sin(a) * far, ringOf(age).z, .04 + .16 * next() ** 3, CYAN];
+    }
+    const age = next() * 37 - 4, { z, r } = ringOf(age), a = next() * 6.2832, far = r * (1.06 + next() ** 1.6 * 2.1);
+    return [Math.cos(a) * far, Math.sin(a) * far, z, .05 + .24 * next() ** 3, next() > .7 ? GOLD : MARBLE];
   });
+}
+/** The same month for drawing: its rings, the streams of light along each source's side, and an orb for every post. */
+export function tube() {
+  const most = Math.max(1, ...FOUND), rings = [];
+  for (let age = 0; age < 30; age++) {   // a hair wide, brighter each week and the more that day brought, gold for today
+    const share = FOUND[age] / most, { z, r } = ringOf(age);
+    rings.push(z, r, age ? age % 7 ? .5 : .75 : 1.5, 0, ...(age ? CYAN : GOLD), age ? (age % 7 ? .13 : .3) + .55 * share : 1.5 + .5 * share);
+  }
+  rings.push(ringOf(0).z, 1.035, .55, 0, ...GOLD, .45);   // a second, wider ring around today's
+  const STEPS = 4, along = 29 * STEPS + 1, HALF = .21, ease = t => t * t * (3 - 2 * t), at = [], flank = [], tint = [], cells = [];
+  SOURCES.forEach(([, hex], from) => {
+    for (let step = 0; step < along; step++) {
+      const day = Math.floor(step / STEPS), row = LOUD[from], loud = row[day] + ((row[day + 1] ?? row[day]) - row[day]) * ease(step / STEPS - day), base = (from * along + step) * 2;
+      for (const side of [-1, 1]) { const a = laneOf(from) + side * HALF; at.push(Math.cos(a), Math.sin(a), ringOf(step / STEPS).z); flank.push(side, loud); tint.push(...hueOf(hex)); }
+      if (step) cells.push(base - 2, base - 1, base, base - 1, base + 1, base);
+    }
+  });
+  const orbs = POSTS.flatMap(([from, , heat], i) => [...PLACES[i], orbSize(heat), ...hueOf(SOURCES[from][1]), 0]);
+  return { rings: new Float32Array(rings), streams: { at: new Float32Array(at), flank: new Float32Array(flank), tint: new Float32Array(tint), cells: new Uint16Array(cells) }, orbs: new Float32Array(orbs) };
 }
