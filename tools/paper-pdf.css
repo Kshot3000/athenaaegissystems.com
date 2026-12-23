@@ -22,7 +22,7 @@ article h2{font-size:21pt!important;margin:0 0 5mm!important;break-after:avoid}a
 article .stars{margin:13mm 0 3mm -2mm!important;break-after:avoid;break-inside:avoid}
 article>:first-child,article .stars.starts{margin-top:0!important}
 article p,article li{orphans:3;widows:3}figure,tr,article blockquote,article pre{break-inside:avoid}
-article figure{margin:6mm auto 7mm!important;width:138mm}#sources{break-before:page}.wide{break-inside:avoid}article p:has(+figure,+.wide){break-after:avoid}article figure img{display:block!important}
+article figure{margin:6mm auto 7mm!important;width:132mm}#sources{break-before:page}.wide{break-inside:avoid}article p:has(+figure,+.wide){break-after:avoid}article figure img{display:block!important}
 .wide{overflow:visible!important}article table{font-size:9.2pt!important}article :is(th,td){min-width:0!important;padding:.6em .85em!important}article pre{white-space:pre-wrap}
 .end{page:full;break-before:page;width:210mm;height:297mm;padding:0 30mm!important;align-content:center;background:url(../assets/paper/pdf-page.jpg) center/100% 100% no-repeat}.end img{width:86mm!important;margin:0!important}.end .lead{font-size:16pt!important}.end .acts{display:none}
 .end::after{content:"github.com/Kshot3000/Athena-Open-Source-\A athenaaegissystems.com";white-space:pre;color:var(--light);line-height:1.9;font-size:11pt}
