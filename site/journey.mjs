@@ -10,6 +10,7 @@ import { GROUPS } from "./abilities.mjs";
 import { createHome } from "./home.mjs";
 import { ORB, createOrb } from "./light-orb.mjs";
 import { createNight } from "./night.mjs";
+import { PLAIN, easeSky, moonSpot, readSky } from "./sky-hour.mjs";
 import { strongCard } from "./card.mjs";
 import { STATUE, gestureOf, headPose, statuePlace, statuePose } from "./statue.mjs";
 import { drift, earth, halo, herself, knight, month, orbits, shield, tube } from "./shapes.mjs";
@@ -238,10 +239,11 @@ void document.fonts.ready.then(() => measure());   // the letters move the tabs 
 async function begin() {
   measure(); locate();
   const count = small ? 26000 : 60000, space = await createSpace($("space"), { count, detail: small ? .7 : 1 });
-  const night = space && createNight($("night")), ball = $("orb"), orb = space && createOrb(ball.firstElementChild), strong = strongCard(orb?.card);
+  const night = space && createNight($("night"), { lunar: roomy.matches }), ball = $("orb"), orb = space && createOrb(ball.firstElementChild), strong = strongCard(orb?.card);
   if (!space || !night || !orb) { root.classList.add("flat"); return; }
   const her = herself(space.stars, STATUE), shapes = { drift: space.shape(drift(count)), halo: space.shape(halo(count)), her: space.shape(her) }, maps = {};
   let started = performance.now(), last = started, seconds = 0, formed = still.matches ? 1 : 0, quality = 1, slow = 0, quick = 0, wasHere = "", loud = 0, heat = 0, talk = 0, turn_ = 0, painted = "";
+  let hour = PLAIN, hourNow = PLAIN, hours = 0;   // the sky over Olympus, and the one outside that it moves towards
   const arms = [0, 0], face = headPose({}), glance = { x: 0, y: 0, until: 0 };   // where she looks: at your pointer for a while, else about
   const swing = { x: 0, y: 0, toX: 0, toY: 0 };
   addEventListener("pointermove", e => { if (e.pointerType === "mouse") { swing.toX = e.clientX / width * 2 - 1; swing.toY = e.clientY / height * 2 - 1; glance.x = e.clientX; glance.y = e.clientY; glance.until = performance.now() + 5000; } }, { passive: true });
@@ -284,6 +286,12 @@ async function begin() {
     if (spot.her) v[1] += spot.bob;
     const near = EYE / (EYE - clamp(v[2] * (spot.deep ?? 1), -4, 1.4)); return { x: spot.x + v[0] * spot.scale * near, y: spot.y - v[1] * spot.scale * near, z: v[2], near };
   };
+  /** Tonight's Moon, in the free sky above her on her home screen. A narrow window has no room for it. */
+  function placeMoon() {
+    const { box } = scenes[0], radius = unit * 1.7, tall = Math.min(height * .62, box.width * 1.5); if (!roomy.matches || !hour.face) return null;
+    const spot = moonSpot(hour, { left: box.x + unit, right: box.x + box.width - unit * 1.5, top: unit * 2.5, bottom: height - unit * 4.6 - tall * .97 }, radius);
+    return { ...spot, radius, shown: clamp((Math.hypot(rest.x - spot.x, rest.y - spot.y) - rest.across / 2 - radius) / (unit * 4)) * clamp(1 - where * 1.6) };
+  }
   /** Where the night sky of a scene may show: beside the words, or above them on a phone. */
   const skyBox = index => { const { box } = scenes[index]; return narrow.matches ? [0, 0, width, box.y + box.height] : [box.x, 0, width, height]; };
   /** How large the whole month is drawn from outside so that it fills its stage, where its middle then lies, and half its height. */
@@ -326,10 +334,11 @@ async function begin() {
     const ride = soft(clamp(where * 1.15)), orbNow = { x: mix(rest.x, seat.x, ride), y: mix(rest.y, seat.y, ride), across: Math.exp(mix(Math.log(rest.across), Math.log(seat.across), ride)) };
     talk = mix(talk, loud > .015 ? 1 : 0, 1 - Math.exp(-passed * 5)); pulse *= Math.exp(-passed / .32); heat += moved * mix(.02, .1, talk);
     const level = talk * .22 + loud * 1.1 + pulse * .4, tint = TINT.map((n, i) => mix(n, AMBER[i], show_(at("aegis"))));
-    const scenery = `${width} ${height} ${from} ${t.toFixed(3)} ${quality}`;
+    const scenery = `${width} ${height} ${from} ${t.toFixed(3)} ${quality} ${hours}`;
+    if (hour !== hourNow) hour = calm || Math.abs(hour.moon - hourNow.moon) + Math.abs(hour.stars - hourNow.stars) + Math.abs(hour.low[0] - hourNow.low[0]) < .002 ? hourNow : easeSky(hour, hourNow, 1 - Math.exp(-passed / 1.4));
     if (scenery !== painted || !calm && hill > .02 && (ultra || turn_++ % 2 === 0)) {
       const lamp = where < 1 ? { x: mix(rest.x, focus.x, ride), y: mix(rest.y, focus.y, ride), across: rest.across * (1 - ride) } : { ...focus, across: 0 };
-      if (night.draw({ width, height, seconds, level: where < 1 ? level : 0, tint, look: calm ? { x: 0, y: 0 } : swing, sharpness: ultra ? 1 : .72 * quality, shown: Math.min(1, hill), orb: lamp })) painted = scenery;
+      if (night.draw({ width, height, seconds, level: where < 1 ? level : 0, tint, look: calm ? { x: 0, y: 0 } : swing, sharpness: ultra ? 1 : .72 * quality, shown: Math.min(1, hill), orb: lamp, sky: hour === PLAIN ? PLAIN : easeSky(PLAIN, hour, Math.min(1, hill)), moon: placeMoon() })) painted = scenery;
     }
     { // It opens on its goldest minutes, so its clock starts at 100.
       const size = orbNow.across / ORB.share; ball.style.width = ball.style.height = `${size.toFixed(1)}px`; ball.style.transform = `translate3d(${(orbNow.x - size / 2).toFixed(2)}px,${(orbNow.y - size / 2).toFixed(2)}px,0)`;
@@ -429,6 +438,12 @@ async function begin() {
   await Promise.all([night.ready, orb.ready]);
   if (night.lost || orb.lost) { root.classList.add("flat"); return; }
   requestAnimationFrame(now => { started = last = now; root.classList.add("alive"); draw(now); });
+
+  // The sky over Olympus follows the visitor's own day, worked out here from the time zone. Without it, it stays night.
+  void readSky({ place: () => null }).then(read => {
+    const look = () => { if (document.hidden) return; hourNow = read(); hours++; };
+    look(); setInterval(look, 60000); document.addEventListener("visibilitychange", look);
+  }).catch(() => {});
 
   // The other shapes, one at a time so the opening stays smooth.
   const pause = () => new Promise(done => setTimeout(done, 60)), size = small ? "-small" : "";
