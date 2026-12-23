@@ -2,7 +2,7 @@
 
 How she thinks, remembers and acts without sending your life to someone else's server
 
-Version 1.0, December 2026
+Version 1.1, December 2026
 
 ## Abstract
 
@@ -62,7 +62,7 @@ Some abilities depend on the device. Photos, painting, websites, tidying folders
 
 ## 5. God's Eye and Last 30 days
 
-Two of her screens answer what people most often want to know about the world outside: what is happening, and what is everyone saying? Both go online to do it. Neither needs an account or a key, and both name the source of everything they show. They are shown here as they have looked since commit `5c58eda`, a few hours after the commit the rest of this paper describes.
+Two of her screens answer what people most often want to know about the world outside: what is happening, and what is everyone saying? Both go online to do it. Neither needs an account or a key, and both name the source of everything they show. They are shown here as they have looked since commit `5c58eda`, about twelve hours after the commit the rest of this paper describes.
 
 ### God's Eye: the living globe
 
@@ -96,9 +96,9 @@ The globe also says what it does not know. A headline sits at the centre of the 
 
 ### Last 30 days: what people are saying
 
-Ask "what are people saying about the James Webb telescope?" and she asks eight public places at once: Hacker News, Lemmy, Google News, Polymarket, GitHub, Stack Overflow, Apple Podcasts and Dailymotion. The answers become a tunnel of light through the month. You first see it whole from outside, lying among the stars. Each orb is a post, its colour is its source, and a larger orb got more attention. The gold ring is today, and every ring behind it is one day earlier. A stream of light for each place runs along the tunnel and is brightest on the days when that place was loud. The strongest stories stand named beside it. Press one, or ask her to talk you through them, and you fly inside [8]. On a phone held upright you start inside.
+Ask "what are people saying about the James Webb telescope?" and she asks eight public places at once: Hacker News, Lemmy, Google News, Polymarket, GitHub, Stack Overflow, Apple Podcasts and Dailymotion. The answers become a tunnel of light through the month. You first see it whole from outside, lying among the stars. Each orb is a post, its colour is its source, and a larger orb got more attention. The gold ring is today, and every ring behind it is one day earlier. A stream of light for each place runs along the tunnel and is brightest on the days when that place was loud. The strongest stories are named above and below it, each with a line to its orb. Press one, or ask her to talk you through them, and you fly inside [8]. On a phone held upright you start inside.
 
-![A tunnel of rings of light lies among the stars, one ring for each of the last 30 days, with a gold ring for today at its near end. About a hundred coloured orbs hang inside it, one for each public post about the James Webb telescope, and streams of light run along its wall. Three stories are named beside it. Then the view flies inside to each of the three in turn, and a card names the story, its date and its source. Bars at the bottom show how much was found on each day.](video/month.mp4 "Figure 4. Last 30 days, drawn from the real results for the James Webb telescope on 23 December 2026. The stories are told in our own words.")
+![A tunnel of rings of light lies among the stars, one ring for each of the last 30 days, with a gold ring for today at its near end. About a hundred coloured orbs hang inside it, one for each public post about the James Webb telescope, and streams of light run along its wall. Three stories are named above it. Then the view flies inside to each of the three in turn, and a card names the story, its date and its source. Bars at the bottom show how much was found on each day.](video/month.mp4 "Figure 4. Last 30 days, drawn from the real results for the James Webb telescope on 23 December 2026. The stories are told in our own words.")
 
 ![The Last 30 days screen of the app. On the left, a list of stories about the James Webb telescope with the number of posts from each place. On the right, the whole month as a tunnel of rings among the stars, with a gold ring for today, coloured orbs inside it and the names of six stories above it. Bars at the bottom show how much was found on each day.](app-month.jpg "Figure 5. The same month in the app, seen whole from outside.")
 
