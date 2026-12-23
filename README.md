@@ -35,6 +35,7 @@ in the middle, no Greek-key rings, and nothing moving behind words.
 | `site/statue.mjs` | Her body of light and her blue light face, from the app |
 | `tools/relief.py` | Makes her depth picture (`assets/goddess/athena-relief.webp`): her head, and her neck as a round column of its own, so she turns without bending |
 | `tools/stamp.py` | Run it after changing a script or style. It stamps each one with its version, so browsers never mix old and new ones |
+| `site/month.mjs`, `site/shots.mjs` | The real month behind "Last 30 days", and the large pictures of the app that open from a scene |
 | `site/earth-now.mjs` | Sun position, countries, and the live USGS and NASA feeds |
 | `site/voice.mjs` | Her recorded lines, off until asked for |
 | `whitepaper.html`, `paper.css`, `site/cover.mjs`, `site/paper.mjs`, `site/figures.mjs` | The white paper at `/whitepaper`: its look, its opening, and its moving figures |

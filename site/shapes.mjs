@@ -4,6 +4,7 @@
  * Every shape has the same number of stars, so any one can become any other.
  */
 import { HORSE, curve } from "./chess-pieces.mjs";
+import { PLACES, POSTS, SOURCES, ringOf } from "./month.mjs";
 
 export const CYAN = [.384, .898, 1], GOLD = [.94, .76, .43], MARBLE = [.863, .91, .941];
 function chance(seed) { let n = seed; return () => (n = n * 48271 % 2147483647) / 2147483647; }
@@ -119,3 +120,24 @@ export const shield = count => make(count, 71, next => {
   }
   return [x, y, z - .12, light, color];
 });
+
+/** A month as a tunnel: a ring for every day, gold for today, and a little cloud of light for every post. */
+export function month(count) {
+  const found = Array.from({ length: 30 }, (_, age) => POSTS.filter(post => post[1] === age).length);
+  const pickOf = weights => { const all = weights.reduce((a, b) => a + b), ends = []; let sum = 0; for (const w of weights) ends.push(sum += w / all); return n => Math.max(0, ends.findIndex(end => n <= end)); };
+  const ring = pickOf(found.map((n, age) => age ? (age % 7 ? .55 + .07 * n : 2.1) : 4.2)), post = pickOf(POSTS.map(([, , heat]) => .7 + Math.max(16, heat) / 70));
+  const hues = SOURCES.map(([, hex]) => [1, 3, 5].map(i => parseInt(hex.slice(i, i + 2), 16) / 255));
+  return make(count, 83, next => {
+    const pick = next();
+    if (pick < .44) {
+      const age = ring(next()), { z, r } = ringOf(age), a = next() * 6.2832, wide = r * (1 + (next() + next() - 1) * (age ? .003 : .007));
+      return [Math.cos(a) * wide, Math.sin(a) * wide, z + (next() - .5) * .012, age ? age % 7 ? .24 + .32 * next() : .55 + .5 * next() : .8 + .7 * next(), age ? CYAN : GOLD];
+    }
+    if (pick < .9) {
+      const i = post(next()), [x, y, z] = PLACES[i], [from, , heat] = POSTS[i], [a, b, c] = around(next), far = (.022 + .034 * Math.max(16, heat) / 100) * next() ** 1.6 * 1.7;
+      return [x + a * far, y + b * far, z + c * far, .5 + 1.1 * next() ** 2, hues[from]];
+    }
+    const age = next() * 29, { z, r } = ringOf(age), a = next() * 6.2832, far = r * (1.05 + next() * .9);
+    return [Math.cos(a) * far, Math.sin(a) * far, z, .08 + .3 * next() ** 3, next() > .7 ? GOLD : MARBLE];
+  });
+}

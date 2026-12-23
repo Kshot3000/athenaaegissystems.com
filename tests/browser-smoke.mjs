@@ -50,6 +50,9 @@ const checks = {
     assert.equal(await page.locator("#group-list [aria-pressed=true]").textContent(), "World"); assert.match(await page.locator("#ability p").textContent(), /constellation/);
     for (const group of await page.locator("#group-list button").all()) { await group.click(); for (const one of await page.locator("#ability-list button").all()) { await one.click(); await page.waitForFunction(id => document.querySelector("#ability img").src.endsWith(`/${id}.webp`), await one.getAttribute("data-id"), { polling: 50 }); } }
     assert.equal(await page.locator('header nav [aria-current]').textContent(), "Explore");
+    await go(page, "month"); await page.click("#month-start button"); assert.match(await page.locator("#month-card h3").textContent(), /dying star/); await page.locator('#month-card [data-go="-1"]').click(); assert.match(await page.locator("#month-card .small").textContent(), /5 of 5/);
+    await page.locator('#month-card [data-go="0"]').click(); assert.ok(await page.locator("#month-card").isHidden());
+    for (const button of await page.locator(".shots button").all()) { const said = await button.textContent(); await button.scrollIntoViewIfNeeded(); await button.click(); assert.equal(await page.locator("#shot strong").textContent(), `“${said}”`); await page.waitForFunction(() => { const i = document.querySelector("#shot img"); return i.complete && i.naturalWidth === 1440; }, null, { polling: 50 }); await page.click("#shot [data-close]"); }
     await go(page, "world"); await page.click("#happening"); await page.locator("#world-card h3").getByText("Magnitude 6.1").waitFor();
     assert.equal(await page.locator("#world-card p").first().textContent(), "<b>test</b> sea", "feed text stays text");
     assert.equal(await page.locator("#world-card a").count(), 0, "only https links");
@@ -69,7 +72,7 @@ const checks = {
   },
   async phone() {
     const { context, page, wrong } = await visit({ viewport: { width: 360, height: 740 }, isMobile: true, hasTouch: true }, { feeds: "down" }); await ready(page);
-    for (const id of ["meet", "explore", "world", "planets", "chess", "aegis", "download"]) {
+    for (const id of ["meet", "explore", "month", "world", "planets", "chess", "aegis", "download"]) {
       await go(page, id); await fits(page, id);
       const cut = await page.evaluate(id => { const c = document.querySelector(`#${id} .copy`).getBoundingClientRect(); return Math.round(Math.max(c.bottom - innerHeight, 60 - c.top)); }, id);
       assert.ok(cut <= 0, `${id}: words are cut off by ${cut}px`);
