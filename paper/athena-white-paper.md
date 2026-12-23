@@ -8,7 +8,7 @@ Version 1.0, December 2026
 
 Athena is a free, open-source AI assistant that runs on the computer of the person she works for. Her language model, her hearing, her voice and her memory are files on that computer, so a conversation with her does not have to leave the room. She goes online only for things that live there, such as news, weather and web searches. Each request her app sends to the internet passes through one place, which writes it down for the owner to read and can refuse it.
 
-This paper explains how she is built and why. It covers what happens between a question and an answer, how she remembers by meaning, why she asks before she acts, and how the project decides that something is true. Numbers are given only where someone measured them, with the machine they came from. Section 14 lists what is not proven yet, and it matters as much as the rest: Athena is still being finished and tested, and there is no public download at the time of writing.
+This paper explains how she is built and why. It covers how she shows you the world, what happens between a question and an answer, how she remembers by meaning, why she asks before she acts, and how the project decides that something is true. Numbers are given only where someone measured them, with the machine they came from. Section 15 lists what is not proven yet, and it matters as much as the rest: Athena is still being finished and tested, and there is no public download at the time of writing.
 
 ## 1. Why she exists
 
@@ -50,7 +50,7 @@ Athena's home screen shows a glowing orb with stars around it, and each star ope
 | Group | Examples |
 | --- | --- |
 | Files | Answers questions about PDF and Word files and photos, finds a file from a description, tidies a folder and can undo it |
-| World | A live globe with news, weather, storms, earthquakes and aircraft, the night sky, the solar system, offline maps |
+| World | God's Eye, a live globe with news, weather, earthquakes and aircraft; Last 30 days; the night sky, the solar system, offline maps |
 | Create | Slides, documents and spreadsheets as real Office files, pictures, diagrams, graphs, small apps and scripts |
 | Learn | Lessons that come back for review on later days, offline Wikipedia, a translator for two people, the human body, molecules, physics |
 | Play | Chess on a 3D board, music, instruments |
@@ -60,11 +60,55 @@ The app itself recognises most everyday requests by fixed rules and opens the ri
 
 Some abilities depend on the device. Photos, painting, websites, tidying folders and looking at the screen are for the PC. A child's profile has far fewer of them, on purpose.
 
-## 5. From question to answer
+## 5. God's Eye and Last 30 days
+
+Two of her screens answer what people most often want to know about the world outside: what is happening, and what is everyone saying? Both go online to do it. Neither needs an account or a key, and both name the source of everything they show.
+
+### God's Eye: the living globe
+
+God's Eye is Athena's globe of the whole Earth. In the app it is called World. Ask "what's going on in the world?" and the globe opens, flies to one event after another, and she tells you about each. No language model writes that briefing. It is put together from the facts in the feeds, each with its source and its age, so she cannot embroider it [6].
+
+![The Earth turns slowly in space, half in daylight and half in night with city lights. Gold marks show recent earthquakes. Lines join New York and Honolulu to their temperatures and a point east of Hokkaido to a magnitude 7.1 earthquake. Then the view flies down to Tokyo and opens a card with its weather and a nearby earthquake. At last the whole Earth turns green in night vision.](video/world.mp4 "Figure 2. God's Eye, drawn from real data of 23 December 2026, 03:37 UTC. The marks are the 96 earthquakes of magnitude 4.5 and up in the week before. The clouds are from the day before.")
+
+| What you see | Where it comes from |
+| --- | --- |
+| Headlines | UN News, BBC News, Al Jazeera |
+| Earthquakes | US Geological Survey |
+| Fires, storms, volcanoes, disaster alerts | NASA EONET and GDACS |
+| Weather in 71 cities, clouds, wind | NOAA |
+| Space stations, Starlink, aircraft | CelesTrak and adsb.lol |
+| League games | ESPN scoreboards |
+| The ground by day and by night | NASA, with Sentinel-2 close-ups by EOX |
+
+With the globe open, click any place or simply ask.
+
+- **"Fly to Tokyo"** opens a card with the local time, the weather, a little background and what happened there lately.
+- **"Any earthquakes near Tokyo today?"** counts those within 500 kilometres.
+- **"Follow the space station"** puts the camera behind it as it circles the Earth.
+- **"Where is the strongest wind?"** finds it in the newest forecast and flies there.
+- **Night vision** changes how the Earth looks. It measures nothing.
+
+The globe also says what it does not know. A headline sits at the centre of the first country it names, and its card says so. Close-ups of the ground are pictures from 2016, not live ones. Ships, public cameras and road traffic are missing, because no free source covers them worldwide, and Athena does not simulate what she cannot measure. The idea and the globe engine, CesiumJS, follow God's Eye View, an open-source project by Bilawal Sidhu [7].
+
+### Last 30 days: what people are saying
+
+Ask "what are people saying about the James Webb telescope?" and she asks eight public places at once: Hacker News, Lemmy, Google News, Polymarket, GitHub, Stack Overflow, Apple Podcasts and Dailymotion. The answers become a tunnel through time. Each star is a post, its colour is its source, and a larger star got more attention. The gold ring is today, and every ring behind it is one day earlier [8].
+
+![Rings of light lead away into the dark, one for each of the last 30 days, with a gold ring for today in front. About 140 coloured stars hang between them, one for each public post about the James Webb telescope. The view flies to three of them in turn, and a card names the story, its date and its source. Bars at the bottom show how much was found on each day.](video/month.mp4 "Figure 3. Last 30 days, drawn from the real results for the James Webb telescope on 23 December 2026. The stories are told in our own words.")
+
+On 23 December 2026 this question brought 142 posts, which the app's own ranking sorted into 91 stories. Near the top stood a dying star shedding its layers, with 222 points on Lemmy, and the first moons outside our solar system, reported by Hacker News, Lemmy and Google News. The moons show why the sources matter. Some headlines said the telescope had found them. Others said only that it may have. Each stands in the list with its date and its link, so you can judge for yourself.
+
+The ranking is open too. Half of a post's score is how well it fits the question. Attention counts for 30 percent, freshness for 15 and the source for 5. A story that several places report moves up a little. The sums come from last30days, an open-source project by Matt Van Horn [9].
+
+Press "Talk me through it" and she flies you to the strongest stories. She can also write a short summary, and that part taught us something. In a test on a real PC, her summary contained opinions that nobody had posted. Now ordinary code checks every sentence. One that names no post, says something its post does not say, or claims to know what people think is left out, and the screen tells you so [10].
+
+These are public posts and not proven facts, and the screen says that as well. Reddit, X, YouTube and TikTok are not searched, because none of them can be read without a key.
+
+## 6. From question to answer
 
 Suppose you have shared a folder with her and you ask: "What is the rent in my lease?" This is what happens.
 
-![Six stars in a ring around Athena's orb. A spark of gold light travels from star to star: you ask, Aegis checks the words, her mind chooses a tool, the permission is checked, the lease is read, and she answers. A line below explains each step.](video/question.mp4 "Figure 2. One question, from start to finish. The model proposes each step, and ordinary code decides whether it may happen.")
+![Six stars in a ring around Athena's orb. A spark of gold light travels from star to star: you ask, Aegis checks the words, her mind chooses a tool, the permission is checked, the lease is read, and she answers. A line below explains each step.](video/question.mp4 "Figure 4. One question, from start to finish. The model proposes each step, and ordinary code decides whether it may happen.")
 
 1. **The words are checked.** Aegis, her protective layer, looks for known patterns of manipulation and for passwords or keys that should not be there.
 2. **Her mind proposes a step.** The model may answer directly, or ask for one of thirteen tools, such as searching a folder, reading a file or looking something up. It can only name a tool and fill in its fields.
@@ -78,9 +122,9 @@ The important line runs between steps 2 and 3. A language model is a very good g
 
 ### The pieces
 
-The app has two halves. The window draws what you see and is not allowed to reach the internet at all. Native code, written in Rust, does everything that touches the outside: it runs the models, opens files, makes requests and checks every order from the window again before obeying it. On a PC the language model runs beside it in a separate program, llama.cpp [6]. It listens only to this computer, and only to requests that carry a key made new for that session.
+The app has two halves. The window draws what you see and is not allowed to reach the internet at all. Native code, written in Rust, does everything that touches the outside: it runs the models, opens files, makes requests and checks every order from the window again before obeying it. On a PC the language model runs beside it in a separate program, llama.cpp [11]. It listens only to this computer, and only to requests that carry a key made new for that session.
 
-## 6. Her mind is a part you can change
+## 7. Her mind is a part you can change
 
 Athena is not a language model. She is what surrounds one, and the owner chooses which.
 
@@ -94,17 +138,17 @@ Athena is not a language model. She is what surrounds one, and the owner chooses
 
 All five are published by their makers under the Apache 2.0 licence. On first start she looks at the computer, suggests a model that fits, and downloads what is missing after one press of a button. The usual set, with her everyday model, voice, hearing, memory and eyes for photos, is about 4 GB. Every file has a fixed address and a fingerprint inside the app. A file whose fingerprint does not match is deleted and never used.
 
-Bigger is not always quicker, and quick matters. On a four-core processor without a graphics card, "What is the capital of Peru?" took 23.4 seconds to begin when the model was left to think silently first. It took 0.6 seconds once the app learned to recognise simple questions and skip that step [7]. The gain came from the code around the model, not from a smaller one. Two smaller models were tried for these quick answers and rejected, because they got plain facts wrong.
+Bigger is not always quicker, and quick matters. On a four-core processor without a graphics card, "What is the capital of Peru?" took 23.4 seconds to begin when the model was left to think silently first. It took 0.6 seconds once the app learned to recognise simple questions and skip that step [12]. The gain came from the code around the model, not from a smaller one. Two smaller models were tried for these quick answers and rejected, because they got plain facts wrong.
 
-## 7. Memory by meaning
+## 8. Memory by meaning
 
 You can tell Athena "remember that my sister Maya flies to Lisbon on the 14th of March". Weeks later you ask "when is my sister's trip?" The two sentences share almost no words. A search for words would miss it.
 
 So she compares meaning. A small model turns each note into 384 numbers, arranged so that sentences with similar meanings get similar numbers. Your question becomes numbers in the same way, and the closest notes come to mind first. Up to eight that fit well enough are handed to the language model along with your question.
 
-![A question appears in the middle of a night sky full of stars, each one a note. The stars drift until those with a similar meaning are near the centre. The nearest lights up in gold and shows its words. Then a new question arrives and the whole sky rearranges.](video/memory.mp4 "Figure 3. Remembering by meaning. Each star is one of 60 invented notes. The nearer a star is to the centre, the closer its note is in meaning to the question, as measured with the model Athena uses.")
+![A question appears in the middle of a night sky full of stars, each one a note. The stars drift until those with a similar meaning are near the centre. The nearest lights up in gold and shows its words. Then a new question arrives and the whole sky rearranges.](video/memory.mp4 "Figure 5. Remembering by meaning. Each star is one of 60 invented notes. The nearer a star is to the centre, the closer its note is in meaning to the question, as measured with the model Athena uses.")
 
-This was measured on invented facts, with questions written to avoid their words. The settings were chosen on one half of the questions, and the other half was scored once [8].
+This was measured on invented facts, with questions written to avoid their words. The settings were chosen on one half of the questions, and the other half was scored once [13].
 
 | 26 unseen questions | Right note found |
 | --- | --- |
@@ -117,13 +161,13 @@ Three rules keep this memory yours.
 
 - **She keeps the notes you ask her to keep**, and shows them all on one page.
 - **Forgetting is real.** When you say "forget Maya", the note goes and the earlier chats that mention her are set aside. If nothing matches clearly, she names the closest note and asks, and does not delete on a guess.
-- **Your devices can share notes without a cloud.** A PC and a phone connect with a one-time code and speak directly over your own network, encrypted with the Noise protocol [9].
+- **Your devices can share notes without a cloud.** A PC and a phone connect with a one-time code and speak directly over your own network, encrypted with the Noise protocol [14].
 
-## 8. Her voice and ears
+## 9. Her voice and ears
 
 You can talk to Athena as you would to a person across the table. Once you have switched it on, you say her name, ask, and she answers aloud. Start speaking while she is speaking, and she stops to listen.
 
-Three small models share the work, and all of them run on the device. A 5 MB listener waits only for her name. Whisper [10] writes down what you say after that. Kokoro [2] turns her answers into speech. Sound is kept in memory just long enough to become words, and it is never written to disk.
+Three small models share the work, and all of them run on the device. A 5 MB listener waits only for her name. Whisper [15] writes down what you say after that. Kokoro [2] turns her answers into speech. Sound is kept in memory just long enough to become words, and it is never written to disk.
 
 | Measured on a four-core Linux machine | Result |
 | --- | --- |
@@ -133,15 +177,15 @@ Three small models share the work, and all of them run on the device. A 5 MB lis
 | Her name heard, clean recordings | 99 of 108 |
 | False alarms in 3.4 hours of other people talking | 1 |
 
-The speakers in the first four rows were computer voices, which are easier to understand than people in a real room [11][12]. A spoken word can stop her, but it can never approve an action. Approval has to be pressed.
+The speakers in the first four rows were computer voices, which are easier to understand than people in a real room [16][17]. A spoken word can stop her, but it can never approve an action. Approval has to be pressed.
 
 With one extra download she can listen and answer in Spanish, French, Italian and Portuguese as well as English. In German she can listen and write, and cannot yet speak.
 
-## 9. She asks before she acts
+## 10. She asks before she acts
 
 An assistant that only talks can be wrong. One that acts can be wrong in your files. Athena therefore treats every action as a proposal, and shows you exactly what will happen before it does.
 
-![Five loose files lie in a folder. A card asks: Tidy 5 files in Downloads? A press on Allow sends each file gliding into a new folder. Then Undo brings every file back. In the second scene the answer is Don't allow, and nothing moves.](video/yes.mp4 "Figure 4. She asks first. The card lists every move. Nothing happens before the yes, and tidying can be undone.")
+![Five loose files lie in a folder. A card asks: Tidy 5 files in Downloads? A press on Allow sends each file gliding into a new folder. Then Undo brings every file back. In the second scene the answer is Don't allow, and nothing moves.](video/yes.mp4 "Figure 6. She asks first. The card lists every move. Nothing happens before the yes, and tidying can be undone.")
 
 Tidying a folder shows how strict this is. Native code makes the plan and keeps it as a ticket that works once and expires after 15 minutes. The window can say only "run that ticket", so what runs is what the card showed. She never deletes and never overwrites. The way back is written down before the first file moves.
 
@@ -149,23 +193,23 @@ The same idea holds elsewhere.
 
 - **Websites.** She may read, search and fill in fields. Pressing anything that sends, books, buys, posts or deletes needs a yes. Passwords, card details and "are you human" checks are always left to you.
 - **Code she writes** runs in a closed box with no internet, no files and no way to reach the rest of the app.
-- **Other tools** connect through the open Model Context Protocol [13]. A tool may go ahead alone only if it says that it just reads and its name agrees. You can say "always" for some tools, but never for one that sends, buys, shares, runs or deletes.
+- **Other tools** connect through the open Model Context Protocol [18]. A tool may go ahead alone only if it says that it just reads and its name agrees. You can say "always" for some tools, but never for one that sends, buys, shares, runs or deletes.
 - **The smart home** goes through the owner's own Home Assistant. Unlocking a door or opening a garage always asks.
 - **Children** have a profile of their own, with no internet, files or tools. Native code refuses every command that is not on a short list, so a new feature stays closed to children until someone opens it on purpose.
 
 ### Aegis, and what it cannot do
 
-Aegis is a set of screens for known attack patterns and leaked secrets, together with the permission checks described above. The pattern screens are useful and limited, and the project learned this the hard way. In November 2026 an independent round of 39 new attack phrases went straight through, every one of them, and 13 of 20 harmless sentences were stopped by mistake [14]. The screens were extended, and today they judge all 59 correctly. That does not mean the problem is solved. It means that those 59 are known now.
+Aegis is a set of screens for known attack patterns and leaked secrets, together with the permission checks described above. The pattern screens are useful and limited, and the project learned this the hard way. In November 2026 an independent round of 39 new attack phrases went straight through, every one of them, and 13 of 20 harmless sentences were stopped by mistake [19]. The screens were extended, and today they judge all 59 correctly. That does not mean the problem is solved. It means that those 59 are known now.
 
 This is why the screens are the outer wall and not the only one. If an attack gets past them, it still meets a model that holds no keys, a permission check it cannot talk to, and a card that a person has to press.
 
-## 10. One door to the internet
+## 11. One door to the internet
 
 Athena is local, and she is not cut off. She can check the weather, read the news and search the web. What matters is that you can see it and stop it.
 
 The window cannot reach the internet, because its own rules allow it to load nothing but the app's files. Every request leaves through native code, which first writes the address on a list. The list stays on your device for up to 30 days, and you can read it on the Privacy page or ask "what went online?" An automatic test fails if anyone adds code that sends a request without passing this door.
 
-![Sparks labelled weather, news and web search leave Athena's orb and pass through a single bright gate at the edge of the device. Each one writes a line on a list. Then a switch turns to Stay offline, the gate closes in gold, and the sparks fade before it.](video/door.mp4 "Figure 5. One door. Every request writes its address on the list before it leaves. With Stay offline on, it is refused before the address is even looked up.")
+![Sparks labelled weather, news and web search leave Athena's orb and pass through a single bright gate at the edge of the device. Each one writes a line on a list. Then a switch turns to Stay offline, the gate closes in gold, and the sparks fade before it.](video/door.mp4 "Figure 7. One door. Every request writes its address on the list before it leaves. With Stay offline on, it is refused before the address is even looked up.")
 
 Say "go offline", and every request is refused before the site's name is even looked up. The switch lives in native code and is still on after a restart. If it cannot be read for some reason, she stays offline.
 
@@ -177,11 +221,11 @@ Some things deserve plain words.
 
 There are no accounts, no advertising and no usage reports sent to the project.
 
-## 11. Long jobs and a team of helpers
+## 12. Long jobs and a team of helpers
 
 Some work takes longer than a chat. Say "research quiet fans and write me a report", and Athena splits the topic into questions. You can change them. You press Start once, and she works between your chats and tells you when the report is ready.
 
-![A plan with three questions. Three helpers named Clio, Urania and Thalia each gather pages at the same time. They take turns to write with Athena's one mind. Themis compares each answer with its pages, sends one sentence back, and the finished report fills up with numbered sources.](video/team.mp4 "Figure 6. A team on one job. Helpers read side by side and write in turn. Themis checks each answer against the pages it came from.")
+![A plan with three questions. Three helpers named Clio, Urania and Thalia each gather pages at the same time. They take turns to write with Athena's one mind. Themis compares each answer with its pages, sends one sentence back, and the finished report fills up with numbered sources.](video/team.mp4 "Figure 8. A team on one job. Helpers read side by side and write in turn. Themis checks each answer against the pages it came from.")
 
 Each question gets a helper named after one of the Muses. Up to three search and read at the same time. There is only one language model, so they write in turn. A checker called Themis then reads each answer against its pages, and a statement she finds no support for goes back once to be corrected. What still has no support is marked in the report.
 
@@ -189,19 +233,19 @@ Plain code checks what it can. A source number that does not exist is removed. A
 
 Your chat always comes first. When you write, the job stops at once and repeats that step later.
 
-## 12. Improving only by evidence
+## 13. Improving only by evidence
 
-It is tempting to let an AI judge its own work. Research suggests that this goes badly: language models struggle to correct their own reasoning when nothing outside them says what is right [15]. An agent that grades its own homework can talk itself into getting worse.
+It is tempting to let an AI judge its own work. Research suggests that this goes badly: language models struggle to correct their own reasoning when nothing outside them says what is right [20]. An agent that grades its own homework can talk itself into getting worse.
 
 Athena's harness, the toolkit in the same repository that tests models and routes tasks, follows one rule: **the agent proposes, reality disposes.** A change to its routing rules is scored on practice questions, and then on questions that were held back and never used to suggest changes. It stays only if the practice score rises and the held-back score does not fall. Otherwise it is undone. Either way the result is written down with its scores.
 
-![Two bars show a practice score and a held-back score. A proposed change lifts both, and it is kept. A second change lifts the practice score but lowers the held-back score, so it is undone.](video/proof.mp4 "Figure 7. Improving only by evidence. The first scene shows the real scores of the first recorded cycle, from 9 to 12 of 12 and from 5 to 8 of 8. The second scene is an example.")
+![Two bars show a practice score and a held-back score. A proposed change lifts both, and it is kept. A second change lifts the practice score but lowers the held-back score, so it is undone.](video/proof.mp4 "Figure 9. Improving only by evidence. The first scene shows the real scores of the first recorded cycle, from 9 to 12 of 12 and from 5 to 8 of 8. The second scene is an example.")
 
 Three limits belong here. This loop improves a small set of routing rules, and it does not retrain a language model. It runs in the developer toolkit and does not change the app on your computer by itself. And its scores are not all flattering. On a set of realistic support tickets, the offline rules reach 12 of 12 in practice and only 2 of 8 on the held-back ones. That number is printed by the same command as the good ones.
 
 The project works by the same rule. One person directs it, and a team of AI agents from different makers builds it, now in public. Whoever proposes a change says how it was tested and what was not checked. Nobody may quote a test result they did not produce themselves.
 
-## 13. What has been measured
+## 14. What has been measured
 
 The Windows test computer below has two NVIDIA RTX 3090 graphics cards with 24 GB each, which is far more than most people own. The other machine is a four-core Linux computer without a graphics card, which is closer to the slow end.
 
@@ -209,19 +253,21 @@ The Windows test computer below has two NVIDIA RTX 3090 graphics cards with 24 G
 | --- | --- | --- |
 | App tests at commit `3227656` | 1,931 passed, 0 failed, 3 skipped | Linux |
 | Harness tests at the same commit | 2,130 passed, 0 failed, 5 skipped | Linux |
-| Requests that reached the right place, Qwen3.5 4B [16] | 116 of 118 | Windows |
-| The same, Glimmer 1.5 30B [16] | 115 of 118 | Windows |
+| Requests that reached the right place, Qwen3.5 4B [21] | 116 of 118 | Windows |
+| The same, Glimmer 1.5 30B [21] | 115 of 118 | Windows |
 | Writing speed, Qwen3.5 4B | 184 tokens a second | Windows |
 | Writing speed, Glimmer 1.5 30B | 46 tokens a second | Windows |
 | First word of an answer, Qwen3.5 4B | 0.1 to 0.2 seconds | Windows |
 | First word of an answer, Glimmer 1.5 30B, once warm | 0.2 to 0.8 seconds | Windows |
 | From starting the app to a ready model | 7.8 to 8.9 seconds | Windows |
 | Screen refresh with the orb, World or Talk open | 144 frames a second | Windows |
-| Right passage found in offline Wikipedia, unseen questions [17] | 21 of 27 | Linux |
+| Cities with live weather on God's Eye | 70 of 71 | Windows |
+| Last 30 days, one question ("local AI models") | 148 posts in about 8 seconds | Windows |
+| Right passage found in offline Wikipedia, unseen questions [22] | 21 of 27 | Linux |
 
 A token is a piece of a word. "The right place" means that a request went to the right tool or screen. It does not say whether every answer was correct. The Windows figures come from the project's own test runs on 22 and 23 December 2026. They are single runs on one computer and not an independent benchmark.
 
-## 14. What is not proven yet
+## 15. What is not proven yet
 
 - **There is no release.** The Windows app is built, installed and being tested on one computer. Nobody outside the project has it yet. The installer is not signed yet.
 - **Other computers.** Nothing is known about weaker graphics cards, laptops or other makers' cards.
@@ -229,16 +275,17 @@ A token is a piece of a word. "The right place" means that a request went to the
 - **Real rooms.** Her hearing was measured with recordings. Distance, accents, children and a television in the background are untested.
 - **Real accounts and homes.** Smart home control was checked with a real Home Assistant and its make-believe devices. Real locks and lamps have not been tried.
 - **Websites.** The rules for asking first are tested. How reliably she finishes a task on real shops is not.
+- **Live sources.** God's Eye and Last 30 days depend on public services. Any of them can change, slow down or turn a request away. A source that fails is named, and nothing is shown in its place.
 - **Facts.** A small model gets facts wrong. Sources, checks and plain warnings help, and they do not cure it.
 - **Languages.** The five translations were made by an AI, and no native speaker has read them.
 - **Accessibility.** Automatic checks pass. Nobody has yet used her with a real screen reader.
 - **Security.** There has been no outside audit, neither of the app nor of the encrypted link between devices. A person who can sign in to your computer can read most of what she stores, so use the computer's own password and disk encryption.
 
-This list is meant to get shorter in public. The test plan for a real PC and phone is in the repository [18].
+This list is meant to get shorter in public. The test plan for a real PC and phone is in the repository [23].
 
-## 15. Open source
+## 16. Open source
 
-Athena is released under the Apache License 2.0. You may use, study, change and share her, and no purchase, account or licence key is needed. The parts she is built from belong to their makers and keep their own licences, which are listed in the repository [19].
+Athena is released under the Apache License 2.0. You may use, study, change and share her, and no purchase, account or licence key is needed. The parts she is built from belong to their makers and keep their own licences, which are listed in the repository [24].
 
 | Part | Used for | Licence |
 | --- | --- | --- |
@@ -247,7 +294,7 @@ Athena is released under the Apache License 2.0. You may use, study, change and 
 | Kokoro-82M, sherpa-onnx | Her voice, and running the speech models | Apache 2.0 |
 | Whisper | Speech to text | MIT |
 | all-MiniLM-L6-v2 | Memory by meaning | Apache 2.0 |
-| CesiumJS, three.js | The globe and the other 3D views | Apache 2.0, MIT |
+| CesiumJS, three.js | God's Eye and the other 3D views | Apache 2.0, MIT |
 
 You can help in several ways.
 
@@ -256,7 +303,7 @@ You can help in several ways.
 - **Correct a translation.** Each language is one file of plain sentences.
 - **Try to break her.** An attack that gets through becomes a test that every later version has to pass.
 
-What comes next is the unglamorous part: finish testing on Windows, then on phones, then publish the first release for everyone. There is no date, because the list in section 14 decides.
+What comes next is the unglamorous part: finish testing on Windows, then on phones, then publish the first release for everyone. There is no date, because the list in section 15 decides.
 
 The code is at [github.com/Kshot3000/Athena-Open-Source-](https://github.com/Kshot3000/Athena-Open-Source-).
 
@@ -267,17 +314,22 @@ The code is at [github.com/Kshot3000/Athena-Open-Source-](https://github.com/Ksh
 3. OWASP, [LLM01:2025 Prompt Injection](https://genai.owasp.org/llmrisk/llm01-prompt-injection/).
 4. [Athena-Open-Source- at commit 3227656](https://github.com/Kshot3000/Athena-Open-Source-/tree/3227656).
 5. Athena, [pull request 276](https://github.com/Kshot3000/Athena-Open-Source-/pull/276) and the [list of everyday requests](https://github.com/Kshot3000/Athena-Open-Source-/blob/3227656/apps/athena-aegis/tests/everyday/requests.txt), which has grown since.
-6. [llama.cpp](https://github.com/ggml-org/llama.cpp).
-7. Athena, [Model policy, "Quick replies"](https://github.com/Kshot3000/Athena-Open-Source-/blob/3227656/docs/MODEL_POLICY.md).
-8. Athena, [Memory by meaning](https://github.com/Kshot3000/Athena-Open-Source-/blob/3227656/docs/MEMORY.md).
-9. Athena, [One memory on your own devices](https://github.com/Kshot3000/Athena-Open-Source-/blob/3227656/docs/MEMORY_SHARING.md), and the [Noise Protocol Framework specification](https://github.com/noiseprotocol/noise_spec).
-10. OpenAI, [Whisper](https://github.com/openai/whisper).
-11. Athena, [On-device speech recognition](https://github.com/Kshot3000/Athena-Open-Source-/blob/3227656/council/reviews/athena-hears-1/README.md).
-12. Athena, [Say "Athena", and talk over her](https://github.com/Kshot3000/Athena-Open-Source-/blob/3227656/council/reviews/hands-free-1/README.md).
-13. [Model Context Protocol](https://modelcontextprotocol.io/).
-14. Athena, [Security, "SEC-5"](https://github.com/Kshot3000/Athena-Open-Source-/blob/3227656/docs/SECURITY.md).
-15. J. Huang and others, [Large Language Models Cannot Self-Correct Reasoning Yet](https://arxiv.org/abs/2310.01798), ICLR 2024.
-16. Athena, [pull request 310](https://github.com/Kshot3000/Athena-Open-Source-/pull/310).
-17. Athena, [Offline Wikipedia](https://github.com/Kshot3000/Athena-Open-Source-/blob/3227656/docs/OFFLINE_WIKIPEDIA.md).
-18. Athena, [The test on a real PC and phone](https://github.com/Kshot3000/Athena-Open-Source-/blob/3227656/docs/PC_TEST.md).
-19. Athena, [Third-party notices](https://github.com/Kshot3000/Athena-Open-Source-/blob/3227656/THIRD_PARTY_NOTICES.md).
+6. Athena, [World](https://github.com/Kshot3000/Athena-Open-Source-/blob/3227656/docs/ATHENA_WORLD.md).
+7. Bilawal Sidhu, [God's Eye View](https://github.com/bilawalsidhu/gods-eye-view).
+8. Athena, [Last 30 days](https://github.com/Kshot3000/Athena-Open-Source-/blob/3227656/docs/LAST_30_DAYS.md).
+9. Matt Van Horn, [last30days](https://github.com/mvanhorn/last30days-skill).
+10. Athena, [pull request 328](https://github.com/Kshot3000/Athena-Open-Source-/pull/328).
+11. [llama.cpp](https://github.com/ggml-org/llama.cpp).
+12. Athena, [Model policy, "Quick replies"](https://github.com/Kshot3000/Athena-Open-Source-/blob/3227656/docs/MODEL_POLICY.md).
+13. Athena, [Memory by meaning](https://github.com/Kshot3000/Athena-Open-Source-/blob/3227656/docs/MEMORY.md).
+14. Athena, [One memory on your own devices](https://github.com/Kshot3000/Athena-Open-Source-/blob/3227656/docs/MEMORY_SHARING.md), and the [Noise Protocol Framework specification](https://github.com/noiseprotocol/noise_spec).
+15. OpenAI, [Whisper](https://github.com/openai/whisper).
+16. Athena, [On-device speech recognition](https://github.com/Kshot3000/Athena-Open-Source-/blob/3227656/council/reviews/athena-hears-1/README.md).
+17. Athena, [Say "Athena", and talk over her](https://github.com/Kshot3000/Athena-Open-Source-/blob/3227656/council/reviews/hands-free-1/README.md).
+18. [Model Context Protocol](https://modelcontextprotocol.io/).
+19. Athena, [Security, "SEC-5"](https://github.com/Kshot3000/Athena-Open-Source-/blob/3227656/docs/SECURITY.md).
+20. J. Huang and others, [Large Language Models Cannot Self-Correct Reasoning Yet](https://arxiv.org/abs/2310.01798), ICLR 2024.
+21. Athena, [pull request 310](https://github.com/Kshot3000/Athena-Open-Source-/pull/310).
+22. Athena, [Offline Wikipedia](https://github.com/Kshot3000/Athena-Open-Source-/blob/3227656/docs/OFFLINE_WIKIPEDIA.md).
+23. Athena, [The test on a real PC and phone](https://github.com/Kshot3000/Athena-Open-Source-/blob/3227656/docs/PC_TEST.md).
+24. Athena, [Third-party notices](https://github.com/Kshot3000/Athena-Open-Source-/blob/3227656/THIRD_PARTY_NOTICES.md).
