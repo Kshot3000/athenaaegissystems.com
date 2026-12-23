@@ -70,6 +70,8 @@ God's Eye is Athena's globe of the whole Earth. In the app it is called World. A
 
 ![The Earth turns slowly in space, half in daylight and half in night with city lights. Gold marks show recent earthquakes. Lines join New York and Honolulu to their temperatures and a point east of Hokkaido to a magnitude 7.1 earthquake. Then the view flies down to Tokyo and opens a card with its weather and a nearby earthquake. At last the whole Earth turns green in night vision.](video/world.mp4 "Figure 2. God's Eye, drawn from real data of 23 December 2026, 03:37 UTC. The marks are the 96 earthquakes of magnitude 4.5 and up in the week before. The clouds are from the day before.")
 
+![The World screen of the app. Japan and the sea east of it seen from space, with gold marks for earthquakes. A card names a magnitude 4.6 earthquake south of Oarai. Below, Athena says: USGS lists 2 earthquakes within 500 kilometres of Tokyo in the past seven days.](app-world.jpg "Figure 3. The same globe in the app, on 23 December 2026. The question was: any earthquakes near Tokyo this week?")
+
 | What you see | Where it comes from |
 | --- | --- |
 | Headlines | UN News, BBC News, Al Jazeera |
@@ -94,9 +96,11 @@ The globe also says what it does not know. A headline sits at the centre of the 
 
 Ask "what are people saying about the James Webb telescope?" and she asks eight public places at once: Hacker News, Lemmy, Google News, Polymarket, GitHub, Stack Overflow, Apple Podcasts and Dailymotion. The answers become a tunnel through time. Each star is a post, its colour is its source, and a larger star got more attention. The gold ring is today, and every ring behind it is one day earlier [8].
 
-![Rings of light lead away into the dark, one for each of the last 30 days, with a gold ring for today in front. About 140 coloured stars hang between them, one for each public post about the James Webb telescope. The view flies to three of them in turn, and a card names the story, its date and its source. Bars at the bottom show how much was found on each day.](video/month.mp4 "Figure 3. Last 30 days, drawn from the real results for the James Webb telescope on 23 December 2026. The stories are told in our own words.")
+![Rings of light lead away into the dark, one for each of the last 30 days, with a gold ring for today in front. About a hundred coloured stars hang between them, one for each public post about the James Webb telescope. The view flies to three of them in turn, and a card names the story, its date and its source. Bars at the bottom show how much was found on each day.](video/month.mp4 "Figure 4. Last 30 days, drawn from the real results for the James Webb telescope on 23 December 2026. The stories are told in our own words.")
 
-On 23 December 2026 this question brought 142 posts, which the app's own ranking sorted into 91 stories. Near the top stood a dying star shedding its layers, with 222 points on Lemmy, and the first moons outside our solar system, reported by Hacker News, Lemmy and Google News. The moons show why the sources matter. Some headlines said the telescope had found them. Others said only that it may have. Each stands in the list with its date and its link, so you can judge for yourself.
+![The Last 30 days screen of the app. On the left, a list of stories about the James Webb telescope with the number of posts from each place. In the middle, a large green star among blue rings. On the right, the post itself with its points, its date and its source.](app-month.jpg "Figure 5. The same month in the app. Athena has flown to the strongest story and reads it out.")
+
+She takes at most 40 results from each place and drops what is off the subject. On 23 December 2026 this question left 97 posts, which the app sorted into 58 stories. Near the top stood a dying star shedding its layers, with 222 points on Lemmy, and the first moons outside our solar system, reported by Hacker News, Lemmy and Google News. The moons show why the sources matter. Some headlines said the telescope had found them. Others said only that it may have. Each stands in the list with its date and its link, so you can judge for yourself.
 
 The ranking is open too. Half of a post's score is how well it fits the question. Attention counts for 30 percent, freshness for 15 and the source for 5. A story that several places report moves up a little. The sums come from last30days, an open-source project by Matt Van Horn [9].
 
@@ -108,7 +112,7 @@ These are public posts and not proven facts, and the screen says that as well. R
 
 Suppose you have shared a folder with her and you ask: "What is the rent in my lease?" This is what happens.
 
-![Six stars in a ring around Athena's orb. A spark of gold light travels from star to star: you ask, Aegis checks the words, her mind chooses a tool, the permission is checked, the lease is read, and she answers. A line below explains each step.](video/question.mp4 "Figure 4. One question, from start to finish. The model proposes each step, and ordinary code decides whether it may happen.")
+![Six stars in a ring around Athena's orb. A spark of gold light travels from star to star: you ask, Aegis checks the words, her mind chooses a tool, the permission is checked, the lease is read, and she answers. A line below explains each step.](video/question.mp4 "Figure 6. One question, from start to finish. The model proposes each step, and ordinary code decides whether it may happen.")
 
 1. **The words are checked.** Aegis, her protective layer, looks for known patterns of manipulation and for passwords or keys that should not be there.
 2. **Her mind proposes a step.** The model may answer directly, or ask for one of thirteen tools, such as searching a folder, reading a file or looking something up. It can only name a tool and fill in its fields.
@@ -146,7 +150,7 @@ You can tell Athena "remember that my sister Maya flies to Lisbon on the 14th of
 
 So she compares meaning. A small model turns each note into 384 numbers, arranged so that sentences with similar meanings get similar numbers. Your question becomes numbers in the same way, and the closest notes come to mind first. Up to eight that fit well enough are handed to the language model along with your question.
 
-![A question appears in the middle of a night sky full of stars, each one a note. The stars drift until those with a similar meaning are near the centre. The nearest lights up in gold and shows its words. Then a new question arrives and the whole sky rearranges.](video/memory.mp4 "Figure 5. Remembering by meaning. Each star is one of 60 invented notes. The nearer a star is to the centre, the closer its note is in meaning to the question, as measured with the model Athena uses.")
+![A question appears in the middle of a night sky full of stars, each one a note. The stars drift until those with a similar meaning are near the centre. The nearest lights up in gold and shows its words. Then a new question arrives and the whole sky rearranges.](video/memory.mp4 "Figure 7. Remembering by meaning. Each star is one of 60 invented notes. The nearer a star is to the centre, the closer its note is in meaning to the question, as measured with the model Athena uses.")
 
 This was measured on invented facts, with questions written to avoid their words. The settings were chosen on one half of the questions, and the other half was scored once [13].
 
@@ -185,7 +189,7 @@ With one extra download she can listen and answer in Spanish, French, Italian an
 
 An assistant that only talks can be wrong. One that acts can be wrong in your files. Athena therefore treats every action as a proposal, and shows you exactly what will happen before it does.
 
-![Five loose files lie in a folder. A card asks: Tidy 5 files in Downloads? A press on Allow sends each file gliding into a new folder. Then Undo brings every file back. In the second scene the answer is Don't allow, and nothing moves.](video/yes.mp4 "Figure 6. She asks first. The card lists every move. Nothing happens before the yes, and tidying can be undone.")
+![Five loose files lie in a folder. A card asks: Tidy 5 files in Downloads? A press on Allow sends each file gliding into a new folder. Then Undo brings every file back. In the second scene the answer is Don't allow, and nothing moves.](video/yes.mp4 "Figure 8. She asks first. The card lists every move. Nothing happens before the yes, and tidying can be undone.")
 
 Tidying a folder shows how strict this is. Native code makes the plan and keeps it as a ticket that works once and expires after 15 minutes. The window can say only "run that ticket", so what runs is what the card showed. She never deletes and never overwrites. The way back is written down before the first file moves.
 
@@ -209,7 +213,7 @@ Athena is local, and she is not cut off. She can check the weather, read the new
 
 The window cannot reach the internet, because its own rules allow it to load nothing but the app's files. Every request leaves through native code, which first writes the address on a list. The list stays on your device for up to 30 days, and you can read it on the Privacy page or ask "what went online?" An automatic test fails if anyone adds code that sends a request without passing this door.
 
-![Sparks labelled weather, news and web search leave Athena's orb and pass through a single bright gate at the edge of the device. Each one writes a line on a list. Then a switch turns to Stay offline, the gate closes in gold, and the sparks fade before it.](video/door.mp4 "Figure 7. One door. Every request writes its address on the list before it leaves. With Stay offline on, it is refused before the address is even looked up.")
+![Sparks labelled weather, news and web search leave Athena's orb and pass through a single bright gate at the edge of the device. Each one writes a line on a list. Then a switch turns to Stay offline, the gate closes in gold, and the sparks fade before it.](video/door.mp4 "Figure 9. One door. Every request writes its address on the list before it leaves. With Stay offline on, it is refused before the address is even looked up.")
 
 Say "go offline", and every request is refused before the site's name is even looked up. The switch lives in native code and is still on after a restart. If it cannot be read for some reason, she stays offline.
 
@@ -225,7 +229,7 @@ There are no accounts, no advertising and no usage reports sent to the project.
 
 Some work takes longer than a chat. Say "research quiet fans and write me a report", and Athena splits the topic into questions. You can change them. You press Start once, and she works between your chats and tells you when the report is ready.
 
-![A plan with three questions. Three helpers named Clio, Urania and Thalia each gather pages at the same time. They take turns to write with Athena's one mind. Themis compares each answer with its pages, sends one sentence back, and the finished report fills up with numbered sources.](video/team.mp4 "Figure 8. A team on one job. Helpers read side by side and write in turn. Themis checks each answer against the pages it came from.")
+![A plan with three questions. Three helpers named Clio, Urania and Thalia each gather pages at the same time. They take turns to write with Athena's one mind. Themis compares each answer with its pages, sends one sentence back, and the finished report fills up with numbered sources.](video/team.mp4 "Figure 10. A team on one job. Helpers read side by side and write in turn. Themis checks each answer against the pages it came from.")
 
 Each question gets a helper named after one of the Muses. Up to three search and read at the same time. There is only one language model, so they write in turn. A checker called Themis then reads each answer against its pages, and a statement she finds no support for goes back once to be corrected. What still has no support is marked in the report.
 
@@ -239,7 +243,7 @@ It is tempting to let an AI judge its own work. Research suggests that this goes
 
 Athena's harness, the toolkit in the same repository that tests models and routes tasks, follows one rule: **the agent proposes, reality disposes.** A change to its routing rules is scored on practice questions, and then on questions that were held back and never used to suggest changes. It stays only if the practice score rises and the held-back score does not fall. Otherwise it is undone. Either way the result is written down with its scores.
 
-![Two bars show a practice score and a held-back score. A proposed change lifts both, and it is kept. A second change lifts the practice score but lowers the held-back score, so it is undone.](video/proof.mp4 "Figure 9. Improving only by evidence. The first scene shows the real scores of the first recorded cycle, from 9 to 12 of 12 and from 5 to 8 of 8. The second scene is an example.")
+![Two bars show a practice score and a held-back score. A proposed change lifts both, and it is kept. A second change lifts the practice score but lowers the held-back score, so it is undone.](video/proof.mp4 "Figure 11. Improving only by evidence. The first scene shows the real scores of the first recorded cycle, from 9 to 12 of 12 and from 5 to 8 of 8. The second scene is an example.")
 
 Three limits belong here. This loop improves a small set of routing rules, and it does not retrain a language model. It runs in the developer toolkit and does not change the app on your computer by itself. And its scores are not all flattering. On a set of realistic support tickets, the offline rules reach 12 of 12 in practice and only 2 of 8 on the held-back ones. That number is printed by the same command as the good ones.
 

@@ -8,7 +8,7 @@ import { BLUR, BRIGHT, GLOW, SCREEN_VERTEX } from "./glow.mjs";
 
 const STAR_VERTEX = `#version 300 es
 in vec4 here,there,luck;in vec3 hueHere,hueThere;
-uniform mat3 turn[2];uniform vec4 place[2],kind[2];uniform vec3 focus[2],tint;uniform vec2 screen,fade;uniform sampler2D echo;
+uniform mat3 turn[2];uniform vec4 place[2],kind[2];uniform vec3 focus[2],tint;uniform vec2 screen,fade,wall;uniform sampler2D echo;
 uniform float mixed,time,size,energy,power,wake;
 out vec3 color;${HEAD}
 // place: centre x, y, scale, how much depth shows. kind: is it her, how brightly
@@ -49,10 +49,12 @@ vec4 spot(vec4 home,int i,out float light,out vec3 lock_){
  }else{
   at=turn[i]*(at-focus[i]);
   if(at.z<0.&&length(at.xy)<kind[i].z)light=0.;
+  light*=1.-smoothstep(1.2,1.4,at.z*place[i].w);   // what you fly past is gone
  }
  light*=twinkle*kind[i].y;
  float near=${STATUE.eye.toFixed(2)}/(${STATUE.eye.toFixed(2)}-clamp(at.z*place[i].w,-4.,1.4));
- return vec4(place[i].x+at.x*place[i].z*near,place[i].y-at.y*place[i].z*near,kind[i].x>.5?-at.z*.5-.004:-.6,near);
+ float x=place[i].x+at.x*place[i].z*near;light*=smoothstep(wall[i]-70.,wall[i]+40.,x);   // no star behind the words
+ return vec4(x,place[i].y-at.y*place[i].z*near,kind[i].x>.5?-at.z*.5-.004:-.6,near);
 }
 void main(){
  float a,b;vec3 p,q;vec4 from=spot(here,0,a,p),to=spot(there,1,b,q);
@@ -270,7 +272,7 @@ export async function createSpace(canvas, { count, detail = 1 }) {
       gl.uniform4fv(dust.at("place[0]"), [from, to].flatMap(s => [s.x, s.y, s.scale, s.deep ?? 1]));
       gl.uniform4fv(dust.at("kind[0]"), [from, to].flatMap(s => [s.her ? 1 : 0, s.shown ?? 1, s.solid ?? 0, s.bob ?? 0]));
       gl.uniform3fv(dust.at("focus[0]"), [from, to].flatMap(s => s.focus ?? [0, 0, 0]));
-      hold(dust, { face, arms }, seconds); gl.uniform3fv(dust.at("tint"), tint); gl.uniform2f(dust.at("screen"), width, height); gl.uniform2f(dust.at("fade"), ...fade);
+      hold(dust, { face, arms }, seconds); gl.uniform3fv(dust.at("tint"), tint); gl.uniform2f(dust.at("screen"), width, height); gl.uniform2f(dust.at("fade"), ...fade); gl.uniform2f(dust.at("wall"), from.wall ?? -1e5, to.wall ?? -1e5);
       for (const [name, value] of Object.entries({ mixed, time: seconds, size: size * ratio, energy, power, wake })) gl.uniform1f(dust.at(name), value);
       gl.enable(gl.DEPTH_TEST); gl.depthMask(false); gl.drawArrays(gl.POINTS, 0, Math.round(count * share)); gl.depthMask(true); gl.disable(gl.DEPTH_TEST);
     },

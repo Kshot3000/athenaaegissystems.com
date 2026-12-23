@@ -92,6 +92,14 @@ def cite(token):
     return out
 
 
+def size(file):
+    """Width and height of a JPEG, so the page keeps its place while the picture loads."""
+    data, at = file.read_bytes(), 2
+    while not 0xC0 <= data[at + 1] <= 0xC3:
+        at += 2 + int.from_bytes(data[at + 2:at + 4])
+    return int.from_bytes(data[at + 7:at + 9]), int.from_bytes(data[at + 5:at + 7])
+
+
 def figure(m):
     src, alt, caption = m[1], *((s or "").replace("'", "’") for s in (m[2], m[3]))
     film = re.fullmatch(r"video/([a-z-]+)\.mp4", src)   # a moving figure, drawn by site/figures.mjs over its still
@@ -103,8 +111,9 @@ def figure(m):
     if not alt:
         sys.exit(f"The picture {src} needs a description.")
     note = f"<figcaption>{caption}</figcaption>" if caption else ""
+    room = ' width="{}" height="{}"'.format(*size(file)) if file.suffix == ".jpg" else ""
     kind = f' class="film" data-film="{film[1]}"' if film else ""
-    return f'<figure{kind}><img src="./paper/{src}" alt="{alt}" loading="lazy">{note}</figure>'
+    return f'<figure{kind}><img src="./paper/{src}" alt="{alt}"{room} loading="lazy">{note}</figure>'
 
 
 def page(markdown):

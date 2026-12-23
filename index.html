@@ -19,7 +19,7 @@
 <link rel="icon" type="image/png" href="./assets/emblem.png">
 <link rel="preload" href="./assets/fonts/cinzel-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="./assets/fonts/dm-sans-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="./site.css?v=5a4920bc">
+<link rel="stylesheet" href="./site.css?v=ee8dfe56">
 </head>
 <body class="railed">
 <a class="skip" href="#main">Skip to content</a>
@@ -34,7 +34,8 @@
     <a href="#top"><i class="mark-icon" style="--icon:url(./assets/marks/home.svg)" aria-hidden="true"></i><span>Home</span></a>
     <a href="#meet"><i class="mark-icon" style="--icon:url(./assets/marks/profiles.svg)" aria-hidden="true"></i><span>Meet her</span></a>
     <a href="#explore"><i class="mark-icon" style="--icon:url(./assets/marks/explore.svg)" aria-hidden="true"></i><span>Explore</span></a>
-    <a href="#world"><i class="mark-icon" style="--icon:url(./assets/marks/world.svg)" aria-hidden="true"></i><span>Earth now</span></a>
+    <a href="#month"><i class="mark-icon" style="--icon:url(./assets/marks/pulse.svg)" aria-hidden="true"></i><span>Last 30 days</span></a>
+    <a href="#world"><i class="mark-icon" style="--icon:url(./assets/marks/world.svg)" aria-hidden="true"></i><span>God’s Eye</span></a>
     <a href="#planets"><i class="mark-icon" style="--icon:url(./assets/marks/solar.svg)" aria-hidden="true"></i><span>Planets</span></a>
     <a href="#chess"><i class="mark-icon" style="--icon:url(./assets/marks/chess.svg)" aria-hidden="true"></i><span>Chess</span></a>
     <a href="#aegis"><i class="mark-icon" style="--icon:url(./assets/marks/privacy.svg)" aria-hidden="true"></i><span>She asks first</span></a>
@@ -88,13 +89,31 @@
   </div>
 </section>
 
+<section class="scene" id="month" data-scene="month">
+  <div class="hold">
+    <div class="copy">
+      <h2>Last 30 days</h2>
+      <p class="lead">Ask what people are saying about anything. She searches eight public places at once.</p>
+      <p>This is the James Webb telescope. Every light is a real post, each ring is a day, and the gold ring is today.</p>
+      <ul class="key" id="month-key" aria-label="Posts found in each place"></ul>
+      <div class="acts" id="month-start"><button class="gold" type="button">Talk me through it</button></div>
+      <div class="card" id="month-card" aria-live="polite" hidden><h3></h3><p></p><p class="small"></p><div class="acts"><button class="line" data-go="-1" type="button">Back</button><button class="line" data-go="1" type="button">Next</button><button class="line" data-go="0" type="button">Whole month</button></div></div>
+      <div class="shots" data-shots="month" role="group" aria-label="In the app"></div>
+      <p class="small">Real answers of 23 December 2026, told in our own words. Two of the eight places had nothing on it. These are public posts, not proven facts.</p>
+    </div>
+    <div class="stage" id="tunnel"></div>
+  </div>
+</section>
+
 <section class="scene" id="world" data-scene="world">
   <div class="hold">
     <div class="copy">
-      <h2>Ask her what is going on in the world</h2>
+      <h2>God’s Eye</h2>
+      <p class="lead">Ask her what is going on in the world, and she takes you there.</p>
       <p>This is Earth, with day and night where they are right now. Turn it, or tap a country.</p>
       <div class="acts"><button class="gold" id="happening" type="button">Show me what is going on</button></div>
       <div class="card" id="world-card" aria-live="polite" hidden><h3></h3><p></p><p class="small"></p><div class="acts"><button class="line" data-go="-1" type="button">Back</button><button class="line" data-go="1" type="button">Next</button></div></div>
+      <div class="shots" data-shots="world" role="group" aria-label="In the app"></div>
       <p class="small" id="world-note">Pressing the button asks the US Geological Survey and NASA for today’s earthquakes, storms and volcanoes. In the app she also brings the news, and tells you the story aloud.</p>
     </div>
     <div class="stage" id="globe" tabindex="0" role="application" aria-label="Globe of Earth. Arrow keys turn it."></div>
@@ -177,6 +196,7 @@
   </div>
 </section>
 </main>
+<dialog id="shot" aria-label="A picture from the app"><img src="./assets/app/pulse.webp" width="1440" height="860" alt=""><div><p class="said" aria-live="polite"><strong></strong></p><p></p></div><div class="acts"><button class="line" data-step="-1" type="button">Back</button><button class="line" data-step="1" type="button">Next</button><button class="line" data-close type="button">Close</button></div></dialog>
 
 <footer>
   <p class="name">Athena</p>
@@ -191,7 +211,7 @@
   "windows": { "url": "", "size": "" },
   "android": { "url": "", "size": "" }
 }</script>
-<script type="importmap">{"imports":{"./site/abilities.mjs":"./site/abilities.mjs?v=4bdaced0","./site/board.mjs":"./site/board.mjs?v=d1accb5b","./site/card.mjs":"./site/card.mjs?v=8f487181","./site/chess-pieces.mjs":"./site/chess-pieces.mjs?v=1dd96ea5","./site/chess-scene.mjs":"./site/chess-scene.mjs?v=f50f4a0a","./site/chess-source.mjs":"./site/chess-source.mjs?v=f50b69ce","./site/chess-worker.mjs":"./site/chess-worker.mjs?v=5ea1a0cc","./site/cover.mjs":"./site/cover.mjs?v=0e5b2e7d","./site/earth-now.mjs":"./site/earth-now.mjs?v=402557ca","./site/figures.mjs":"./site/figures.mjs?v=05f80509","./site/glow.mjs":"./site/glow.mjs?v=40decf61","./site/home.mjs":"./site/home.mjs?v=91ee2676","./site/journey.mjs":"./site/journey.mjs?v=488a0d86","./site/kindle.mjs":"./site/kindle.mjs?v=926181c9","./site/light-orb.mjs":"./site/light-orb.mjs?v=d5f3ae40","./site/night.mjs":"./site/night.mjs?v=a98e547a","./site/paper.mjs":"./site/paper.mjs?v=77e0853e","./site/shapes.mjs":"./site/shapes.mjs?v=795e4bc3","./site/solar-source.mjs":"./site/solar-source.mjs?v=b9ecc303","./site/stars.mjs":"./site/stars.mjs?v=e0d9b11a","./site/statue.mjs":"./site/statue.mjs?v=67bec69e","./site/voice.mjs":"./site/voice.mjs?v=580ef3fa"}}</script>
-<script type="module" src="./site/journey.mjs?v=488a0d86"></script>
+<script type="importmap">{"imports":{"./site/abilities.mjs":"./site/abilities.mjs?v=64a044ee","./site/board.mjs":"./site/board.mjs?v=d1accb5b","./site/card.mjs":"./site/card.mjs?v=8f487181","./site/chess-pieces.mjs":"./site/chess-pieces.mjs?v=1dd96ea5","./site/chess-scene.mjs":"./site/chess-scene.mjs?v=f50f4a0a","./site/chess-source.mjs":"./site/chess-source.mjs?v=f50b69ce","./site/chess-worker.mjs":"./site/chess-worker.mjs?v=5ea1a0cc","./site/cover.mjs":"./site/cover.mjs?v=0e5b2e7d","./site/earth-now.mjs":"./site/earth-now.mjs?v=402557ca","./site/figures.mjs":"./site/figures.mjs?v=710a8eed","./site/glow.mjs":"./site/glow.mjs?v=40decf61","./site/home.mjs":"./site/home.mjs?v=91ee2676","./site/journey.mjs":"./site/journey.mjs?v=aa3c9dd2","./site/kindle.mjs":"./site/kindle.mjs?v=926181c9","./site/light-orb.mjs":"./site/light-orb.mjs?v=d5f3ae40","./site/month.mjs":"./site/month.mjs?v=fcfc2e80","./site/night.mjs":"./site/night.mjs?v=a98e547a","./site/paper.mjs":"./site/paper.mjs?v=77e0853e","./site/shapes.mjs":"./site/shapes.mjs?v=23e807f0","./site/shots.mjs":"./site/shots.mjs?v=440473e7","./site/solar-source.mjs":"./site/solar-source.mjs?v=b9ecc303","./site/stars.mjs":"./site/stars.mjs?v=7ebcf80e","./site/statue.mjs":"./site/statue.mjs?v=67bec69e","./site/voice.mjs":"./site/voice.mjs?v=580ef3fa"}}</script>
+<script type="module" src="./site/journey.mjs?v=aa3c9dd2"></script>
 </body>
 </html>

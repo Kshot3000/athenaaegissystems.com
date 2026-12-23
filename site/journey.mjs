@@ -12,7 +12,9 @@ import { ORB, createOrb } from "./light-orb.mjs";
 import { createNight } from "./night.mjs";
 import { strongCard } from "./card.mjs";
 import { STATUE, gestureOf, headPose, statuePlace, statuePose } from "./statue.mjs";
-import { drift, earth, halo, herself, knight, orbits, shield } from "./shapes.mjs";
+import { drift, earth, halo, herself, knight, month, orbits, shield } from "./shapes.mjs";
+import { PLACES, POSTS, SOURCES, STORIES, dayName, ringOf } from "./month.mjs";
+import { createShots } from "./shots.mjs";
 import { createSpace, picture, pixels } from "./stars.mjs";
 import { ago, countryAt, dayAt, happening, readCountries, spotOf, sunOver } from "./earth-now.mjs";
 import { createVoice } from "./voice.mjs";
@@ -26,6 +28,7 @@ const make = (tag, text = "", kind = "") => { const node = document.createElemen
 
 const LINES = {
   arrive: { id: "hello", words: "I am Athena. I live on your own device, and I answer to you. Scroll, and I will show you my world." },
+  month: { id: "month", words: "Ask me what people are saying about anything. Every light here is one public post, and the gold ring is today." },
   world: { id: "world", words: "This is Earth, as the sun is lighting it at this moment. Ask me what is going on in the world, and I will take you to each place." },
   planets: { id: "sky", words: "Here are the planets, where they really stand tonight." },
   chess: { id: "chess", words: "Shall we play? You have the white pieces. Take your time." },
@@ -76,6 +79,22 @@ for (const { id, name } of GROUPS) { const b = make("button", name); b.type = "b
 showGroup("world");
 const home = createHome({ box: $("home"), under: document.querySelector(".under"), touch: $("touch"), open(group, ability) { showGroup(group, ability); $("explore").scrollIntoView({ behavior: still.matches ? "auto" : "smooth" }); } });
 
+createShots();
+
+// --- Last 30 days: a tunnel through one real month ----------------------------
+const tunnel = { yaw: 0, pitch: 0, zoom: 1, focus: [0, 0, 0], chosen: -1, pins: [], days: [] }, told = $("month-card");
+$("month-key").append(...SOURCES.map(([name, color], i) => { const row = make("li", `${name} `), n = make("b", String(POSTS.filter(post => post[0] === i).length)); row.style.setProperty("--dot", color); row.append(n); return row; }));
+function tellStory(index) {
+  tunnel.chosen = index < 0 ? -1 : index % STORIES.length; const story = STORIES[tunnel.chosen]; told.hidden = !story; $("month-start").hidden = Boolean(story);
+  tunnel.pins.forEach((pin, i) => pin.classList.toggle("lit", i === tunnel.chosen)); if (!story) { $("month-start").firstElementChild.focus({ preventScroll: true }); return; }
+  const [words, note] = told.querySelectorAll("p"), source = make("a", "Source"); source.href = story.link;
+  told.querySelector("h3").textContent = story.title; words.textContent = story.words; note.textContent = `${story.note} ${tunnel.chosen + 1} of ${STORIES.length}. `; note.append(source);
+}
+for (const [i, story] of STORIES.entries()) { const pin = make("button", "", "pin mark tale"); pin.type = "button"; pin.style.setProperty("--dot", SOURCES[POSTS[story.post][0]][1]); pin.setAttribute("aria-label", story.title); pin.addEventListener("click", () => tellStory(i)); document.body.append(pin); tunnel.pins.push(pin); }
+for (const age of [0, 7, 14, 21, 28]) { const label = make("span", age ? dayName(age) : "Today", age ? "pin day" : "pin day now"); label.setAttribute("aria-hidden", "true"); document.body.append(label); tunnel.days.push({ age, label }); }
+$("month-start").addEventListener("click", () => tellStory(0));
+for (const b of told.querySelectorAll("[data-go]")) b.addEventListener("click", () => { const by = Number(b.dataset.go); tellStory(by ? (tunnel.chosen + by + STORIES.length) % STORIES.length : -1); });
+
 // --- Earth -------------------------------------------------------------------
 const globe = { lat: 18, lon: 0, toLat: null, toLon: null, spin: 0, held: false }, card = $("world-card");
 let stops = [], stop = 0, countries = null, saved = null;
@@ -115,6 +134,7 @@ function draggable(node, { move, tap, hold = () => {} }) {
   node.addEventListener("pointermove", e => { if (!from) return; const dx = e.clientX - from.x, dy = e.clientY - from.y; from = { x: e.clientX, y: e.clientY }; far += Math.abs(dx) + Math.abs(dy); if (far > 6) move(dx, dy); });
   for (const kind of ["pointerup", "pointercancel"]) node.addEventListener(kind, e => { if (!from) return; from = null; hold(false); if (kind === "pointerup" && far <= 6) tap?.(e.clientX, e.clientY); });
 }
+draggable($("tunnel"), { move(dx, dy) { tunnel.yaw = clamp(tunnel.yaw + dx * .003, -.7, .7); tunnel.pitch = clamp(tunnel.pitch + dy * .003, -.5, .5); } });
 draggable($("globe"), {
   hold(on) { globe.held = on; if (on) { globe.toLat = globe.toLon = null; globe.spin = 0; } },
   move(dx, dy) { const k = 57 / globeSpot.scale; globe.spin = -dx * k; globe.lon -= dx * k; globe.lat = clamp(globe.lat + dy * k, -75, 75); },
@@ -180,9 +200,10 @@ $("chess-start").addEventListener("click", async () => {
 // --- Where the page is -------------------------------------------------------
 let where = 0, width = 1, height = 1, unit = 16, globeSpot = { x: 0, y: 0, scale: 1 };
 const rest = { x: 0, y: 0, across: 100 }, seat = { x: 0, y: 0, across: 40 };   // the orb: on her home screen, and among the tabs
-function measure() {
+/** `glide`: a stage that only made room for a card moves its shape there gently. */
+function measure(glide = false) {
   width = innerWidth; height = innerHeight; unit = parseFloat(getComputedStyle(document.body).fontSize);
-  for (const s of scenes) { const a = s.hold.getBoundingClientRect(), b = s.stage.getBoundingClientRect(); s.box = { x: b.left, y: b.top - a.top, width: b.width, height: b.height }; }
+  for (const s of scenes) { const a = s.hold.getBoundingClientRect(), b = s.stage.getBoundingClientRect(); s.goal = { x: b.left, y: b.top - a.top, width: b.width, height: b.height }; if (!glide || !s.box) s.box = { ...s.goal }; }
   const middle = $("home").getBoundingClientRect(), hold = scenes[0].hold.getBoundingClientRect(), at = home.arrange(), dock = document.querySelector(".seat").getBoundingClientRect();
   Object.assign(rest, { x: middle.left + at.x, y: middle.top - hold.top + at.y, across: at.across });
   Object.assign(seat, { x: dock.left + dock.width / 2, y: dock.top + dock.height / 2, across: dock.width * .86 });
@@ -195,7 +216,8 @@ function locate() {
 addEventListener("scroll", locate, { passive: true });
 const again = () => { measure(); locate(); }, watch = new ResizeObserver(again);
 watch.observe(root); watch.observe(document.querySelector(".rail")); addEventListener("resize", again);   // the bar too: a phone settles its width late, and says nothing
-void document.fonts.ready.then(measure);   // the letters move the tabs a little
+const room = new ResizeObserver(() => measure(true)); for (const s of scenes) room.observe(s.stage);
+void document.fonts.ready.then(() => measure());   // the letters move the tabs a little
 
 async function begin() {
   measure(); locate();
@@ -228,6 +250,7 @@ async function begin() {
       }
       case "meet": return hers({ top: phone ? 62 : 30, foot: phone ? height - box.y - box.height - 40 : 0 });
       case "explore": return { ...thing(null, 0, 0, 0), shown: .2 };   // there are words here, so her stars only rest
+      case "month": return thing(shapes.month, least * (phone ? .30 : .285) * tunnel.zoom, tunnel.yaw + .13 * Math.sin(t * .17) + swing.x * .12, tunnel.pitch + .08 * Math.sin(t * .23) + swing.y * .08, { focus: tunnel.focus, size: 2.1, wall: phone ? undefined : box.x - unit * .5 });
       case "world": return thing(shapes.earth, least * (phone ? .47 : .46), 0, 0, { turn: globeTurn(), solid: 1, deep: 0, size: 1.9 });
       case "planets": { const scale = Math.min(box.width * .52, box.height * .78) * sky.zoom, turn = turned(sky.yaw, sky.pitch); return thing(shapes.orbits, scale, 0, 0, { turn, focus: sky.focus, deep: .12 / Math.max(1, sky.zoom), size: 1.9 }); }
       case "chess": return thing(board ? null : shapes.knight, least * .82, .5 * Math.sin(t * .35) - .35, .06, {});
@@ -250,6 +273,7 @@ async function begin() {
     const calm = still.matches, moved = calm ? 0 : passed; seconds += moved;
     if (formed < 1) formed = Math.min(1, formed + Math.min(.05, passed) / GATHER * (where > .05 ? 5 : 1));
     for (const k of ["x", "y"]) swing[k] = mix(swing[k], calm ? 0 : swing[`to${k.toUpperCase()}`], 1 - Math.exp(-passed * 3));
+    for (const s of scenes) for (const k in s.goal) s.box[k] = calm || Math.abs(s.box[k] - s.goal[k]) < .3 ? s.goal[k] : mix(s.box[k], s.goal[k], 1 - Math.exp(-passed * 4));
     const heard = voice.level(); space.hear(heard, passed); loud = mix(loud, heard, 1 - Math.exp(-passed * 12));
 
     let from = Math.min(scenes.length - 1, Math.floor(where + 1e-4)), t = clamp(where - from); const next = Math.min(scenes.length - 1, from + 1);
@@ -262,6 +286,8 @@ async function begin() {
     if (globe.toLon !== null) { const ease = calm ? 1 : 1 - Math.exp(-passed * 2.6), way = ((globe.toLon - globe.lon) % 360 + 540) % 360 - 180; globe.lon += way * ease; globe.lat += (globe.toLat - globe.lat) * ease; }
     else if (!globe.held) { globe.spin *= Math.exp(-passed * 2.4); globe.lon += globe.spin + moved * 1.6; }
     { const target = sky.bodies.find(b => b.id === sky.chosen), ease = calm ? 1 : 1 - Math.exp(-passed * 2.4); sky.zoom = Math.exp(mix(Math.log(sky.zoom), Math.log(sky.toZoom), ease)); sky.focus = sky.focus.map((n, k) => mix(n, target?.at[k] ?? 0, calm ? 1 : 1 - Math.exp(-passed * 4))); if (!target) sky.yaw += moved * .012; }
+
+    { const story = PLACES[STORIES[tunnel.chosen]?.post], aim = story ? [story[0], story[1], story[2] - 1] : [0, 0, 0], ease = calm ? 1 : 1 - Math.exp(-passed * 1.9); tunnel.focus = tunnel.focus.map((n, k) => mix(n, aim[k], ease)); tunnel.zoom = mix(tunnel.zoom, story ? 1.7 : 1, ease); if (story) { tunnel.yaw *= 1 - ease * .3; tunnel.pitch *= 1 - ease * .3; } }
 
     const a = pose(from), b = next === from ? a : pose(next), sharpness = Math.min(small ? 1.75 : 1.6, devicePixelRatio || 1) * quality;
     const k = soft(t);
@@ -327,6 +353,9 @@ async function begin() {
 
     // Buttons that ride on the drawing.
     for (const s of stops) { const v = project(world ?? globeSpot, spotOf(s.lat, s.lon)), on = seeWorld > .97 && v.z > .1; show(s.pin, on); if (on) s.pin.style.transform = `translate3d(${v.x.toFixed(1)}px,${v.y.toFixed(1)}px,0)`; }
+    const im = at("month"), seeMonth = show_(im), inside = seeMonth > .97 ? { ...pose(im), edge: scenes[im].box.x } : null;
+    tunnel.pins.forEach((pin, i) => { const v = inside && project(inside, PLACES[STORIES[i].post]), on = Boolean(v) && v.z < 1.2 && v.near > .5 && v.x > inside.edge; show(pin, on); if (on) pin.style.transform = `translate3d(${v.x.toFixed(1)}px,${v.y.toFixed(1)}px,0)`; });
+    for (const { age, label } of tunnel.days) { const { z, r } = ringOf(age), v = inside && project(inside, [0, -r, z]), on = Boolean(v) && !narrow.matches && v.z < 1.2 && v.near > .7 && v.y < height - 30 && v.x > inside.edge + 40; show(label, on); if (on) label.style.transform = `translate3d(${v.x.toFixed(1)}px,${v.y.toFixed(1)}px,0) translateX(-50%)`; }
     const named = [];
     for (const body of sky.bodies.slice().reverse()) {   // a name that would cover another stays off
       const spot = from === ip ? a : b, p = project(spot, body.at), clear = !named.some(n => Math.abs(n.x - p.x) < 62 && Math.abs(n.y - p.y) < 26), on = seeSky > .97 && !sky.chosen && clear;
@@ -348,6 +377,7 @@ async function begin() {
   const pause = () => new Promise(done => setTimeout(done, 60)), size = small ? "-small" : "";
   shapes.knight = space.shape(knight(count)); await pause();
   shapes.shield = space.shape(shield(count)); await pause();
+  shapes.month = space.shape(month(count)); await pause();
   await Promise.allSettled([
     (async () => {
       const [day, night, land] = await Promise.all([picture(`./assets/earth/day${size}.webp`), picture(`./assets/earth/night${size}.webp`), picture("./assets/earth/land.webp")]);

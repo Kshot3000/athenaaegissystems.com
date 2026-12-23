@@ -12,6 +12,7 @@ export const GROUPS = [
   { id: "world", name: "World", all: [
     can("now", "Right now", "Weather, news, sports and markets on one page.", "How is the weather today?", "now"),
     can("world", "World", "The whole planet, live. She flies to each place and tells you what happened there.", "What’s going on in the world?", "world"),
+    can("pulse", "Last 30 days", "What people have been saying about anything, from eight public places, as a tunnel through time.", "What are people saying about the James Webb telescope?", "pulse"),
     can("map", "Maps", "Find a street or a pharmacy, also without internet once the map is on your device.", "Where is the nearest pharmacy?", "map"),
     can("sky", "Night sky", "The stars over you tonight, with the Greek story behind each constellation.", "Show me Orion", "sky"),
     can("solar", "Solar system", "Fly from planet to planet, each where it really is.", "Open the solar system", "solar"),
