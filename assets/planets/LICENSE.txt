@@ -29,6 +29,9 @@ Sources: "Mercury Realistic 8K" by Shady Tex
 Solar System Scope: https://www.solarsystemscope.com/textures/
 CC BY 4.0: https://creativecommons.org/licenses/by/4.0/
 
+moon.webp is the Athena app's own picture of the Moon (ui/vendor/planets), from
+the source named above: NASA Scientific Visualization Studio, public domain.
+
 Changes: the package resized and converted the pictures. Parts of io, europa,
 ganymede, callisto and pluto that no spacecraft has photographed well were
 filled in there by an image model. While drawing, Athena blends uranus and
