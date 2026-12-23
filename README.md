@@ -38,6 +38,7 @@ in the middle, no Greek-key rings, and nothing moving behind words.
 | `site/month.mjs`, `site/shots.mjs` | The real month behind "Last 30 days", which lies among the stars as a tunnel of rings, streams and glass orbs, and the large pictures of the app that open from a scene |
 | `site/earth-now.mjs` | Sun position, how far the Earth has turned under the stars, countries, and the live USGS and NASA feeds |
 | `assets/sky`, `tools/sky.py` | The night sky behind the Earth, here and in the white paper: the 5,044 stars a person can see without a telescope, and the Milky Way from ESA Gaia's star counts. Both come from the app, and the tool packs the app's star list into `stars.bin` |
+| `site/first-light.mjs` | The opening: the orb comes up and lights the stars. From the app |
 | `site/sky-hour.mjs`, `site/sky-math.mjs`, `vendor/sky/zones.mjs` | The sky over Olympus at the visitor's own time of day, with tonight's Moon. From the app; the sums are cut to the Sun and the Moon |
 | `site/voice.mjs` | Her recorded lines, off until asked for |
 | `whitepaper.html`, `paper.css`, `site/cover.mjs`, `site/paper.mjs`, `site/figures.mjs` | The white paper at `/whitepaper`: its look, its opening, and its moving figures |
