@@ -33,7 +33,7 @@ export const GROUPS = [
     can("translate", "Translator", "Two people, two languages, and Athena between them.", "I need to talk to someone who speaks Spanish", "translate"),
   ] },
   { id: "play", name: "Play", all: [
-    can("chess", "Chess", "A marble and obsidian board, and an opponent who talks about the game.", "Let’s play chess", "chess"),
+    can("chess", "Chess", "A marble and lapis board, and an opponent who talks about the game.", "Let’s play chess", "chess"),
     can("music", "Music", "Your songs, drawn in light across the whole screen.", "Play some music", "music"),
     can("water", "Living water", "Touch the water, slow down and breathe with her.", "Breathe with me", "water"),
     can("physics", "Physics playground", "Drop, push and swing things, and see why they move.", "Open the physics playground", "physics"),
