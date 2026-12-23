@@ -1,6 +1,6 @@
 /** Drives the real page in Chromium: the drawing, the globe, chess, phone width and the plain fallback. */
 import { createServer } from "node:http";
-import { readFile } from "node:fs/promises";
+import { readFile, readdir } from "node:fs/promises";
 import { extname, join, normalize } from "node:path";
 import { createRequire } from "node:module";
 import { execSync } from "node:child_process";
@@ -109,7 +109,13 @@ const checks = {
   async voice() {
     const { context, page, wrong } = await visit({ viewport: { width: 800, height: 600 } });
     await page.click("#hear"); await page.locator("#caption").getByText("I am Athena").waitFor(); await page.click("#hear");
-    await page.waitForFunction(() => document.getElementById("caption").textContent === ""); assert.deepEqual(wrong, []); await context.close();
+    await page.waitForFunction(() => document.getElementById("caption").textContent === ""); assert.deepEqual(wrong, []);
+    // Every recording is speech at the same loudness. One was once nearly full-volume noise.
+    for (const file of (await readdir(join(root, "assets/voice"))).filter(name => name.endsWith(".mp3"))) {
+      const loud = await page.evaluate(async file => { const tape = (await new OfflineAudioContext(1, 1, 24000).decodeAudioData(await (await fetch(`./assets/voice/${file}`)).arrayBuffer())).getChannelData(0); return Math.sqrt(tape.reduce((sum, v) => sum + v * v, 0) / tape.length); }, file);
+      assert.ok(loud > .05 && loud < .2, `${file} is not speech: loudness ${loud.toFixed(2)}`);
+    }
+    await context.close();
   },
 };
 const names = process.argv.slice(2).length ? process.argv.slice(2) : Object.keys(checks);
