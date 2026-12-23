@@ -5,8 +5,12 @@ import { PIECES, STRENGTHS, afterMine, bookMove, captured, ending, newGame, read
 export async function createBoard({ canvas, words, status, form, back, fresh, level: levels, phone, motion, voice }) {
   let game = newGame(), chosen = null, thinking = false, turn = 0, helper = null, asks = 0, level = "easy";
   levels.replaceChildren(...STRENGTHS.map(s => new Option(s.name, s.id, false, s.id === level)));
-  const scene = await createChessScene(canvas, { phone, onSquare: tap });
-  scene.setPanels({ left: 0, right: 0, top: 0, bottom: 0 });
+  // With a mouse a piece can also be carried. A finger scrolls the page, so there it is a tap.
+  const mouse = matchMedia("(hover: hover) and (pointer: fine)").matches, side = phone ? 12 : 24;
+  if (mouse) form.querySelector("label").textContent = "Drag a piece, or type a move";
+  const mayLift = square => mouse && !thinking && !scene.busy && !game.isGameOver() && game.get(square)?.color === "w" && game.moves({ square }).length > 0;
+  const scene = await createChessScene(canvas, { phone, onSquare: tap, mayLift, onLift(square) { chosen = square; lights(); }, onDrop });
+  scene.setPanels({ left: side, right: side, top: side, bottom: side });
   const spots = () => game.board().flat().filter(Boolean).map(({ square, type, color }) => ({ square, type, color }));
   const say = text => { words.textContent = text; };
 
@@ -61,6 +65,12 @@ export async function createBoard({ canvas, words, status, form, back, fresh, le
     chosen = mine && mine !== chosen ? mine : null;
     if (chosen && !game.moves({ square: chosen }).length) { say(`Your ${PIECES[game.get(chosen).type]} on ${chosen} has nowhere to go just now.`); chosen = null; }
     lights();
+  }
+  /** A piece was let go over a square; true when that is a move. */
+  function onDrop(from, to) {
+    const move = game.moves({ square: from, verbose: true }).find(m => m.to === to && (!m.promotion || m.promotion === "q"));
+    if (move) void play(move); else { chosen = null; lights(); }
+    return Boolean(move);
   }
   function lay(text) { turn++; thinking = false; chosen = null; scene.think(false); scene.set(spots(), captured(game)); lights(); render(); say(text); }
   form.addEventListener("submit", event => {
