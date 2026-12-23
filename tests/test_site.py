@@ -5,9 +5,12 @@ import re
 import unittest
 from html.parser import HTMLParser
 from pathlib import Path
+import sys
 
 ROOT = Path(__file__).resolve().parents[1]
 PAGES = sorted(ROOT.glob("*.html"))
+sys.path.insert(0, str(ROOT / "tools"))
+import stamp  # noqa: E402
 
 
 class Page(HTMLParser):
@@ -36,7 +39,7 @@ class SiteTest(unittest.TestCase):
                 if re.match(r"(https?:|mailto:)", link):
                     continue
                 file, _, anchor = link.partition("#")
-                target = path.name if not file else file.removeprefix("./").lstrip("/") or "index.html"
+                target = path.name if not file else re.sub(r"\?v=\w+$", "", file).removeprefix("./").lstrip("/") or "index.html"
                 if "." not in target:   # GitHub Pages serves whitepaper.html as /whitepaper
                     target += ".html"
                 with self.subTest(page=path.name, link=link):
@@ -57,7 +60,7 @@ class SiteTest(unittest.TestCase):
             code = path.read_text(encoding="utf-8")
             for name in re.findall(r"""["'`](\./assets/[^"'`$]+)["'`]""", code):
                 with self.subTest(file=path.name, name=name):
-                    self.assertTrue((ROOT / name).is_file())
+                    self.assertTrue((ROOT / name).exists())
             for name in re.findall(r"""(?:from|import\() ?["'](\.[^"']+)["']""", code):
                 with self.subTest(file=path.name, name=name):
                     self.assertTrue((path.parent / name).resolve().is_file())
@@ -72,10 +75,15 @@ class SiteTest(unittest.TestCase):
         # The page says "Not out yet" by itself; only an address changes that.
         self.assertEqual(text.count('class="soon">Not out yet<'), len(release))
 
+    def test_every_script_and_style_carries_its_version(self):
+        for name in stamp.PAGES:
+            page = (ROOT / name).read_text(encoding="utf-8")
+            self.assertEqual(page, stamp.stamped(page), f"{name}: run python3 tools/stamp.py")
+
     def test_the_white_paper_is_made_from_its_text(self):
         page, text = (ROOT / "whitepaper.html").read_text(encoding="utf-8"), (ROOT / "paper/athena-white-paper.md").read_text(encoding="utf-8")
         titles = [html.unescape(re.sub("<[^>]+>", "", t)) for t in re.findall(r"<h2 id=[^>]+>(.*?)</h2>", page)]
-        self.assertEqual(titles, re.findall(r"^## (.+)$", text, re.M))
+        self.assertEqual(titles, re.findall(r"^## (.+)$", text.replace("'", "’"), re.M))
         cited = {int(n) for group in re.findall(r"\[(\d+(?:, ?\d+)*)\](?!\()", text) for n in group.split(",")}
         self.assertEqual(cited, set(range(1, page.count('<li id="source-') + 1)))
         self.assertEqual(page.count('class="film"'), text.count("](video/"))

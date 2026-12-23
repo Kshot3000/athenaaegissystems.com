@@ -21,4 +21,4 @@ const fold = document.querySelector(".contents");
 fold.addEventListener("click", event => { if (event.target.closest("a")) fold.open = false; });
 
 // The moving figures. Each has its still underneath, for when they can't be drawn.
-if (document.querySelector(".film")) import("./figures.mjs").then(({ mountFilms }) => mountFilms(document, { orb: "./assets/olympus/orb.webp" })).catch(error => console.warn("The figures could not start:", error));
+if (document.querySelector(".film")) import("./figures.mjs").then(({ mountFilms }) => mountFilms(document, { orb: "./assets/olympus/orb.webp", earth: "./assets/earth/" })).catch(error => console.warn("The figures could not start:", error));

@@ -16,7 +16,7 @@ html,body{background:none!important}body{font-size:10.6pt}body::before,body::aft
 .title h1{font-size:58pt!important}.title h1 span{font-size:21pt!important;margin-top:4mm!important;max-width:none!important}.title .lead{font-size:12.5pt!important;max-width:118mm!important}.kind{font-size:12pt}.title .small{font-size:9.5pt}
 .contents{display:block!important;border:0!important;break-after:page}.contents::details-content{content-visibility:visible}
 .contents summary{list-style:none;padding:0 0 7mm!important;font:500 25pt Cinzel,serif!important;color:var(--ink)}.contents summary::after,.contents summary::-webkit-details-marker{display:none!important}
-.contents nav{display:grid!important;padding:0!important}.contents nav a{display:flex;gap:4mm;align-items:baseline;padding:2.75mm 0!important;border-top:1px solid var(--line);font-size:12pt;color:var(--ink)!important;text-decoration:none}.contents nav a::after{content:attr(data-page);margin-left:auto;color:var(--gold);font-weight:600}
+.contents nav{display:grid!important;padding:0!important}.contents nav a{display:flex;gap:4mm;align-items:baseline;padding:2.4mm 0!important;border-top:1px solid var(--line);font-size:12pt;color:var(--ink)!important;text-decoration:none}.contents nav a::after{content:attr(data-page);margin-left:auto;color:var(--gold);font-weight:600}
 article{padding:0!important;font-size:10.6pt!important;line-height:1.62!important}
 article h2{font-size:21pt!important;margin:0 0 5mm!important;break-after:avoid}article h3{font-size:12.6pt!important;break-after:avoid}
 article .stars{margin:13mm 0 3mm -2mm!important;break-after:avoid;break-inside:avoid}

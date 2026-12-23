@@ -3,7 +3,7 @@
  * the tens of thousands that become each shape, her body, and the globes.
  * Places and sizes are CSS pixels. This file knows nothing about the page.
  */
-import { AIR, BODY, BODY_VERTEX, ECHO, HEAD, STATUE, createEcho, gatherStars, reliefMesh } from "./statue.mjs";
+import { AIR, BODY, BODY_VERTEX, ECHO, HEAD, STATUE, createEcho, drawRelief, gatherStars, reliefMesh } from "./statue.mjs";
 import { BLUR, BRIGHT, GLOW, SCREEN_VERTEX } from "./glow.mjs";
 
 const STAR_VERTEX = `#version 300 es
@@ -38,7 +38,7 @@ vec4 spot(vec4 home,int i,out float light,out vec3 lock_){
  lock.x+=side*(.042+.062*which)*pow(fall,.7)+sin(down*11.-time*(.8+.3*which)+strand*.35)*.012*sqrt(down)*(1.+.8*energy);
  lock.y-=(.12+.17*which)*fall-.010*sin(time*.4+strand)*fall;
  lock.z-=.05*fall;lock+=(vec3(luck.x,fract(luck.x*17.),fract(luck.x*41.))-.5)*vec3(.0024,.0024,.006);
- at=mix(headed(swayed(at,own),own),headed(lock,vec2(.505,mix(.09,.17,down))),hair);
+ at=mix(headed(swayed(at,own),skull(own)*(1.-throat(own))),headed(lock,1.-smoothstep(.138,.182,mix(.09,.17,down))),hair);
    light=mix(light,home.w*(1.+1.1*energy)*smoothstep(.34,.60,down)*(1.-smoothstep(.62,1.,down))*.7,hair);lock_=vec3(hair,which,mix(1.,.62,step(uv.y,.150)));
    // Once she is awake, stars fill her hair and crown. Fewer lie over her features, so she reads clearly.
    float still=(1.-hair)*wake;
@@ -153,7 +153,7 @@ export function pixels(image, width, height) {
 export async function createSpace(canvas, { count, detail = 1 }) {
   const gl = canvas.getContext("webgl2", { alpha: true, premultipliedAlpha: true, antialias: false, powerPreference: "high-performance" });
   if (!gl) return null;
-  const [painting, form, relief, fine] = await Promise.all(["launch", "surface", "depth", "face"].map(name => picture(`./assets/goddess/athena-${name}.webp`)));
+  const [painting, form, relief, fine] = await Promise.all(["launch", "surface", "relief", "face"].map(name => picture(`./assets/goddess/athena-${name}.webp`)));
   const body = build(gl, BODY_VERTEX, BODY), dust = build(gl, STAR_VERTEX, STAR);
   const [bright, blur, glow, air] = [BRIGHT, BLUR, GLOW, AIR].map(paint => build(gl, SCREEN_VERTEX, paint));
   const globe = build(gl, GLOBE_VERTEX, GLOBE);
@@ -260,7 +260,7 @@ export async function createSpace(canvas, { count, detail = 1 }) {
       gl.uniform3f(body.at("key"), -.24, .40, .885); gl.uniform3f(body.at("star"), (star.x - middle.x) / tall, (middle.y - star.y) / tall, .24);
       for (const [name, value] of Object.entries({ time: seconds, energy, swirl: 0, fault: 0, ward: 0, inward: 0, wake, glow: .85 + 2.2 * energy, voice: Math.min(1, voice), lids: face.lids, lifted: Math.max(...arms) })) gl.uniform1f(body.at(name), value);
       hold(body, { face, arms }, seconds); gl.uniform2f(body.at("gaze"), face.gaze.x, face.gaze.y);
-      gl.enable(gl.DEPTH_TEST); gl.depthMask(true); gl.drawElements(gl.TRIANGLES, mesh.cells.length, gl.UNSIGNED_SHORT, 0); gl.disable(gl.DEPTH_TEST);
+      drawRelief(gl, mesh); gl.disable(gl.DEPTH_TEST);
     },
     /** The stars, part of the way from one shape to another. */
     dust({ from, to, mixed, seconds, energy, tint, fade, share = 1, size, power = 1.5, face, arms, wake = 0 }) {

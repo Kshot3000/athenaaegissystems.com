@@ -19,6 +19,8 @@ from pathlib import Path
 
 from markdown_it import MarkdownIt
 
+import stamp
+
 ROOT = Path(__file__).resolve().parents[1]
 SOURCE = ROOT / "paper" / "athena-white-paper.md"
 PDF = "./assets/paper/athena-white-paper.pdf"
@@ -181,5 +183,5 @@ def page(markdown):
 
 if __name__ == "__main__":
     source = Path(sys.argv[1]) if len(sys.argv) > 1 else SOURCE
-    (ROOT / "whitepaper.html").write_text(page(source.read_text(encoding="utf-8")), encoding="utf-8")
+    (ROOT / "whitepaper.html").write_text(stamp.stamped(page(source.read_text(encoding="utf-8"))), encoding="utf-8")
     print("whitepaper.html")

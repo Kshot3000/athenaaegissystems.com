@@ -1,7 +1,7 @@
 // The animated figures of Athena's white paper. No dependencies.
 //
 //   <figure class="film" data-film="memory"><figcaption>…</figcaption></figure>
-//   mountFilms(document, { orb: "./assets/olympus/orb.webp" });
+//   mountFilms(document, { orb: "./assets/olympus/orb.webp", earth: "./assets/earth/" });
 //
 // It adds .film-stage (with the canvas) and .film-bar (the round .film-play
 // button and any .film-choice buttons) before the caption and hides the still
@@ -432,6 +432,139 @@ function proof(g) {
   else write(c, "A real cycle", tall ? 360 : 160, begin[1] + 126, { size: 23, align: "center", color: INK3, a });
 }
 
+// ---------------------------------------------------------------- 8. world
+// A real moment: 23 December 2026, 03:37 UTC. The marks are the 96 earthquakes
+// of magnitude 4.5 and up in the week before (USGS): longitude, latitude,
+// magnitude. Weather is from the airports' own reports (NOAA). Ground by day
+// and night: NASA Blue Marble and Black Marble. Clouds: NOAA, 22 December.
+
+const QUAKES = [[149,-7,4.5],[165,56,4.5],[-74,-39,4.5],[94,32,4.5],[142,39,4.5],[148,-7,4.5],[-67,-23,4.5],[48,32,4.5],[166,-12,4.5],[-179,-29,4.5],[71,36,4.5],[152,-6,4.5],[-92,14,4.5],[-93,14,4.5],[122,0,4.5],[-67,-24,4.5],[89,27,4.5],[-68,-23,4.5],[127,-6,4.5],[140,28,4.5],[39,38,4.5],[155,-8,4.5],[68,-1,4.6],[130,-5,4.6],[113,-9,4.6],[141,36,4.6],[57,28,4.6],[130,-5,4.6],[27,36,4.6],[96,17,4.6],[105,-7,4.6],[-180,-24,4.6],[164,60,4.6],[150,-6,4.6],[-79,4,4.7],[-173,-19,4.7],[146,-5,4.7],[-16,-44,4.7],[59,-31,4.7],[168,-18,4.7],[155,49,4.7],[-178,-16,4.7],[-4,37,4.8],[-92,0,4.8],[-77,20,4.8],[177,-21,4.8],[161,-10,4.8],[-26,-59,4.8],[120,-8,4.8],[-161,54,4.8],[155,48,4.8],[-74,-39,4.9],[160,52,4.9],[34,-11,4.9],[-175,-18,4.9],[126,1,4.9],[-100,-36,4.9],[-87,12,4.9],[58,-31,4.9],[-178,-18,4.9],[69,35,4.9],[148,-3,4.9],[166,-12,4.9],[164,59,4.9],[164,60,4.9],[127,9,4.9],[104,-6,5],[-66,-28,5],[-26,1,5],[-93,15,5],[26,-53,5],[154,48,5],[-30,40,5],[141,29,5.1],[-67,-23,5.1],[120,-8,5.1],[-172,-17,5.2],[-173,-18,5.2],[164,59,5.2],[164,59,5.2],[-101,-36,5.2],[44,39,5.3],[-92,14,5.3],[-18,65,5.4],[-28,46,5.4],[-94,15,5.4],[-175,52,5.5],[-92,14,5.5],[-27,1,5.5],[146,17,5.6],[130,-5,5.7],[178,52,5.7],[-23,-61,5.8],[44,39,5.8],[121,-9,5.9],[148,44,7.1]];
+const SUN = [125.6, -23.4];
+
+const GLOBE = `#version 300 es
+precision highp float; uniform sampler2D day, night, sky; uniform vec2 size, middle, look, sun; uniform float radius, seer, time; out vec4 paint;
+const float PI = 3.14159265;
+vec4 at(sampler2D map, vec2 uv, vec2 dx, vec2 dy) { return textureGrad(map, uv, dx, dy); }
+void main() {
+  vec2 p = (gl_FragCoord.xy - middle) / radius; float r = length(p);
+  float cosy = cos(look.y), siny = sin(look.y);
+  vec3 s = vec3(cos(sun.y) * sin(sun.x - look.x), sin(sun.y) * cosy - cos(sun.y) * siny * cos(sun.x - look.x), sin(sun.y) * siny + cos(sun.y) * cosy * cos(sun.x - look.x));
+  vec2 q = r > .9995 ? p / r * .9995 : p; vec3 n = vec3(q, sqrt(max(0., 1. - dot(q, q))));
+  float lat = asin(clamp(n.y * cosy + n.z * siny, -1., 1.)), lon = look.x + atan(n.x, n.z * cosy - n.y * siny);
+  vec2 uv = vec2(lon / (2. * PI) + .5, .5 - lat / PI), dx = dFdx(uv), dy = dFdy(uv); dx.x = fract(dx.x + .5) - .5; dy.x = fract(dy.x + .5) - .5;
+  vec3 ground = at(day, uv, dx, dy).rgb, lights = at(night, uv, dx, dy).rgb; vec2 air = at(sky, uv, dx, dy).rg;
+  float up = dot(n, s), lit = smoothstep(-.12, .2, up), cloud = smoothstep(.12, .8, air.r);
+  vec3 sunny = pow(ground, vec3(.88)) * (.42 + 1.2 * max(up, 0.)); sunny += vec3(1., .92, .78) * pow(max(dot(reflect(-s, n), vec3(0., 0., 1.)), 0.), 26.) * .4 * air.g * (1. - cloud);
+  sunny = mix(sunny, vec3(.96, .98, 1.) * (.34 + .8 * max(up, 0.)), cloud * .9);
+  float town = smoothstep(.03, .26, lights.r - .6 * lights.b); vec3 dark = lights * 1.25 + vec3(1., .76, .42) * town * 1.7; dark = mix(dark, vec3(.03, .06, .12), cloud * .65);
+  vec3 c = mix(dark, sunny, lit); float rim = pow(1. - n.z, 2.6); c += mix(vec3(.05, .12, .3), vec3(.3, .62, 1.), smoothstep(-.3, .5, up)) * rim * .95;
+  float inside = 1. - smoothstep(1. - 1.5 / radius, 1., r), halo = exp(-(max(r, 1.) - 1.) * 18.) * (.2 + .46 * smoothstep(-.6, .6, dot(normalize(vec3(p, .02)), s)));
+  vec4 full = vec4(c * inside + vec3(.3, .62, 1.) * halo * (1. - inside), max(inside, halo * (1. - inside)));
+  float wipe = smoothstep(-.04, .04, seer * 3.2 - 1.6 - p.x);
+  float g = pow(clamp(dot(c, vec3(.35, .5, .15)) * 1.5 + town * (1. - lit) * .5, 0., 1.), .72), grain = fract(sin(dot(floor(gl_FragCoord.xy / 2.) + floor(time * 14.), vec2(12.9898, 78.233))) * 43758.5453);
+  vec3 seen = vec3(.1, 1., .34) * (g * .95 + .05) * (.86 + .14 * sin(gl_FragCoord.y * 1.6)) + vec3(.02, .16, .06) * (grain - .35); seen += vec3(.35, 1., .5) * exp(-abs(seer * 3.2 - 1.6 - p.x) * 26.) * step(.001, seer) * step(seer, .999);
+  paint = mix(full, vec4(seen * inside + vec3(.1, .9, .3) * halo * .55 * (1. - inside), max(inside, halo * (1. - inside) * .55)), wipe * step(.0001, seer));
+}`;
+let globe = null;
+/** The Earth as a canvas, or null where WebGL 2 or the pictures are missing. */
+function earthPicture(maps, side, place) {
+  if (!maps || globe === false) return null;
+  if (!globe || globe.maps !== maps || globe.gl.isContextLost()) {
+    const canvas = globe?.canvas && !globe.gl.isContextLost() ? globe.canvas : document.createElement("canvas"), gl = canvas.getContext("webgl2", { alpha: true, premultipliedAlpha: true, antialias: false });
+    if (!gl) { globe = false; return null; }
+    const make = (kind, code) => { const part = gl.createShader(kind); gl.shaderSource(part, code); gl.compileShader(part); return part; }, program = gl.createProgram();
+    gl.attachShader(program, make(gl.VERTEX_SHADER, "#version 300 es\nvoid main() { vec2 p = vec2(gl_VertexID == 1 ? 3. : -1., gl_VertexID == 2 ? 3. : -1.); gl_Position = vec4(p, 0., 1.); }")); gl.attachShader(program, make(gl.FRAGMENT_SHADER, GLOBE)); gl.linkProgram(program);
+    if (!gl.getProgramParameter(program, gl.LINK_STATUS)) { globe = false; return null; }
+    gl.useProgram(program); gl.bindVertexArray(gl.createVertexArray());
+    ["day", "night", "sky"].forEach((name, i) => {
+      gl.activeTexture(gl.TEXTURE0 + i); gl.bindTexture(gl.TEXTURE_2D, gl.createTexture()); gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGB, gl.RGB, gl.UNSIGNED_BYTE, maps[name]); gl.generateMipmap(gl.TEXTURE_2D);
+      gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR_MIPMAP_LINEAR); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE); gl.uniform1i(gl.getUniformLocation(program, name), i);
+    });
+    globe = { maps, canvas, gl, at: name => gl.getUniformLocation(program, name) };
+  }
+  const { canvas, gl, at } = globe, rad = Math.PI / 180, [w, h] = side; if (canvas.width !== w || canvas.height !== h) { canvas.width = w; canvas.height = h; }
+  gl.viewport(0, 0, w, h); gl.uniform2f(at("size"), w, h); gl.uniform2f(at("middle"), place.x, h - place.y); gl.uniform1f(at("radius"), place.r); gl.uniform2f(at("look"), place.lon * rad, place.lat * rad); gl.uniform2f(at("sun"), SUN[0] * rad, SUN[1] * rad); gl.uniform1f(at("seer"), place.seer); gl.uniform1f(at("time"), place.t);
+  gl.clearColor(0, 0, 0, 0); gl.clear(gl.COLOR_BUFFER_BIT); gl.drawArrays(gl.TRIANGLES, 0, 3); return canvas;
+}
+const SIGHTS = [
+  [.7, 2.5, -73.8, 40.6, "New York, 5 °C", "Airport report, NOAA", 1],
+  [2.6, 4.2, -157.9, 21.3, "Honolulu, 26 °C", "Airport report, NOAA", 1],
+  [4.3, 6.6, 147.6, 44, "Magnitude 7.1", "East of Hokkaido, USGS", -1],
+];
+function world(g) {
+  const { c, t, tall, W, H, maps, rough } = g, fly = glide(part(t, 7, 8.8)) * (1 - glide(part(t, 12.6, 14.4))), seer = part(t, 11.9, 12.9);
+  const lon0 = mix(-62, -212, soft(part(t, -.6, 6.8))), rest = [mix(lon0, -220.3, soft(part(t, 6.4, 8.4))), mix(24, 35.7, soft(part(t, 6.4, 8.4)))];
+  const lon = rest[0] - 34 * soft(part(t, 12.4, 18.6)), lat = mix(rest[1], 20, soft(part(t, 12.4, 17)));
+  const small = tall ? [360, 352, 296] : [600, 375, 318], big = tall ? [360, 352, 700] : [800, 375, 800], [x, y, R] = small.map((v, i) => mix(v, big[i], fly));
+  const scale = c.getTransform().a * rough, picture = earthPicture(maps, [Math.round(W * scale), Math.round((tall ? 700 : H) * scale)], { x: x * scale, y: y * scale, r: R * scale, lon, lat, seer, t });
+  c.save(); if (tall) { c.beginPath(); c.rect(0, 0, W, 700); c.clip(); }
+  if (picture) c.drawImage(picture, 0, 0, W, tall ? 700 : H); else { const f = c.createRadialGradient(x - R * .3, y - R * .3, 0, x, y, R); f.addColorStop(0, "#3f8fe0"); f.addColorStop(1, "#071a3c"); c.fillStyle = f; c.beginPath(); c.arc(x, y, R, 0, TAU); c.fill(); }
+  const rad = Math.PI / 180, spot = (a, b) => { const d = (a - lon) * rad, u = b * rad, v = lat * rad; return [x + R * Math.cos(u) * Math.sin(d), y - R * (Math.cos(v) * Math.sin(u) - Math.sin(v) * Math.cos(u) * Math.cos(d)), Math.sin(v) * Math.sin(u) + Math.cos(v) * Math.cos(u) * Math.cos(d)]; };
+  QUAKES.forEach(([a, b, mag], i) => { const [px, py, near] = spot(a, b); if (near < .04) return; const size = (9 + 15 * (mag - 4.5) / 1.6) * (1 + .5 * fly); glow(c, px, py, size * (1 + .16 * Math.sin(t * 2.4 + i)), mag >= 5.5 ? "#ff9348" : GOLD, .95 * clamp(near * 5)); });
+  c.restore();
+  if (tall) { const f = c.createLinearGradient(0, 600, 0, 720); f.addColorStop(0, "rgba(6,14,32,0)"); f.addColorStop(1, "rgba(6,14,32,.96)"); c.fillStyle = f; c.fillRect(0, 600, W, 300); }
+  for (const [from, to, a, b, head, under, side] of SIGHTS) {
+    const show = during(t, from, to, .35); if (show <= 0) continue; const [px, py, near] = spot(a, b), k = show * clamp(near * 6);
+    const post = tall ? [360, 726] : [side > 0 ? 946 : 254, clamp(py - 20, 150, 600)], align = tall ? "center" : side > 0 ? "left" : "right";
+    line(c, [[px, py], tall ? [360, 706] : [post[0] - side * 14, post[1] - 8]], { color: "#cfe8ff", width: 1.6, a: .8 * k }); star(c, px, py, 17, LIGHT, k);
+    write(c, head, post[0], tall ? 760 : post[1], { size: 29, weight: 600, align, a: show }); write(c, under, post[0], (tall ? 760 : post[1]) + 36, { size: 22, align, color: INK2, a: show });
+  }
+  const card = during(t, 8.5, 12.1, .5), [tx, ty] = spot(139.7, 35.7);
+  if (card > 0) {
+    star(c, tx, ty, 26, "#ffffff", card); const box = tall ? [40, 596, 640, 270] : [56, 206, 440, 296], [bx, by, bw] = box; panel(c, ...box, { r: 26, a: card, fill: "rgba(10,23,48,.94)", line: "rgba(156,200,255,.45)" });
+    write(c, "Tokyo", bx + 30, by + 58, { size: 36, font: SERIF, weight: 500, a: card }); write(c, "Japan, 12:37 there", bx + bw - 30, by + 54, { size: 23, align: "right", color: INK2, a: card });
+    const rows = [["9 °C, a few clouds, light wind", "Airport report from 12:00, NOAA"], ["Magnitude 4.6, two days ago", "15 km south of Oarai, USGS"]];
+    rows.forEach(([what, where], i) => { const row = by + (tall ? 118 : 128) + i * (tall ? 80 : 92), k = card * soft(part(t, 8.9 + i * .35, 9.4 + i * .35)); glow(c, bx + 40, row - 8, 18, [LIGHT, GOLD][i], k); write(c, what, bx + 62, row, { size: tall ? 27 : 25, weight: 500, a: k }); write(c, where, bx + 62, row + 32, { size: 22, color: INK3, a: k }); });
+  }
+  const night = during(t, 12.6, 18.4, .5); write(c, "Night vision", tall ? 360 : 60, tall ? 760 : 120, { size: 32, font: SERIF, weight: 500, align: tall ? "center" : "left", color: "#8dffb0", a: night }); write(c, "A way of looking. It measures nothing.", tall ? 360 : 60, tall ? 800 : 160, { size: 23, align: tall ? "center" : "left", color: "#bfeccb", width: tall ? 600 : 250, a: night });
+  if (!tall) write(c, "23 December 2026, 03:37 UTC", 1140, 706, { size: 20, align: "right", color: INK3 });
+}
+
+// ---------------------------------------------------------------- 9. month
+// Real results for "James Webb telescope" on 23 December 2026, asked and ranked
+// the way the app does it: 142 public posts, each as source, days ago and the
+// attention it got from 0 to 100 (-1 where the source counts none).
+
+const POSTS = [[5,12,27],[2,14,25],[0,14,-1],[2,13,31],[0,11,-1],[0,14,-1],[2,6,81],[2,5,36],[1,2,33],[0,4,-1],[1,12,33],[1,3,18],[1,20,17],[1,14,26],[0,2,-1],[0,2,-1],[0,2,-1],[0,2,-1],[0,2,-1],[0,2,-1],[0,2,-1],[0,2,-1],[0,3,-1],[2,14,53],[2,14,28],[2,14,24],[0,7,-1],[2,2,12],[0,2,-1],[2,12,25],[0,13,-1],[0,12,-1],[0,13,-1],[0,13,-1],[0,13,-1],[0,14,-1],[0,14,-1],[0,14,-1],[2,2,8],[1,6,32],[1,22,35],[1,29,10],[1,7,33],[1,2,26],[1,12,35],[1,15,25],[1,21,29],[1,8,10],[0,3,-1],[4,6,-1],[0,5,-1],[0,5,-1],[0,5,-1],[0,5,-1],[1,8,29],[0,6,-1],[1,6,25],[1,8,20],[1,16,27],[2,13,33],[4,11,-1],[2,17,15],[3,7,-1],[1,3,16],[1,21,22],[1,26,21],[1,21,12],[1,13,10],[1,8,22],[1,29,17],[2,19,15],[0,20,-1],[0,26,-1],[1,5,16],[1,9,21],[1,29,12],[0,12,-1],[0,14,-1],[0,14,-1],[0,15,-1],[4,18,-1],[1,17,23],[1,27,16],[1,18,22],[1,14,16],[1,10,10],[1,23,26],[1,12,10],[1,28,20],[1,21,25],[1,24,26],[1,29,22],[2,18,18],[1,13,12],[1,19,18],[1,27,26],[1,14,12],[2,26,8],[1,6,-1],[1,16,-1],[3,8,-1],[1,22,21],[1,23,20],[3,10,-1],[3,13,-1],[3,21,-1],[3,14,-1],[3,14,-1],[2,20,8],[2,20,8],[3,25,8],[2,25,8],[2,26,8],[2,22,-1],[2,29,8],[1,25,-1],[1,26,-1],[3,27,-1],[0,1,-1],[0,1,-1],[3,28,-1],[0,2,-1],[0,2,-1],[0,2,-1],[0,2,-1],[0,2,-1],[0,5,-1],[0,5,-1],[0,5,-1],[0,6,-1],[4,9,-1],[0,10,-1],[0,10,-1],[0,10,-1],[3,7,15],[0,13,-1],[0,14,-1],[0,15,-1],[0,15,-1],[0,26,-1],[1,8,-1],[2,28,12]];
+const PLACES = [["Google News", "#dce8f0"], ["Dailymotion", "#c5e86b"], ["Lemmy", "#7ff0b2"], ["GitHub", "#62e5ff"], ["Podcasts", "#ffb3c7"], ["Hacker News", "#ff9d5c"]];
+const STOPS = [
+  [5.2, 2, 0, "A cosmic pair of eyes", "The telescope’s photo of the month", "Google News, 21 December"],
+  [8.6, 6, 2, "A dying star sheds its layers", "222 points and 19 comments", "Lemmy, 17 December"],
+  [12, 12, 5, "Moons of another solar system?", "Some headlines say found, others say maybe", "Hacker News, Lemmy, Google News"],
+];
+const HOLD = 3.4, DEEP = 150;
+const posts = (() => { const roll = dice(31); return POSTS.map(([from, age, heat]) => { const turn = -Math.PI / 2 + (from + .12 + .76 * roll()) * TAU / 6, far = 250 + 210 * roll(); return { from, age, heat, x: far * Math.cos(turn), y: far * Math.sin(turn) * .82, z: age * DEEP + (roll() - .5) * 60 }; }); })();
+const perDay = Array.from({ length: 30 }, (_, age) => POSTS.filter(post => post[1] === age).length);
+const heroes = STOPS.map(([, age, from]) => posts.filter(post => post.age === age && post.from === from).sort((a, b) => b.heat - a.heat)[0]);
+const dayName = age => { const d = new Date(Date.UTC(2026, 11, 23 - age)); return `${d.getUTCDate()} ${["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"][d.getUTCMonth()]}`; };
+function month(g) {
+  const { c, t, tall, W, H } = g, far = tall ? -985 : -940, eye = { x: 26 * Math.sin(t * .5), y: 18 * Math.cos(t * .4), z: far + 40 * Math.sin(t * .3) };
+  STOPS.forEach(([from], i) => { const k = glide(part(t, from - 1.1, from + .5)), hero = heroes[i]; eye.x = mix(eye.x, hero.x * .84, k); eye.y = mix(eye.y, hero.y * .84, k); eye.z = mix(eye.z, hero.z - 380, k); });
+  const home = glide(part(t, STOPS[2][0] + HOLD - .6, STOPS[2][0] + HOLD + 1)); eye.x *= 1 - home; eye.y *= 1 - home; eye.z = mix(eye.z, far, home);
+  const mx = tall ? 360 : 700, my = tall ? 296 : 300, lens = tall ? 620 : 700, see = (x, y, z) => { const d = z - eye.z; return d < 40 ? null : [mx + (x - eye.x) * lens / d, my + (y - eye.y) * lens / d, lens / d, d]; };
+  const now = STOPS.findIndex(([from]) => t >= from - .5 && t < from + HOLD - .7), today = now >= 0 ? STOPS[now][1] : -1;
+  for (let age = 29; age >= 0; age--) {
+    const mid = see(0, 0, age * DEEP); if (!mid) continue; const [x, y, s, d] = mid, week = age % 7 === 0, clear = clamp((d - 60) / 300) * clamp(1.25 - d / 5600), gold = age === 0 || age === today;
+    c.save(); c.globalAlpha *= clear * (gold ? .95 : week ? .5 : .1 + .025 * Math.min(10, perDay[age])); c.strokeStyle = gold ? GOLD : LIGHT; c.lineWidth = gold ? 2.6 : week ? 1.7 : 1.1; c.beginPath(); c.ellipse(x, y, 520 * s, 430 * s, 0, 0, TAU); c.stroke(); c.restore();
+    if ((week || age === today) && s > .2 && s < 1.1) write(c, age ? dayName(age) : "Today", x, y + 430 * s + 26 * Math.min(1, s * 1.5) + 4, { size: Math.max(20, Math.min(26, 40 * s)), align: "center", color: gold ? "#ffe3a0" : INK2, a: clear * clamp((s - .2) * 9) });
+  }
+  [...posts].sort((a, b) => b.z - a.z).forEach(post => {
+    const at = see(post.x, post.y, post.z); if (!at) return; const [x, y, s, d] = at, hero = now >= 0 && heroes[now] === post, born = soft(part(t, .3 + post.age * .055, .9 + post.age * .055)); const size = (30 + .75 * Math.max(16, post.heat)) * s * 1.35, a = born * clamp((d - 60) / 460) * clamp(1.3 - d / 5200) * (hero ? 1 : now >= 0 ? .6 : .9) * (hero || post.from ? 1 : .72);
+    if (hero) star(c, x, y, clamp(size * .8, 28, 52), PLACES[post.from][1], a); else glow(c, x, y, Math.min(76, Math.max(5, size)), PLACES[post.from][1], a);
+  });
+  if (!tall) { const f = c.createLinearGradient(0, 0, 400, 0); f.addColorStop(0, "rgba(6,14,32,.94)"); f.addColorStop(.68, "rgba(6,14,32,.86)"); f.addColorStop(1, "rgba(6,14,32,0)"); c.fillStyle = f; c.fillRect(0, 0, 400, H); }
+  else { const f = c.createLinearGradient(0, 590, 0, 680); f.addColorStop(0, "rgba(6,14,32,0)"); f.addColorStop(1, "rgba(6,14,32,.94)"); c.fillStyle = f; c.fillRect(0, 590, W, H); }
+  // how much was found on each day
+  const left = tall ? 40 : 330, wide = tall ? 640 : 420, base = tall ? 868 : 712, each = wide / 30; perDay.forEach((n, age) => { const h = 6 + n * (tall ? 2.6 : 2.1), x = left + (29 - age) * each; round(c, x, base - h, each - 5, h, 3); c.fillStyle = age === today ? GOLD : rgba(LIGHT, .42); c.fill(); });
+  const start = during(t, .4, 4.5, .5) + during(t, 16.4, 18.4, .5);
+  if (tall) { write(c, "James Webb telescope", 360, 672, { size: 34, font: SERIF, weight: 500, align: "center", a: start }); write(c, "142 public posts in 30 days", 360, 716, { size: 26, align: "center", color: INK2, a: start }); write(c, "Each star is one post. The gold ring is today.", 360, 758, { size: 23, align: "center", color: INK3, a: start }); }
+  else { write(c, "James Webb telescope", 50, 84, { size: 34, font: SERIF, weight: 500, a: 1 }); write(c, "142 public posts in 30 days", 50, 122, { size: 24, color: INK2 }); PLACES.forEach(([name, color], i) => { const y = 196 + i * 42; glow(c, 62, y - 8, 17, color, 1); write(c, name, 86, y, { size: 23, color: INK2 }); write(c, String(POSTS.filter(post => post[0] === i).length), 270, y, { size: 23, weight: 600, align: "right" }); }); write(c, "Each star is one post. The gold ring is today.", 50, 486, { size: 23, color: INK3, width: 240 }); }
+  STOPS.forEach(([from, , , head, detail, where]) => {
+    const a = during(t, from, from + HOLD - .5, .4); if (a <= 0) return; const [x, y, w, h] = tall ? [40, 622, 640, 172] : [772, 430, 396, 226]; panel(c, x, y, w, h, { r: 24, a, fill: "rgba(10,23,48,.94)", line: "rgba(241,204,116,.6)" });
+    const tallHead = write(c, head, x + 28, y + 52, { size: tall ? 29 : 28, weight: 600, width: w - 56, a, lead: 1.2 }); write(c, detail, x + 28, y + 56 + tallHead, { size: 23, color: INK2, width: w - 56, a, lead: 1.25 }); write(c, where, x + 28, y + h - 24, { size: tall ? 21 : 20, color: GOLD, a });
+  });
+}
+
 // ---------------------------------------------------------------- the list
 
 /** seconds: one loop. still: the moment for a still picture. go: buttons that jump to a scene. */
@@ -442,40 +575,46 @@ export const FILMS = Object.freeze({
   yes: { draw: yes, seconds: 17.4, still: 3.55, go: [["Allow", 3.3], ["Undo", 8.2], ["Don’t allow", 12.9]] },
   door: { draw: door, seconds: 13, still: 6, go: [["Online", 0], ["Stay offline", 6.9]] },
   team: { draw: team, seconds: 18, still: 12.3 },
+  world: { draw: world, seconds: 19, still: 5.4, earth: true, go: [["Turn the Earth", 0], ["Fly to Tokyo", 6.9], ["Night vision", 11.8]] },
+  month: { draw: month, seconds: 18.4, still: 9.9, go: [["Whole month", 0], ["Talk me through it", 4.2]] },
   proof: { draw: proof, seconds: TRIAL * 2, still: 4.6, go: [["A change that helps", 0], ["One that only looks good", TRIAL]] },
 });
 export const SHAPES = Object.freeze({ wide: [1200, 750], tall: [720, 900] });
 
 /** Draws one moment of a film on a 2D context that is `width` pixels wide. */
-export function drawFilm(context, name, seconds, { tall = false, width = context.canvas.width, art = null } = {}) {
+export function drawFilm(context, name, seconds, { tall = false, width = context.canvas.width, art = null, maps = null, rough = 1 } = {}) {
   const film = FILMS[name], [W, H] = SHAPES[tall ? "tall" : "wide"], t = ((seconds % film.seconds) + film.seconds) % film.seconds;
   context.save(); context.setTransform(width / W, 0, 0, width / W, 0, 0); context.clearRect(0, 0, W, H); sky(context, W, H, seconds);
   context.globalAlpha = soft(part(t, 0, .5)) * (1 - soft(part(t, film.seconds - .5, film.seconds)));
-  film.draw({ c: context, t, tall, W, H, art }); context.restore();
+  film.draw({ c: context, t, tall, W, H, art, maps, rough }); context.restore();
 }
 
 const PLAY = '<svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M8 5.5v13l11-6.5z" fill="currentColor"/></svg>';
 const PAUSE = '<svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M7 5.5h3.6v13H7zM13.4 5.5H17v13h-3.6z" fill="currentColor"/></svg>';
 
 /** Turns every figure[data-film] under `root` into a live figure. */
-export async function mountFilms(root = document, { orb: address = "" } = {}) {
+export async function mountFilms(root = document, { orb: address = "", earth = "" } = {}) {
   const figures = [...root.querySelectorAll("[data-film]")].filter(node => FILMS[node.dataset.film]); if (!figures.length) return;
   const still = matchMedia("(prefers-reduced-motion: reduce)");
-  const art = address ? await new Promise(done => { const image = new Image(); image.onload = () => done(image); image.onerror = () => done(null); image.src = address; }) : null;
+  const picture = src => new Promise(done => { const image = new Image(); image.onload = () => done(image); image.onerror = () => done(null); image.src = src; });
+  const art = address ? await picture(address) : null; let maps = null, asked = false;
+  /** The Earth's pictures are large, so they come when their figure is near. */
+  const loadEarth = async tall => { if (asked || !earth) return; asked = true; const small = tall ? "-small" : "", [day, night, sky] = await Promise.all([picture(`${earth}day${small}.webp`), picture(`${earth}night${small}.webp`), picture(`${earth}sky-small.webp`)]); if (day && night && sky) maps = { day, night, sky }; };
   await Promise.all([`500 24px ${SANS}`, `600 24px ${SANS}`, `400 24px ${SANS}`, `500 30px ${SERIF}`, `600 30px ${SERIF}`].map(font => document.fonts.load(font).catch(() => null)));
   for (const figure of figures) {
     const name = figure.dataset.film, film = FILMS[name], stage = document.createElement("div"), canvas = document.createElement("canvas"), play = document.createElement("button"), bar = document.createElement("div");
-    const context = canvas.getContext?.("2d"), poster = figure.querySelector("img"); if (!context || !context.roundRect) continue;
+    const context = canvas.getContext?.("2d"), poster = figure.querySelector("img"); if (!context || !context.roundRect || (film.earth && !(earth && document.createElement("canvas").getContext("webgl2")))) continue;
     stage.className = "film-stage"; bar.className = "film-bar"; canvas.style.cssText = "display:block;width:100%"; canvas.setAttribute("role", "img"); canvas.setAttribute("aria-label", poster?.alt || figure.querySelector("figcaption")?.textContent || name);
     play.type = "button"; play.className = "film-play"; stage.append(canvas); bar.append(play); if (poster) { poster.hidden = true; poster.style.display = "none"; } figure.prepend(stage, bar);
-    let at = film.still, running = !still.matches, seen = false, last = 0, frame = 0, tall = false;
-    const paint = () => drawFilm(context, name, at, { tall, art });
+    let at = film.still, running = !still.matches, seen = false, last = 0, frame = 0, tall = false, rough = 1, slow = 0;
+    const paint = () => drawFilm(context, name, at, { tall, art, maps, rough });
     const size = () => { const wide = stage.clientWidth; if (!wide) return; tall = wide < 560; const [W, H] = SHAPES[tall ? "tall" : "wide"], sharp = Math.min(2, devicePixelRatio || 1); canvas.style.aspectRatio = `${W} / ${H}`; canvas.width = Math.round(wide * sharp); canvas.height = Math.round(wide * sharp * H / W); paint(); };
-    const step = now => { frame = 0; if (!running || !seen) { last = 0; return; } if (last) at += Math.min(.1, (now - last) / 1000); last = now; paint(); frame = requestAnimationFrame(step); };
+    const step = now => { frame = 0; if (!running || !seen) { last = 0; return; } if (last) { at += Math.min(.1, (now - last) / 1000); slow = film.earth && maps && now - last > 50 ? slow + 1 : 0; if (slow > 8 && rough > .3) { rough *= .6; slow = 0; } } last = now; paint(); frame = requestAnimationFrame(step); };
     const start = () => { if (!frame && running && seen) frame = requestAnimationFrame(step); };
     const show = () => { play.innerHTML = running ? PAUSE : PLAY; play.setAttribute("aria-label", running ? "Pause the animation" : "Play the animation"); };
     play.addEventListener("click", () => { running = !running; show(); start(); });
     for (const [label, moment] of film.go || []) { const button = document.createElement("button"); button.type = "button"; button.className = "film-choice"; button.textContent = label; button.addEventListener("click", () => { at = moment + (moment ? 0 : .5); running = true; show(); start(); }); bar.append(button); }
+    if (film.earth) { const near = new IntersectionObserver(([entry]) => { if (entry.isIntersecting) { near.disconnect(); loadEarth(tall).then(paint); } }, { rootMargin: "900px" }); near.observe(stage); }
     let first = true;
     new IntersectionObserver(([entry]) => { seen = entry.isIntersecting; if (seen && first && running) { first = false; at = 0; } start(); }, { threshold: .25 }).observe(stage);
     new ResizeObserver(size).observe(stage); still.addEventListener("change", () => { running = !still.matches; if (!running) { at = film.still; paint(); } show(); start(); }); show(); size();
