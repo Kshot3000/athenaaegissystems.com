@@ -3,17 +3,17 @@
  * the tens of thousands that become each shape, her body, and the globes.
  * Places and sizes are CSS pixels. This file knows nothing about the page.
  */
-import { AIR, BODY, BODY_VERTEX, ECHO, HEAD, STATUE, createEcho, drawRelief, gatherStars, reliefMesh } from "./statue.mjs";
+import { AIR, BODY, BODY_VERTEX, ECHO, HEAD, STATUE, createEcho, drawRelief, gatherStars, groundOf, reliefMesh } from "./statue.mjs";
 import { BLUR, BRIGHT, GLOW, SCREEN_VERTEX } from "./glow.mjs";
 
 const STAR_VERTEX = `#version 300 es
 in vec4 here,there,luck;in vec3 hueHere,hueThere;
 uniform mat3 turn[2];uniform vec4 place[2],kind[2];uniform vec3 focus[2],tint;uniform vec2 screen,fade,wall;uniform sampler2D echo;
-uniform float mixed,time,size,energy,power,wake;
+uniform float mixed,time,size,energy,power,wake,kept;
 out vec3 color;${HEAD}
 // place: centre x, y, scale, how much depth shows. kind: is it her, how brightly
 // it is shown, radius of a solid globe, float.
-// lock_ is her hair: how much of a star is in it, and which strand.
+// lock_ is her hair: how much of a star is in it, and which strand, and then how large the star is.
 vec4 spot(vec4 home,int i,out float light,out vec3 lock_){
  vec3 at=home.xyz;light=home.w;lock_=vec3(0.,0.,1.);
  float phase=luck.x*6.2832;
@@ -26,11 +26,11 @@ vec4 spot(vec4 home,int i,out float light,out vec3 lock_){
    vec3 away=normalize(vec3(at.xy*vec2(1.,.25),.12+at.z));
    at+=vec3(sin(time*.7+phase),cos(time*.6+phase*1.7),sin(time*.5+phase*2.3))*.0016;
    at+=away*heard*heard*(.010+.035*luck.y*luck.y);
-   float loose=step(.86,luck.z)*smoothstep(.24,.5,uv.y),life=fract(luck.w+time*(.05+.05*luck.y)),bend=phase+time*.25+life*2.;
+   float loose=step(.94,luck.z)*smoothstep(.24,.5,uv.y),life=fract(luck.w+time*(.05+.05*luck.y)),bend=phase+time*.25+life*2.;
    at+=loose*life*vec3(sin(bend)*.16+away.x*.10,.20*life-.02,cos(bend)*.16);
-   light*=mix(1.,sin(life*3.1416),loose)*(1.+1.1*energy+1.6*heard*heard)*(1.-smoothstep(fade.x-.05,fade.y+.03,uv.y));
+   light*=mix(1.,sin(life*3.1416),loose)*(1.+1.1*energy+1.6*heard*heard)*(1.-smoothstep(fade.x-.05,fade.y-.01,uv.y));
    vec2 own=uv;float hair;
- float strand=floor(luck.z*64.);hair=step(fract(luck.y*31.7+luck.x*7.3),.20);float down=fract(luck.w+time*.018);
+ float strand=floor(luck.z*64.);hair=step(fract(luck.y*31.7+luck.x*7.3),.09);float down=fract(luck.w+time*.018);
  float side=mod(strand,2.)*2.-1.,which=fract(strand*.618);
  // From the parting, over the waves at her temple, then loose past her shoulder.
  float over=smoothstep(0.,.34,down),fall=max(0.,down-.26)/.74;
@@ -39,7 +39,11 @@ vec4 spot(vec4 home,int i,out float light,out vec3 lock_){
  lock.y-=(.12+.17*which)*fall-.010*sin(time*.4+strand)*fall;
  lock.z-=.05*fall;lock+=(vec3(luck.x,fract(luck.x*17.),fract(luck.x*41.))-.5)*vec3(.0024,.0024,.006);
  at=mix(headed(swayed(at,own),skull(own)*(1.-throat(own))),headed(lock,1.-smoothstep(.138,.182,mix(.09,.17,down))),hair);
-   light=mix(light,home.w*(1.+1.1*energy)*smoothstep(.34,.60,down)*(1.-smoothstep(.62,1.,down))*.7,hair);lock_=vec3(hair,which,mix(1.,.62,step(uv.y,.150)));
+   light=mix(light,home.w*(1.+1.1*energy)*smoothstep(.34,.60,down)*(1.-smoothstep(.62,1.,down))*.7,hair);
+   // Her stars are few and fine, and one in twenty is a spark. A small Athena shows fewer still, so she never turns to snow.
+   float spark=step(.955,fract(luck.x*7.13+luck.z*3.7)),grain=2.*pow(luck.y,9.);
+   light*=mix(.62,2.1,spark*(.55+.45*twinkle))*step(float(gl_VertexID),kept);
+   lock_=vec3(hair,which,mix(1.,.62,step(uv.y,.150))*(.62+.9*spark+grain)/(.72+grain));
    // Once she is awake, stars fill her hair and crown. Fewer lie over her features, so she reads clearly.
    float still=(1.-hair)*wake;
    light*=1.-.50*still*(1.-smoothstep(.7,1.35,length((uv-vec2(.503,.098))/.040)));
@@ -74,6 +78,9 @@ precision mediump float;in vec3 color;out vec4 paint;
 void main(){float d=length(gl_PointCoord-.5)*2.;
  vec3 light=min(vec3(1.),color*max(0.,exp(-d*d*4.5)-.011));
  paint=vec4(light,max(light.r,max(light.g,light.b)));}`;
+
+/** How wide the column of light around her is, in her heights. */
+const COLUMN = .8;
 
 const GLOBE_VERTEX = `#version 300 es
 in vec2 p;uniform vec2 screen;uniform vec4 place;out vec2 q;
@@ -247,12 +254,15 @@ export async function createSpace(canvas, { count, detail = 1 }) {
       pass(glow, null, null, kit => { bindMap(5, near.map); bindMap(6, wide.map); gl.uniform1i(kit.at("near1"), 5); gl.uniform1i(kit.at("wide"), 6); gl.uniform1f(kit.at("much"), much); });
       gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA);
     },
-    /** Her glass, marble and gold. `wake` spreads from her heart, 0 to 1. */
-    body({ middle, tall, fade, turn, bob, wake, star, energy, tint, seconds, face, arms, voice }) {
-      if (ratio >= .6) { // the light she is projected in
-        gl.useProgram(air.program); gl.bindVertexArray(air.shape); gl.uniform4f(air.at("place"), middle.x / width * 2 - 1, 1 - middle.y / height * 2, tall / width * 2, tall / height * 2); gl.uniform3fv(air.at("tint"), tint);
-        for (const [name, value] of Object.entries({ time: seconds, energy, fault: 0, wake: wake * wake, low: .5 - Math.min(1, (fade[0] + fade[1]) / 2) })) gl.uniform1f(air.at(name), value);
-        gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
+    /** Her glass, marble and gold. `wake` spreads from her heart, 0 to 1. `dusk` is how dark the night is made right behind her. */
+    body({ middle, tall, fade, turn, bob, wake, star, energy, tint, seconds, face, arms, voice, dusk = .74 }) {
+      { // The light she is projected in, with the plate under her. It is drawn in a column around her as wide as the app
+        // gives her, because its dark veil and its light end at the sides of that column. Slow machines get it too: without the plate she would end in nothing.
+        const room = tall * COLUMN;
+        gl.viewport(Math.round((middle.x - room / 2) * ratio), 0, Math.round(room * ratio), canvas.height);
+        gl.useProgram(air.program); gl.bindVertexArray(air.shape); gl.uniform4f(air.at("place"), 0, 1 - middle.y / height * 2, tall / room * 2, tall / height * 2); gl.uniform3fv(air.at("tint"), tint);
+        for (const [name, value] of Object.entries({ time: seconds, energy, fault: 0, wake: wake * wake, low: .5 - Math.min(1, groundOf(fade)), reach: Math.min(.318, COLUMN * .44), dusk })) gl.uniform1f(air.at(name), value);
+        gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4); gl.viewport(0, 0, canvas.width, canvas.height);
       }
       gl.useProgram(body.program); gl.bindVertexArray(body.shape); bindMap(0, skin); bindMap(1, surface); bindMap(8, finer); bindMap(2, sound);
       gl.texImage2D(gl.TEXTURE_2D, 0, gl.LUMINANCE, ECHO.slots, 1, 0, gl.LUMINANCE, gl.UNSIGNED_BYTE, echo.levels);
@@ -260,12 +270,12 @@ export async function createSpace(canvas, { count, detail = 1 }) {
       gl.uniform4f(body.at("place"), middle.x / width * 2 - 1, 1 - middle.y / height * 2, tall / width * 2, tall / height * 2);
       gl.uniform3f(body.at("lens"), STATUE.eye, bob, 0); gl.uniform3fv(body.at("tint"), tint); gl.uniform2f(body.at("fade"), ...fade);
       gl.uniform3f(body.at("key"), -.24, .40, .885); gl.uniform3f(body.at("star"), (star.x - middle.x) / tall, (middle.y - star.y) / tall, .24);
-      for (const [name, value] of Object.entries({ time: seconds, energy, swirl: 0, fault: 0, ward: 0, inward: 0, wake, glow: .85 + 2.2 * energy, voice: Math.min(1, voice), lids: face.lids, lifted: Math.max(...arms) })) gl.uniform1f(body.at(name), value);
+      for (const [name, value] of Object.entries({ time: seconds, energy, swirl: 0, fault: 0, ward: 0, inward: 0, dots: ratio, wake, glow: .85 + 2.2 * energy, voice: Math.min(1, voice), lids: face.lids, lifted: Math.max(...arms) })) gl.uniform1f(body.at(name), value);
       hold(body, { face, arms }, seconds); gl.uniform2f(body.at("gaze"), face.gaze.x, face.gaze.y);
       drawRelief(gl, mesh); gl.disable(gl.DEPTH_TEST);
     },
-    /** The stars, part of the way from one shape to another. */
-    dust({ from, to, mixed, seconds, energy, tint, fade, share = 1, size, power = 1.5, face, arms, wake = 0 }) {
+    /** The stars, part of the way from one shape to another. `tall` is her height where one of the shapes is her. */
+    dust({ from, to, mixed, seconds, energy, tint, fade, share = 1, size, power = 1.5, face, arms, wake = 0, tall = 1000 }) {
       gl.useProgram(dust.program); gl.bindVertexArray(dust.shape); bindMap(2, sound);
       point(dust, "here", from.shape.at, 4); point(dust, "hueHere", from.shape.hue, 3); point(dust, "there", to.shape.at, 4); point(dust, "hueThere", to.shape.hue, 3); point(dust, "luck", luck, 4);
       gl.uniformMatrix3fv(dust.at("turn[0]"), false, [...from.turn, ...to.turn]);
@@ -273,7 +283,7 @@ export async function createSpace(canvas, { count, detail = 1 }) {
       gl.uniform4fv(dust.at("kind[0]"), [from, to].flatMap(s => [s.her ? 1 : 0, s.shown ?? 1, s.solid ?? 0, s.bob ?? 0]));
       gl.uniform3fv(dust.at("focus[0]"), [from, to].flatMap(s => s.focus ?? [0, 0, 0]));
       hold(dust, { face, arms }, seconds); gl.uniform3fv(dust.at("tint"), tint); gl.uniform2f(dust.at("screen"), width, height); gl.uniform2f(dust.at("fade"), ...fade); gl.uniform2f(dust.at("wall"), from.wall ?? -1e5, to.wall ?? -1e5);
-      for (const [name, value] of Object.entries({ mixed, time: seconds, size: size * ratio, energy, power, wake })) gl.uniform1f(dust.at(name), value);
+      for (const [name, value] of Object.entries({ mixed, time: seconds, size: size * ratio, energy, power, wake, kept: count * Math.max(.16, Math.min(1, (tall * ratio / 1000) ** 1.4) * .55) })) gl.uniform1f(dust.at(name), value);
       gl.enable(gl.DEPTH_TEST); gl.depthMask(false); gl.drawArrays(gl.POINTS, 0, Math.round(count * share)); gl.depthMask(true); gl.disable(gl.DEPTH_TEST);
     },
     globe({ x, y, radius, kind, day, night, stance, sun, shown, seconds }) {

@@ -236,7 +236,7 @@ async function begin() {
     const hers = extra => {
       const zoom = extra.zoom ?? 1, place = statuePlace({ x: box.x, y: extra.top ?? 24, width: box.width, height: height - (extra.top ?? 24) - (extra.foot ?? 0), zoom });
       const p = statuePose({ seconds: t, turn: swing.x * .2, lift: swing.y * .05 });
-      return { shape: shapes.her, her: true, x: place.middle.x, y: place.middle.y, scale: place.tall, turn: turned(p.yaw, p.pitch), bob: p.bob, fade: place.fade, size: Math.max(1.9, place.tall / 400) };
+      return { shape: shapes.her, her: true, x: place.middle.x, y: place.middle.y, scale: place.tall, turn: turned(p.yaw, p.pitch), bob: p.bob, fade: place.fade, size: Math.max(1.7, place.tall / 400) };
     };
     const thing = (shape, scale, yaw, pitch, extra) => ({ shape: shape ?? shapes.drift, x, y, scale: shape ? scale : Math.max(width, height) * .5, turn: turned(yaw, pitch), size: 2.3, ...extra });
     const phone = narrow.matches;
@@ -345,7 +345,7 @@ async function begin() {
     if (wake > 0) space.body({ middle: stand, tall: stand.scale, fade, turn: stand.turn, bob: stand.bob, wake, star: heart, energy, tint: TINT, seconds, face, arms, voice: loud });
     if (a.her && b.her) for (const s of [a, b]) Object.assign(s, { x: stand.x, y: stand.y, scale: stand.scale });
     const lit = formed < 1 ? { from: { ...pose(at("chess")), shape: shapes.drift, x: width / 2, y: height / 2, scale: Math.max(width, height) * .62, turn: turned(seconds * .06, .1), solid: 0, her: false }, to: t < .5 ? a : b, mixed: formed } : { from: a, to: b, mixed: a === b ? 0 : t };
-    space.dust({ ...lit, seconds, energy, tint: TINT, fade, share: quality < .6 ? .55 : 1, size: mix(lit.from.size ?? 2.2, lit.to.size ?? 2.2, lit.mixed), power: mix(1.5, 1.05, seeWorld), face, arms, wake });
+    space.dust({ ...lit, seconds, energy, tint: TINT, fade, tall: stand.her ? stand.scale : 1000, share: quality < .6 ? .55 : 1, size: mix(lit.from.size ?? 2.2, lit.to.size ?? 2.2, lit.mixed), power: mix(1.5, 1.05, seeWorld), face, arms, wake });
 
     if (quality > .55) space.finish(.9 + loud * .8);
 

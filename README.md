@@ -32,7 +32,7 @@ in the middle, no Greek-key rings, and nothing moving behind words.
 | `site/light-orb.mjs`, `site/night.mjs`, `site/kindle.mjs`, `site/card.mjs` | The orb and the living Olympus, from the app |
 | `site/stars.mjs` | Everything made of stars, her body and the globes, in WebGL 2 |
 | `site/shapes.mjs`, `site/glow.mjs` | The shapes the stars take, and the glow round bright things |
-| `site/statue.mjs` | Her body of light and her blue light face, from the app |
+| `site/statue.mjs` | Her body of deep blue with lines of light, her face and the light she is projected in, from the app |
 | `tools/relief.py` | Makes her depth picture (`assets/goddess/athena-relief.webp`): her head, and her neck as a round column of its own, so she turns without bending |
 | `tools/stamp.py` | Run it after changing a script or style. It stamps each one with its version, so browsers never mix old and new ones |
 | `site/month.mjs`, `site/shots.mjs` | The real month behind "Last 30 days", and the large pictures of the app that open from a scene |
@@ -55,7 +55,7 @@ share card are made from it, so change the text there and run:
 ```bash
 pip install markdown-it-py
 python3 tools/paper.py       # the page
-node tools/paper-art.mjs     # the share card and the covers, only if the title or her look changed
+node tools/paper-art.mjs     # both share cards, the covers and her still picture, only if the title or her look changed
 node tools/paper-pdf.mjs     # the PDF
 ```
 

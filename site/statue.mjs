@@ -130,7 +130,7 @@ precision highp float;
 in vec2 own;in vec3 at;in float side;flat in float layer;out vec4 paint;
 uniform sampler2D skin,form,echo,fine;uniform mat3 turn;
 uniform vec3 key,star,tint;uniform vec2 fade;
-uniform vec2 gaze;uniform float time,energy,swirl,fault,ward,inward,wake,glow,voice,lids,lifted;
+uniform vec2 gaze;uniform float time,energy,swirl,fault,ward,inward,wake,glow,voice,lids,lifted,dots;
 const vec3 GOLD=vec3(1.,.8,.46),MARBLE=vec3(.863,.91,.941);
 // Where the finer picture of her head lies on her painting.
 const vec2 CORNER=vec2(.3515625,0.),SPAN=vec2(.3125,.2083333);
@@ -199,16 +199,26 @@ void main(){
  // Her hair is clearer than the rest, with light running down its waves.
  float hair=(1.-smoothstep(.138,.160,uv.y))*(1.-face)*(1.-metal)*step(.425,uv.x);
  float shade=dot(color,vec3(.3,.5,.2))*(1.+.40*face-.30*hair);
- vec3 deep=mix(vec3(.010,.045,.10),vec3(.09,.045,.012),metal);
  // She herself is always the same blue light. What she is doing colours the
  // light around her and running through her, and only touches her own.
  vec3 own=mix(vec3(.38,.90,1.),tint,.14);
- vec3 mid=mix(mix(own,vec3(.10,.48,.76),.62)*.8,GOLD*vec3(1.,.82,.5),metal);
+ // A deep clear blue, and on it lines of light: every fold and thread that the
+ // painting shows brighter than what is around it, and her outline.
+ vec3 greyB=vec3(.3,.55,.15);
+ float lumB=dot(art.rgb,greyB),wideB=max(1.,length(fwidth(from))*1024.);
+ vec4 around=textureLod(skin,from,log2(wideB)+2.8);
+ float crest=clamp((lumB-dot(around.rgb,greyB))*7.,0.,1.)*(1.-finer),brink=(1.-smoothstep(.5,.97,around.a))*(1.-finer);
+ float v=smoothstep(.16,1.04,shade);v=mix(v,v*v*(3.-2.*v),.8);v=mix(v,max(v,.72),metal);
+ vec3 deep=mix(vec3(.008,.050,.17),vec3(.09,.045,.012),metal);
+ vec3 mid=mix(mix(vec3(.045,.38,.86),own,.22),GOLD*vec3(1.,.82,.5),metal);
  vec3 high=mix(mix(own,vec3(.88,.98,1.),.8),vec3(1.,.95,.78),metal);
- vec3 lightly=mix(deep,mid,smoothstep(.10,.66,shade));
- lightly=mix(lightly,high,smoothstep(.50,1.,shade)*mix(.7,.9,max(face,metal)));
+ vec3 lightly=mix(deep,mid,smoothstep(0.,.70,v));
+ lightly=mix(lightly,high,smoothstep(.62,1.,v)*mix(.7,.9,max(face,metal)));
+ lightly+=mix(mix(own,vec3(.92,1.,1.),.55),vec3(1.,.86,.50),metal)*(crest*mix(.50,.9,metal)+brink*.42);
  // A fine weave of scan lines, and one slow bright band that climbs her.
- float weave=.975+.025*sin(uv.y*1500.-time*2.),band=pow(.5+.5*cos((uv.y+time*.075)*6.2832),60.);
+ // Fine lines of the projection, three screen dots apart at any size, and one slow bright band that climbs her.
+ float lines=.5+.5*sin(gl_FragCoord.y/dots*2.0944-time*1.3);
+ float weave=1.-.10*lines,band=pow(.5+.5*cos((uv.y+time*.075)*6.2832),60.);
  lightly=lightly*weave*(1.+.55*band)+mix(own,GOLD,metal)*(rim*(.55+.35*energy)+band*.05);
  lightly+=hair*mix(own,vec3(.8,.97,1.),.4)*(shape.b*.7+.25*shade)*pow(.5+.5*sin(length(facing)*9.-time*1.6+facing.x*2.),3.);
  // Her head is the same hologram as her gown (owner, 2026-12-22): one blue
@@ -234,10 +244,9 @@ void main(){
  lamp=mix(lamp,skinny,.80*(1.-gilt)*(1.-ridge));
  float solid=clamp(.17+.70*smoothstep(.12,.95,tone)+ridge*.55+rim*.55+gilt*.30+max(0.,-line_)*.30*face,0.,1.);
  // Scan lines, left out where they would be finer than the screen.
- float scan=mix(.5+.5*sin(uv.y*3200.-time*2.),.5,smoothstep(1.2,2.4,3200.*fwidth(uv.y)));
- lightly=mix(lightly,lamp*(1.-.14*scan)*(1.+.9*band),mine);
+ lightly=mix(lightly,lamp*(1.-.09*lines)*(1.+.9*band),mine);
  color=lightly;
- float whole=mix(max(max(metal*.6,face*.66),min(.85,smoothstep(.25,.95,shade)*.7+rim*.8)),solid,mine);
+ float whole=mix(max(max(metal*.6,face*.66),min(.92,smoothstep(.25,.95,shade)*.42+rim*.8+crest*.6+brink*.6+metal*.5)),solid,mine);
  // Light in the threads of the marble.
  float reach=distance((uv-vec2(${STATUE.heart}))*vec2(${STATUE.aspect.toFixed(5)},1.),vec2(0.));
  float rest=pow(.5+.5*cos(reach*21.-time*1.15),10.)*.34;
@@ -251,7 +260,8 @@ void main(){
  // Her eyes are lit, and look where she is looking.
  vec2 l=(uv-${at2(FACE.eyes[0])}-gaze)/vec2(.0050,.0034),r=(uv-${at2(FACE.eyes[1])}-gaze)/vec2(.0050,.0034);
  float iris=min(dot(l,l),dot(r,r)),seeing=smoothstep(.05,.45,eye)*(1.-over)*(1.-fault*.7);
- color+=seeing*(mix(tint,vec3(.75,.97,1.),.35)*exp(-iris*1.6)*(.22+.45*energy)+vec3(.30)*exp(-iris*22.));
+ float small=smoothstep(.0005,.0016,fwidth(uv.y));
+ color+=seeing*(mix(tint,vec3(.75,.97,1.),.35)*(exp(-iris*1.6)*(.22+.45*energy)+exp(-iris*.7)*.34*small)+vec3(.30)*exp(-iris*22.));
  color+=(1.-fault)*(1.-lids)*tint*.05*exp(-iris*.10)*face;
  color=mix(color,vec3(.006,.035,.075)+tint*.10*voice+mix(tint,vec3(1.),.45)*.34*smoothstep(.02,.12,deep_)*smoothstep(.44,.24,deep_)*smoothstep(1.,.5,abs(u)),inside);
  // Trouble dims her. It never turns her to stone.
@@ -275,7 +285,7 @@ void main(){
 // with sound, and a beam rising from below. `here` is in her own heights.
 export const AIR = `#version 300 es
 precision highp float;in vec2 uv;out vec4 paint;
-uniform vec4 place;uniform vec3 tint;uniform float time,energy,fault,wake,low;
+uniform vec4 place;uniform vec3 tint;uniform float time,energy,fault,wake,low,reach,dusk;
 float hash(float n){return fract(sin(n)*43758.5453);}
 float noise(float x){float i=floor(x),f=fract(x);f=f*f*(3.-2.*f);return mix(hash(i),hash(i+1.),f);}
 void main(){
@@ -284,13 +294,19 @@ void main(){
  // Wrapped at the seam behind her neck, where nothing shows.
  float rays=noise(a+time*.35)*noise(a*2.3-time*.5)*1.9;
  float halo=exp(-r*9.)*.34+exp(-r*5.2)*(.16+.55*rays*rays)*(.34+.9*energy);halo*=smoothstep(.035,.11,r);
- float up=here.y-low,wide=.13+.16*max(0.,.55-up),beam=exp(-pow(here.x/wide,2.)*1.6)*smoothstep(-.02,.10,up)*exp(-max(up,0.)*2.4);
- beam*=.10+.16*noise(here.x*46.+time*.25)*noise(here.x*17.-time*.18+4.);
- vec2 floor_=vec2(here.x,(here.y-low-.02)*4.6);float d=length(floor_);
+ // reach is how far the plate under her goes to each side; the light from it keeps that measure.
+ float span=reach/.318,up=here.y-low,wide=(.13+.16*max(0.,.55-up))*span,beam=exp(-pow(here.x/wide,2.)*1.6)*smoothstep(-.02,.10,up)*exp(-max(up,0.)*2.4);
+ beam*=.10+.16*noise(here.x/span*46.+time*.25)*noise(here.x/span*17.-time*.18+4.);
+ vec2 floor_=vec2(here.x,(here.y-low-.02)*4.6)/span;float d=length(floor_);
  float rings=0.;for(int i=0;i<3;i++){float out_=fract(time*.11+float(i)/3.);rings+=exp(-pow((d-.05-out_*.36)*95.,2.))*(1.-out_)*smoothstep(0.,.12,out_);}
  float edge=smoothstep(1.,.72,abs(uv.x*2.-1.))*smoothstep(1.,.9,uv.y);
- vec3 light=(mix(tint,vec3(1.,.86,.6),.18)*halo+tint*beam+tint*rings*(.30+.5*energy))*wake*edge*(1.-.75*fault);
- light=min(light,vec3(1.));paint=vec4(light,max(light.r,max(light.g,light.b))*.6);
+ // The night is deeper right behind her: she is light on dark, and nothing of the temple shows through her.
+ // It ends softly before the sides of her place, so that no dark band stands beside her.
+ float side=uv.x*2.-1.,veil=min(pow(max(0.,1.-side*side),1.5),exp(-pow(here.x/.43,2.)))*exp(-pow((here.y-.02)/.66,2.))*dusk*wake*smoothstep(1.,.9,uv.y);   // dusk is the site's own (the app has .74 here): where the orb is behind her it must still shine
+ // The plate she is projected from: one thin bright ring on the ground, a fainter one inside it, a pool of light.
+ float plate=exp(-pow((d-.318)*58.,2.))*.62+exp(-pow((d-.236)*84.,2.))*.16+exp(-d*d*9.)*.20;
+ vec3 light=(mix(tint,vec3(1.,.86,.6),.18)*halo+tint*beam+tint*rings*(.30+.5*energy)+mix(tint,vec3(.82,.97,1.),.4)*plate*(.75+.5*energy))*wake*edge*(1.-.75*fault);
+ light=min(light,vec3(1.));paint=vec4(light,max(max(light.r,max(light.g,light.b))*.6,veil));
 }`;
 
 /**
@@ -328,6 +344,9 @@ export function reliefMesh(depth, alpha, columns, rows) {
   });
   return { spots: new Float32Array(spots), cells: new Uint16Array(cells), neck: [first, cells.length - first] };
 }
+
+/** How far down her painting the ground is: where she has faded away, into the plate of light she is projected from. */
+export const groundOf = fade => fade[0] + (fade[1] - fade[0]) * .92;
 
 /** Draws that mesh, with its arrays and the program already in place. */
 export function drawRelief(gl, { cells, neck: [first, count] }) {
