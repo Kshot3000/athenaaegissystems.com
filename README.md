@@ -33,6 +33,7 @@ in the middle, no Greek-key rings, and nothing moving behind words.
 | `site/stars.mjs` | Everything made of stars, her body and the globes, in WebGL 2 |
 | `site/shapes.mjs`, `site/glow.mjs` | The shapes the stars take, and the glow round bright things |
 | `site/statue.mjs` | Her body of light and her blue light face, from the app |
+| `tools/relief.py` | Reshapes her depth picture (`assets/goddess/athena-depth.webp`) so her neck, hair and crown stay whole when she turns |
 | `site/earth-now.mjs` | Sun position, countries, and the live USGS and NASA feeds |
 | `site/voice.mjs` | Her recorded lines, off until asked for |
 | `whitepaper.html`, `paper.css`, `site/cover.mjs`, `site/paper.mjs`, `site/figures.mjs` | The white paper at `/whitepaper`: its look, its opening, and its moving figures |
