@@ -1,0 +1,29 @@
+/* The PDF's own design: dark pages in her look. Only tools/paper-pdf.mjs uses this;
+   printing the page from a browser gives plain black on white (paper.css). */
+@page{size:A4;margin:33mm 23mm 27mm;background:#050b18 url(../assets/paper/pdf-page.jpg) -23mm -33mm/210mm 297mm no-repeat;
+ @top-left{content:"Athena";font:500 11pt Cinzel,serif;letter-spacing:.09em;color:#f1cc74;vertical-align:bottom;padding-bottom:10mm}
+ @top-right{content:"White paper";font:8.5pt "DM Sans",sans-serif;color:#9db4d0;vertical-align:bottom;padding-bottom:10.4mm}
+ @bottom-left{content:"athenaaegissystems.com/whitepaper";font:8.5pt "DM Sans",sans-serif;color:#9db4d0;vertical-align:top;padding-top:8mm}
+ @bottom-right{content:counter(page);font:500 10pt "DM Sans",sans-serif;color:#eaf4ff;vertical-align:top;padding-top:7.6mm}}
+@page full{margin:0;background:#050b18;@top-left{content:none}@top-right{content:none}@bottom-left{content:none}@bottom-right{content:none}}
+:root{--u:10.6pt!important}
+*{animation:none!important;transition:none!important}
+html,body{background:none!important}body{font-size:10.6pt}body::before,body::after,.rail,.read,.skip,footer,.title .acts,#stand,#night,#space,#orb,#caption,.film-stage,.film-bar{display:none!important}
+.railed main{margin:0!important}.paper main{padding:0!important}.paper main>*{max-width:none!important;margin:0}
+#top.cover{page:full;display:block!important;width:210mm;height:297mm!important;min-height:0!important;padding:0!important;background:url(../assets/paper/pdf-cover.jpg) center/cover no-repeat;break-after:page}
+.cover::before{content:""!important;position:absolute!important;inset:auto 0 0!important;height:150mm!important;background:linear-gradient(#050b1800,#050b18d9 52%,#050b18)!important}
+.title{position:absolute!important;left:23mm;right:23mm;bottom:23mm;gap:4.4mm!important}
+.title h1{font-size:58pt!important}.title h1 span{font-size:21pt!important;margin-top:4mm!important;max-width:none!important}.title .lead{font-size:12.5pt!important;max-width:118mm!important}.kind{font-size:12pt}.title .small{font-size:9.5pt}
+.contents{display:block!important;border:0!important;break-after:page}.contents::details-content{content-visibility:visible}
+.contents summary{list-style:none;padding:0 0 7mm!important;font:500 25pt Cinzel,serif!important;color:var(--ink)}.contents summary::after,.contents summary::-webkit-details-marker{display:none!important}
+.contents nav{display:grid!important;padding:0!important}.contents nav a{display:flex;gap:4mm;align-items:baseline;padding:2.75mm 0!important;border-top:1px solid var(--line);font-size:12pt;color:var(--ink)!important;text-decoration:none}.contents nav a::after{content:attr(data-page);margin-left:auto;color:var(--gold);font-weight:600}
+article{padding:0!important;font-size:10.6pt!important;line-height:1.62!important}
+article h2{font-size:21pt!important;margin:0 0 5mm!important;break-after:avoid}article h3{font-size:12.6pt!important;break-after:avoid}
+article .stars{margin:13mm 0 3mm -2mm!important;break-after:avoid;break-inside:avoid}
+article>:first-child,article .stars.starts{margin-top:0!important}
+article p,article li{orphans:3;widows:3}figure,tr,article blockquote,article pre{break-inside:avoid}
+article figure{margin:6mm auto 7mm!important;width:138mm}#sources{break-before:page}.wide{break-inside:avoid}article p:has(+figure,+.wide){break-after:avoid}article figure img{display:block!important}
+.wide{overflow:visible!important}article table{font-size:9.2pt!important}article :is(th,td){min-width:0!important;padding:.6em .85em!important}article pre{white-space:pre-wrap}
+.end{page:full;break-before:page;width:210mm;height:297mm;padding:0 30mm!important;align-content:center;background:url(../assets/paper/pdf-page.jpg) center/100% 100% no-repeat}.end img{width:86mm!important;margin:0!important}.end .lead{font-size:16pt!important}.end .acts{display:none}
+.end::after{content:"github.com/Kshot3000/Athena-Open-Source-\A athenaaegissystems.com";white-space:pre;color:var(--light);line-height:1.9;font-size:11pt}
+#what-has-been-measured+p+.wide td:nth-child(2){white-space:nowrap}

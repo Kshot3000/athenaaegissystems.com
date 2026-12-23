@@ -12,14 +12,15 @@ try { ({ chromium } = require("playwright")); } catch { ({ chromium } = require(
 const root = new URL("..", import.meta.url).pathname;
 const types = { ".html": "text/html", ".css": "text/css", ".mjs": "text/javascript", ".js": "text/javascript", ".json": "application/json", ".svg": "image/svg+xml", ".webp": "image/webp", ".jpg": "image/jpeg", ".png": "image/png", ".mp3": "audio/mpeg", ".woff2": "font/woff2" };
 const server = createServer(async (ask, reply) => {
-  const path = normalize(decodeURIComponent(new URL(ask.url, "http://x").pathname)).replace(/\/$/, "/index.html");
+  let path = normalize(decodeURIComponent(new URL(ask.url, "http://x").pathname)).replace(/\/$/, "/index.html");
+  if (!extname(path)) path += ".html";   // as GitHub Pages does
   try { const data = await readFile(join(root, path)); reply.writeHead(200, { "content-type": types[extname(path)] ?? "application/octet-stream" }); reply.end(data); } catch { reply.writeHead(404); reply.end(); }
 });
 await new Promise(done => server.listen(0, done));
 const home = `http://localhost:${server.address().port}/`;
 const browser = await chromium.launch({ args: ["--use-angle=swiftshader", "--enable-unsafe-swiftshader", "--autoplay-policy=no-user-gesture-required"] });
 
-async function visit(options, { feeds = "live", init } = {}) {
+async function visit(options, { feeds = "live", init, path = "" } = {}) {
   const context = await browser.newContext(options), page = await context.newPage(), wrong = [];
   page.on("pageerror", error => wrong.push(error.stack));
   page.on("console", line => { if (line.type() === "error" && !/ERR_FAILED/.test(line.text()) || /could not start|did not load/.test(line.text())) wrong.push(line.text()); });
@@ -29,7 +30,7 @@ async function visit(options, { feeds = "live", init } = {}) {
     return route.abort();
   });
   if (init) await page.addInitScript(init);
-  await page.goto(home);
+  await page.goto(home + path);
   return { context, page, wrong };
 }
 const ready = page => page.waitForFunction(() => document.querySelectorAll("#planet-list button").length === 10, null, { polling: 200, timeout: 40000 });
@@ -77,6 +78,19 @@ const checks = {
     assert.ok(under[0] <= 0 && under[1] > 180 && under[2] <= 0, `the orb and the words fit: ${under}`);
     await go(page, "world"); await page.click("#happening"); await page.locator("#world-note").getByText("saved on").waitFor();
     assert.deepEqual(wrong, []); await context.close();
+  },
+  async paper() {
+    const { context, page, wrong } = await visit({ viewport: { width: 1396, height: 889 } }, { path: "whitepaper" });
+    await page.waitForFunction(() => document.documentElement.classList.contains("alive"), null, { polling: 200, timeout: 40000 });
+    await page.click("#introduce"); await page.locator("#caption").getByText("I am Athena").waitFor(); await page.click("#introduce");
+    for (const link of (await page.locator(".rail nav a").all()).slice(-3)) { const id = (await link.getAttribute("href")).slice(1); await link.click(); await page.waitForFunction(id => document.querySelector(".rail nav [aria-current]")?.hash === `#${id}`, id, { polling: 100 }); }
+    assert.equal(await page.locator(".film canvas").count(), await page.locator(".film").count(), "every figure is drawn");
+    assert.ok((await context.request.get(home + (await page.locator(".title .gold").getAttribute("href")).slice(2))).ok(), "the PDF is there");
+    await fits(page, "paper"); assert.deepEqual(wrong, []); await context.close();
+    const phone = await visit({ viewport: { width: 360, height: 740 }, isMobile: true, hasTouch: true, reducedMotion: "reduce" }, { path: "whitepaper" });
+    await phone.page.locator(".contents summary").click(); await phone.page.locator(".contents nav a").last().click(); await phone.page.waitForFunction(() => scrollY > 3000, null, { polling: 100 });
+    assert.ok(await phone.page.locator("#stand img").evaluate(image => image.naturalWidth > 0), "the still opening shows");
+    await fits(phone.page, "paper on a phone"); assert.deepEqual(phone.wrong, []); await phone.context.close();
   },
   async plain() {   // no WebGL 2, and motion turned down
     const { context, page, wrong } = await visit({ viewport: { width: 1000, height: 700 }, reducedMotion: "reduce" }, { init: () => { HTMLCanvasElement.prototype.getContext = () => null; } });

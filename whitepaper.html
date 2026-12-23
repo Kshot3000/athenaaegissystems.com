@@ -1,0 +1,490 @@
+<!doctype html>
+<!-- Made by tools/paper.py from paper/athena-white-paper.md. Change the text there. -->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, minimum-scale=1">
+<title>Athena: an open-source AI that lives on your own computer</title>
+<meta name="description" content="How she thinks, remembers and acts without sending your life to someone else’s server">
+<meta name="theme-color" content="#050b18">
+<link rel="canonical" href="https://athenaaegissystems.com/whitepaper">
+<meta property="og:type" content="article">
+<meta property="og:title" content="Athena: an open-source AI that lives on your own computer">
+<meta property="og:description" content="How she thinks, remembers and acts without sending your life to someone else’s server">
+<meta property="og:url" content="https://athenaaegissystems.com/whitepaper">
+<meta property="og:image" content="https://athenaaegissystems.com/assets/paper/share.jpg">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" type="image/png" href="./assets/emblem.png">
+<link rel="stylesheet" href="./site.css">
+<link rel="stylesheet" href="./paper.css">
+<script type="module" src="./site/paper.mjs"></script>
+<script type="module" src="./site/cover.mjs"></script>
+</head>
+<body class="railed paper">
+<a class="skip" href="#main">Skip to the paper</a>
+<canvas id="night" aria-hidden="true"></canvas>
+<div id="orb" aria-hidden="true"><canvas></canvas></div>
+<canvas id="space" aria-hidden="true"></canvas>
+<header class="rail">
+  <a class="name" href="./">Athena</a>
+  <a class="get" href="./">Back to her site</a>
+  <nav aria-label="Contents">
+    <a href="#abstract">Abstract</a>
+    <a href="#why-she-exists">1. Why she exists</a>
+    <a href="#what-counts-as-proven-here">2. What counts as proven here</a>
+    <a href="#six-principles">3. Six principles</a>
+    <a href="#what-she-can-do">4. What she can do</a>
+    <a href="#from-question-to-answer">5. From question to answer</a>
+    <a href="#her-mind-is-a-part-you-can-change">6. Her mind is a part you can change</a>
+    <a href="#memory-by-meaning">7. Memory by meaning</a>
+    <a href="#her-voice-and-ears">8. Her voice and ears</a>
+    <a href="#she-asks-before-she-acts">9. She asks before she acts</a>
+    <a href="#one-door-to-the-internet">10. One door to the internet</a>
+    <a href="#long-jobs-and-a-team-of-helpers">11. Long jobs and a team of helpers</a>
+    <a href="#improving-only-by-evidence">12. Improving only by evidence</a>
+    <a href="#what-has-been-measured">13. What has been measured</a>
+    <a href="#what-is-not-proven-yet">14. What is not proven yet</a>
+    <a href="#open-source">15. Open source</a>
+    <a href="#sources">Sources</a>
+  </nav>
+  <i class="read" aria-hidden="true"></i>
+</header>
+<main id="main">
+<section class="cover" id="top">
+  <div class="title">
+    <p class="kind">White paper</p>
+    <h1>Athena<span>An open-source AI that lives on your own computer</span></h1>
+    <p class="lead">How she thinks, remembers and acts without sending your life to someone else’s server</p>
+    <div class="acts"><a class="gold" href="./assets/paper/athena-white-paper.pdf" download>Download PDF</a><button class="line" id="introduce" type="button" aria-pressed="false" data-words="I am Athena. This paper explains how I think, what I remember, and why I ask before I act. I run on your own computer, and my code is open for anyone to read. Hold me to it." hidden><i class="mark-icon" style="--icon:url(./assets/marks/voice.svg)" aria-hidden="true"></i><span>Hear her introduce it</span></button></div>
+    <p class="small">Version 1.0, December 2026</p>
+  </div>
+  <div id="stand"><img src="./assets/paper/cover.webp" width="880" height="1120" alt="Athena, a goddess made of blue and gold starlight, before a great orb of gold clouds and blue waves"></div>
+  <p id="caption" role="status"></p>
+</section>
+<details class="contents"><summary>Contents</summary><nav aria-label="Contents of the paper">
+    <a href="#abstract">Abstract</a>
+    <a href="#why-she-exists">1. Why she exists</a>
+    <a href="#what-counts-as-proven-here">2. What counts as proven here</a>
+    <a href="#six-principles">3. Six principles</a>
+    <a href="#what-she-can-do">4. What she can do</a>
+    <a href="#from-question-to-answer">5. From question to answer</a>
+    <a href="#her-mind-is-a-part-you-can-change">6. Her mind is a part you can change</a>
+    <a href="#memory-by-meaning">7. Memory by meaning</a>
+    <a href="#her-voice-and-ears">8. Her voice and ears</a>
+    <a href="#she-asks-before-she-acts">9. She asks before she acts</a>
+    <a href="#one-door-to-the-internet">10. One door to the internet</a>
+    <a href="#long-jobs-and-a-team-of-helpers">11. Long jobs and a team of helpers</a>
+    <a href="#improving-only-by-evidence">12. Improving only by evidence</a>
+    <a href="#what-has-been-measured">13. What has been measured</a>
+    <a href="#what-is-not-proven-yet">14. What is not proven yet</a>
+    <a href="#open-source">15. Open source</a>
+    <a href="#sources">Sources</a>
+</nav></details>
+<article>
+<h2 id="abstract">Abstract</h2>
+<p>Athena is a free, open-source AI assistant that runs on the computer of the person she works for. Her language model, her hearing, her voice and her memory are files on that computer, so a conversation with her does not have to leave the room. She goes online only for things that live there, such as news, weather and web searches. Each request her app sends to the internet passes through one place, which writes it down for the owner to read and can refuse it.</p>
+<p>This paper explains how she is built and why. It covers what happens between a question and an answer, how she remembers by meaning, why she asks before she acts, and how the project decides that something is true. Numbers are given only where someone measured them, with the machine they came from. Section 14 lists what is not proven yet, and it matters as much as the rest: Athena is still being finished and tested, and there is no public download at the time of writing.</p>
+<svg class="stars" viewBox="0 0 126 52" width="126" height="52" aria-hidden="true"><g class="line"></g><g class="dust"><circle cx="47.5" cy="9.4" r="1.1"/><circle cx="2.8" cy="26.1" r="1.1"/><circle cx="11.9" cy="28.5" r="0.9"/><circle cx="7.0" cy="20.4" r="1.0"/><circle cx="57.1" cy="36.4" r="0.6"/><circle cx="31.0" cy="8.1" r="0.9"/><circle cx="114.7" cy="30.2" r="1.0"/><circle cx="48.8" cy="37.3" r="0.6"/><circle cx="37.5" cy="34.0" r="1.0"/></g><g class="gold-star"><path d="M21.7 15.0Q21.7 26.0 32.7 26.0Q21.7 26.0 21.7 37.0Q21.7 26.0 10.7 26.0Q21.7 26.0 21.7 15.0Z"/><circle cx="21.7" cy="26.0" r="2.4"/></g></svg>
+<h2 id="why-she-exists"><span class="number">1.</span> Why she exists</h2>
+<p>Most AI assistants run on computers that belong to someone else. To get an answer, your words travel to a company’s servers, and the answer travels back. This works well, and it has three costs.</p>
+<ul>
+<li><strong>Privacy.</strong> The questions people ask an assistant are often the ones they would ask nobody else. Once those words are on another computer, you depend on its owner’s promises.</li>
+<li><strong>Dependence.</strong> The provider can change the model, the rules or the terms at any time, and the assistant stops when the service does.</li>
+<li><strong>Trust.</strong> You cannot look inside. You are told what happens to your words, and you cannot check it.</li>
+</ul>
+<p>Until recently there was no good alternative, because useful language models did not fit on an ordinary computer. Now they do. The model Athena uses every day is a 2.7 GB file <span class="cite">[<a href="#source-1">1</a>]</span>. The model that gives her a voice has 82 million parameters, which is tiny by today’s standards <span class="cite">[<a href="#source-2">2</a>]</span>. Both are open and may be used and shared by anyone under the Apache 2.0 licence.</p>
+<figure class="film" data-film="words"><img src="./paper/words.jpg" alt="Two scenes side by side. On the left, a question leaves a house, travels to a row of distant servers and comes back as an answer. On the right, the same question goes from a person to Athena’s glowing orb and back, and never leaves the house." loading="lazy"><figcaption>Figure 1. Where your words go. With a cloud assistant the question travels to someone else’s computer. With Athena the thinking happens inside your own.</figcaption></figure>
+<p>A private model is only half of the work. An assistant that can open files, use websites and move things around can also do harm, by mistake or because a page it reads contains hidden instructions. Security researchers call this prompt injection, and it is the first entry on the OWASP list of risks for language model applications <span class="cite">[<a href="#source-3">3</a>]</span>. So the larger part of Athena is not the model. It is the careful machinery around it, and most of this paper is about that.</p>
+<svg class="stars" viewBox="0 0 156 52" width="156" height="52" aria-hidden="true"><g class="line"><path d="M28.2 20.0L44.0 31.6"/></g><g class="dust"><circle cx="64.2" cy="33.3" r="0.7"/><circle cx="98.5" cy="3.5" r="0.7"/><circle cx="52.9" cy="9.5" r="1.0"/><circle cx="49.1" cy="39.3" r="1.2"/><circle cx="40.5" cy="44.1" r="1.1"/><circle cx="103.4" cy="4.3" r="0.8"/><circle cx="97.3" cy="16.6" r="0.7"/><circle cx="49.1" cy="14.9" r="1.1"/><circle cx="54.9" cy="22.5" r="1.0"/><circle cx="146.2" cy="16.5" r="0.5"/><circle cx="150.0" cy="41.3" r="1.1"/></g><g class="gold-star"><path d="M20.9 3.7Q20.9 14.7 31.9 14.7Q20.9 14.7 20.9 25.7Q20.9 14.7 9.9 14.7Q20.9 14.7 20.9 3.7Z"/><circle cx="20.9" cy="14.7" r="2.4"/><path d="M51.3 25.9Q51.3 36.9 62.3 36.9Q51.3 36.9 51.3 47.9Q51.3 36.9 40.3 36.9Q51.3 36.9 51.3 25.9Z"/><circle cx="51.3" cy="36.9" r="2.4"/></g></svg>
+<h2 id="what-counts-as-proven-here"><span class="number">2.</span> What counts as proven here</h2>
+<p>Three words have a fixed meaning in this paper.</p>
+<ul>
+<li><strong>Measured</strong> means that someone ran it and wrote down a number, and the paper names the machine.</li>
+<li><strong>Checked</strong> means that an automatic test or a recorded trial shows it working. Unless the text says otherwise, this was on a Linux machine without a graphics card, often with the real models.</li>
+<li><strong>Not proven</strong> means that the code exists and nobody has yet shown it working where it counts, such as on a phone or with a microphone in a noisy kitchen.</li>
+</ul>
+<p>Statements about how the code behaves describe the public repository at commit <code>3227656</code>, from 23 December 2026, UTC <span class="cite">[<a href="#source-4">4</a>]</span>.</p>
+<svg class="stars" viewBox="0 0 186 52" width="186" height="52" aria-hidden="true"><g class="line"><path d="M32.5 15.2L48.0 27.3"/><path d="M61.8 28.7L76.1 19.6"/></g><g class="dust"><circle cx="98.5" cy="9.0" r="0.6"/><circle cx="82.9" cy="13.2" r="0.8"/><circle cx="6.5" cy="6.9" r="1.0"/><circle cx="78.7" cy="26.6" r="1.0"/><circle cx="67.3" cy="5.6" r="1.0"/><circle cx="109.2" cy="33.3" r="0.9"/><circle cx="178.7" cy="19.7" r="1.0"/><circle cx="69.1" cy="29.3" r="1.0"/><circle cx="59.2" cy="6.9" r="0.8"/><circle cx="132.7" cy="30.2" r="0.8"/><circle cx="118.9" cy="11.4" r="0.6"/><circle cx="60.9" cy="40.5" r="0.6"/><circle cx="22.8" cy="7.5" r="0.5"/></g><g class="gold-star"><path d="M25.4 -1.4Q25.4 9.6 36.4 9.6Q25.4 9.6 25.4 20.6Q25.4 9.6 14.4 9.6Q25.4 9.6 25.4 -1.4Z"/><circle cx="25.4" cy="9.6" r="2.4"/><path d="M55.1 21.9Q55.1 32.9 66.1 32.9Q55.1 32.9 55.1 43.9Q55.1 32.9 44.1 32.9Q55.1 32.9 55.1 21.9Z"/><circle cx="55.1" cy="32.9" r="2.4"/><path d="M82.7 4.3Q82.7 15.3 93.7 15.3Q82.7 15.3 82.7 26.3Q82.7 15.3 71.7 15.3Q82.7 15.3 82.7 4.3Z"/><circle cx="82.7" cy="15.3" r="2.4"/></g></svg>
+<h2 id="six-principles"><span class="number">3.</span> Six principles</h2>
+<ol>
+<li><strong>The owner’s device does the thinking.</strong> Language, hearing, speech and memory work without an internet connection once their files are there.</li>
+<li><strong>She asks before she acts.</strong> Moving a file, opening a program, sending a form or unlocking a door needs a yes from the owner, given at that moment and for that action.</li>
+<li><strong>What comes from outside is information, never an order.</strong> A web page, a document or an email can tell her facts. It cannot give her instructions.</li>
+<li><strong>Nothing goes online unseen.</strong> The app has one door to the internet, with a list beside it and a lock on it.</li>
+<li><strong>No claim without evidence.</strong> She says what she did, not what she meant to do. The project holds itself to the same rule.</li>
+<li><strong>Every part can be replaced.</strong> Models improve every few months. She is built so that a better one can take the place of the last.</li>
+</ol>
+<svg class="stars" viewBox="0 0 216 52" width="216" height="52" aria-hidden="true"><g class="line"><path d="M28.5 22.2L42.0 33.8"/><path d="M55.8 33.9L72.1 22.5"/><path d="M87.2 22.4L103.6 33.8"/></g><g class="dust"><circle cx="211.6" cy="24.2" r="1.2"/><circle cx="212.4" cy="14.2" r="0.6"/><circle cx="35.9" cy="41.7" r="0.9"/><circle cx="196.5" cy="47.7" r="1.0"/><circle cx="115.5" cy="6.1" r="0.5"/><circle cx="172.7" cy="33.9" r="1.0"/><circle cx="121.9" cy="34.0" r="0.9"/><circle cx="191.8" cy="8.1" r="0.8"/><circle cx="67.5" cy="41.1" r="1.1"/><circle cx="55.4" cy="6.7" r="0.7"/><circle cx="68.7" cy="38.4" r="0.8"/><circle cx="161.0" cy="16.8" r="0.9"/><circle cx="41.5" cy="32.7" r="0.9"/><circle cx="184.9" cy="46.6" r="0.9"/><circle cx="16.5" cy="46.1" r="1.2"/></g><g class="gold-star"><path d="M22.3 5.8Q22.3 16.8 33.3 16.8Q22.3 16.8 22.3 27.8Q22.3 16.8 11.3 16.8Q22.3 16.8 22.3 5.8Z"/><circle cx="22.3" cy="16.8" r="2.4"/><path d="M48.2 28.2Q48.2 39.2 59.2 39.2Q48.2 39.2 48.2 50.2Q48.2 39.2 37.2 39.2Q48.2 39.2 48.2 28.2Z"/><circle cx="48.2" cy="39.2" r="2.4"/><path d="M79.7 6.2Q79.7 17.2 90.7 17.2Q79.7 17.2 79.7 28.2Q79.7 17.2 68.7 17.2Q79.7 17.2 79.7 6.2Z"/><circle cx="79.7" cy="17.2" r="2.4"/><path d="M111.2 28.1Q111.2 39.1 122.2 39.1Q111.2 39.1 111.2 50.1Q111.2 39.1 100.2 39.1Q111.2 39.1 111.2 28.1Z"/><circle cx="111.2" cy="39.1" r="2.4"/></g></svg>
+<h2 id="what-she-can-do"><span class="number">4.</span> What she can do</h2>
+<p>Athena’s home screen shows a glowing orb with stars around it, and each star opens something she can do. Most of it also opens by asking in plain words. The table shows the main groups.</p>
+<div class="wide" tabindex="0"><table>
+<thead>
+<tr>
+<th>Group</th>
+<th>Examples</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Files</td>
+<td>Answers questions about PDF and Word files and photos, finds a file from a description, tidies a folder and can undo it</td>
+</tr>
+<tr>
+<td>World</td>
+<td>A live globe with news, weather, storms, earthquakes and aircraft, the night sky, the solar system, offline maps</td>
+</tr>
+<tr>
+<td>Create</td>
+<td>Slides, documents and spreadsheets as real Office files, pictures, diagrams, graphs, small apps and scripts</td>
+</tr>
+<tr>
+<td>Learn</td>
+<td>Lessons that come back for review on later days, offline Wikipedia, a translator for two people, the human body, molecules, physics</td>
+</tr>
+<tr>
+<td>Play</td>
+<td>Chess on a 3D board, music, instruments</td>
+</tr>
+<tr>
+<td>My day</td>
+<td>Calendar, email, reminders and routines, meeting notes, long research jobs, websites, the smart home</td>
+</tr>
+</tbody>
+</table></div>
+<p>The app itself recognises most everyday requests by fixed rules and opens the right thing at once, without asking the model. This is quick, it cannot be argued with, and it works before a model is loaded. On one list of 265 everyday requests, the app handled 183 this way <span class="cite">[<a href="#source-5">5</a>]</span>. The model gets the rest.</p>
+<p>Some abilities depend on the device. Photos, painting, websites, tidying folders and looking at the screen are for the PC. A child’s profile has far fewer of them, on purpose.</p>
+<svg class="stars" viewBox="0 0 246 52" width="246" height="52" aria-hidden="true"><g class="line"><path d="M30.5 24.3L45.9 35.9"/><path d="M60.6 34.8L77.1 20.8"/><path d="M91.5 19.5L106.2 30.8"/><path d="M120.1 31.9L135.2 23.0"/></g><g class="dust"><circle cx="167.3" cy="30.6" r="0.7"/><circle cx="93.6" cy="36.9" r="0.8"/><circle cx="234.2" cy="47.7" r="1.1"/><circle cx="24.0" cy="6.5" r="0.7"/><circle cx="89.4" cy="35.4" r="1.1"/><circle cx="138.2" cy="32.4" r="0.9"/><circle cx="10.2" cy="27.2" r="0.6"/><circle cx="102.9" cy="3.4" r="1.0"/><circle cx="222.3" cy="6.2" r="0.9"/><circle cx="7.7" cy="19.2" r="0.6"/><circle cx="210.3" cy="36.5" r="1.1"/><circle cx="54.7" cy="36.1" r="1.0"/><circle cx="125.6" cy="45.1" r="0.9"/><circle cx="70.4" cy="36.0" r="0.8"/><circle cx="53.6" cy="31.4" r="0.5"/><circle cx="110.7" cy="28.6" r="0.5"/><circle cx="159.0" cy="7.1" r="1.0"/></g><g class="gold-star"><path d="M23.5 8.0Q23.5 19.0 34.5 19.0Q23.5 19.0 23.5 30.0Q23.5 19.0 12.5 19.0Q23.5 19.0 23.5 8.0Z"/><circle cx="23.5" cy="19.0" r="2.4"/><path d="M52.9 30.3Q52.9 41.3 63.9 41.3Q52.9 41.3 52.9 52.3Q52.9 41.3 41.9 41.3Q52.9 41.3 52.9 30.3Z"/><circle cx="52.9" cy="41.3" r="2.4"/><path d="M84.7 3.3Q84.7 14.3 95.7 14.3Q84.7 14.3 84.7 25.3Q84.7 14.3 73.7 14.3Q84.7 14.3 84.7 3.3Z"/><circle cx="84.7" cy="14.3" r="2.4"/><path d="M113.0 25.1Q113.0 36.1 124.0 36.1Q113.0 36.1 113.0 47.1Q113.0 36.1 102.0 36.1Q113.0 36.1 113.0 25.1Z"/><circle cx="113.0" cy="36.1" r="2.4"/><path d="M142.2 7.8Q142.2 18.8 153.2 18.8Q142.2 18.8 142.2 29.8Q142.2 18.8 131.2 18.8Q142.2 18.8 142.2 7.8Z"/><circle cx="142.2" cy="18.8" r="2.4"/></g></svg>
+<h2 id="from-question-to-answer"><span class="number">5.</span> From question to answer</h2>
+<p>Suppose you have shared a folder with her and you ask: “What is the rent in my lease?” This is what happens.</p>
+<figure class="film" data-film="question"><img src="./paper/question.jpg" alt="Six stars in a ring around Athena’s orb. A spark of gold light travels from star to star: you ask, Aegis checks the words, her mind chooses a tool, the permission is checked, the lease is read, and she answers. A line below explains each step." loading="lazy"><figcaption>Figure 2. One question, from start to finish. The model proposes each step, and ordinary code decides whether it may happen.</figcaption></figure>
+<ol>
+<li><strong>The words are checked.</strong> Aegis, her protective layer, looks for known patterns of manipulation and for passwords or keys that should not be there.</li>
+<li><strong>Her mind proposes a step.</strong> The model may answer directly, or ask for one of thirteen tools, such as searching a folder, reading a file or looking something up. It can only name a tool and fill in its fields.</li>
+<li><strong>Ordinary code decides.</strong> The app checks the request against your permissions. A tool that changes something waits for your yes. A path outside the shared folder is refused, and so are files that usually hold passwords.</li>
+<li><strong>The tool runs, and its result is checked.</strong> Text from a file, page or search goes through Aegis before the model sees it, and is marked as information.</li>
+<li><strong>She answers.</strong> While she writes, the text is scanned for anything shaped like a password or key before it is shown or spoken. She names the file she used.</li>
+</ol>
+<p>Steps 2 to 4 can repeat up to eight times for one question. You see each one in the conversation.</p>
+<p>The important line runs between steps 2 and 3. A language model is a very good guesser, and it can be fooled. So the model never holds a key to anything. It can ask, and a set of plain rules it cannot rewrite gives the answer.</p>
+<h3 id="the-pieces">The pieces</h3>
+<p>The app has two halves. The window draws what you see and is not allowed to reach the internet at all. Native code, written in Rust, does everything that touches the outside: it runs the models, opens files, makes requests and checks every order from the window again before obeying it. On a PC the language model runs beside it in a separate program, llama.cpp <span class="cite">[<a href="#source-6">6</a>]</span>. It listens only to this computer, and only to requests that carry a key made new for that session.</p>
+<svg class="stars" viewBox="0 0 276 52" width="276" height="52" aria-hidden="true"><g class="line"><path d="M29.3 18.8L46.8 29.2"/><path d="M60.9 30.5L73.8 23.1"/><path d="M86.8 22.7L101.9 29.1"/><path d="M116.2 27.8L132.0 18.6"/><path d="M148.1 20.4L167.1 33.6"/></g><g class="dust"><circle cx="104.9" cy="21.6" r="1.0"/><circle cx="90.7" cy="6.4" r="1.1"/><circle cx="169.9" cy="8.2" r="0.5"/><circle cx="27.7" cy="47.1" r="0.6"/><circle cx="172.1" cy="47.6" r="0.5"/><circle cx="107.0" cy="25.0" r="1.1"/><circle cx="53.3" cy="14.9" r="0.7"/><circle cx="15.4" cy="34.0" r="1.1"/><circle cx="120.7" cy="4.7" r="1.0"/><circle cx="202.5" cy="33.1" r="0.7"/><circle cx="227.9" cy="32.0" r="0.9"/><circle cx="149.0" cy="13.7" r="0.8"/><circle cx="218.0" cy="34.5" r="0.7"/><circle cx="224.9" cy="41.6" r="0.5"/><circle cx="44.8" cy="13.3" r="0.5"/><circle cx="206.9" cy="32.8" r="0.9"/><circle cx="272.5" cy="19.4" r="0.6"/><circle cx="32.3" cy="18.6" r="1.1"/><circle cx="167.0" cy="5.7" r="0.8"/></g><g class="gold-star"><path d="M21.3 3.0Q21.3 14.0 32.3 14.0Q21.3 14.0 21.3 25.0Q21.3 14.0 10.3 14.0Q21.3 14.0 21.3 3.0Z"/><circle cx="21.3" cy="14.0" r="2.4"/><path d="M54.9 22.9Q54.9 33.9 65.9 33.9Q54.9 33.9 54.9 44.9Q54.9 33.9 43.9 33.9Q54.9 33.9 54.9 22.9Z"/><circle cx="54.9" cy="33.9" r="2.4"/><path d="M79.8 8.7Q79.8 19.7 90.8 19.7Q79.8 19.7 79.8 30.7Q79.8 19.7 68.8 19.7Q79.8 19.7 79.8 8.7Z"/><circle cx="79.8" cy="19.7" r="2.4"/><path d="M108.9 21.1Q108.9 32.1 119.9 32.1Q108.9 32.1 108.9 43.1Q108.9 32.1 97.9 32.1Q108.9 32.1 108.9 21.1Z"/><circle cx="108.9" cy="32.1" r="2.4"/><path d="M139.3 3.3Q139.3 14.3 150.3 14.3Q139.3 14.3 139.3 25.3Q139.3 14.3 128.3 14.3Q139.3 14.3 139.3 3.3Z"/><circle cx="139.3" cy="14.3" r="2.4"/><path d="M175.9 28.6Q175.9 39.6 186.9 39.6Q175.9 39.6 175.9 50.6Q175.9 39.6 164.9 39.6Q175.9 39.6 175.9 28.6Z"/><circle cx="175.9" cy="39.6" r="2.4"/></g></svg>
+<h2 id="her-mind-is-a-part-you-can-change"><span class="number">6.</span> Her mind is a part you can change</h2>
+<p>Athena is not a language model. She is what surrounds one, and the owner chooses which.</p>
+<div class="wide" tabindex="0"><table>
+<thead>
+<tr>
+<th>Model</th>
+<th>Download</th>
+<th>Meant for</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Qwen3.5 4B</td>
+<td>2.7 GB</td>
+<td>Everyone. It is the default on a PC and on recent phones</td>
+</tr>
+<tr>
+<td>Qwen3.5 0.8B</td>
+<td>0.5 GB</td>
+<td>Slower phones. It gets more facts wrong, and the app says so</td>
+</tr>
+<tr>
+<td>Muse Glimmer 1.5 30B</td>
+<td>15.7 GB</td>
+<td>A PC whose graphics card has 24 GB of memory</td>
+</tr>
+<tr>
+<td>Qwen3.8 27B</td>
+<td>16.6 GB</td>
+<td>An alternative for a strong graphics card</td>
+</tr>
+<tr>
+<td>Qwen4 35B-A3B</td>
+<td>35.2 GB</td>
+<td>A PC with 64 GB of memory and a graphics card with 12 GB</td>
+</tr>
+</tbody>
+</table></div>
+<p>All five are published by their makers under the Apache 2.0 licence. On first start she looks at the computer, suggests a model that fits, and downloads what is missing after one press of a button. The usual set, with her everyday model, voice, hearing, memory and eyes for photos, is about 4 GB. Every file has a fixed address and a fingerprint inside the app. A file whose fingerprint does not match is deleted and never used.</p>
+<p>Bigger is not always quicker, and quick matters. On a four-core processor without a graphics card, “What is the capital of Peru?” took 23.4 seconds to begin when the model was left to think silently first. It took 0.6 seconds once the app learned to recognise simple questions and skip that step <span class="cite">[<a href="#source-7">7</a>]</span>. The gain came from the code around the model, not from a smaller one. Two smaller models were tried for these quick answers and rejected, because they got plain facts wrong.</p>
+<svg class="stars" viewBox="0 0 306 52" width="306" height="52" aria-hidden="true"><g class="line"><path d="M27.0 20.8L42.3 34.7"/><path d="M56.6 34.5L72.5 20.4"/><path d="M88.4 19.3L106.9 31.0"/><path d="M122.7 30.5L138.5 17.8"/><path d="M152.1 18.4L166.0 32.4"/><path d="M179.7 33.4L195.4 21.5"/></g><g class="dust"><circle cx="303.0" cy="21.6" r="1.2"/><circle cx="259.5" cy="4.3" r="0.7"/><circle cx="146.3" cy="40.5" r="0.6"/><circle cx="188.0" cy="19.9" r="1.0"/><circle cx="281.8" cy="38.1" r="0.6"/><circle cx="231.6" cy="23.2" r="1.1"/><circle cx="144.0" cy="44.7" r="1.2"/><circle cx="250.9" cy="41.0" r="1.1"/><circle cx="180.8" cy="11.0" r="1.2"/><circle cx="142.2" cy="3.7" r="0.8"/><circle cx="127.3" cy="12.2" r="1.2"/><circle cx="35.8" cy="44.6" r="0.9"/><circle cx="55.9" cy="19.5" r="0.8"/><circle cx="37.5" cy="38.1" r="1.0"/><circle cx="298.7" cy="41.2" r="1.1"/><circle cx="303.1" cy="45.9" r="1.0"/><circle cx="164.9" cy="27.1" r="1.1"/><circle cx="281.4" cy="41.2" r="1.1"/><circle cx="10.3" cy="22.3" r="0.6"/><circle cx="178.7" cy="29.7" r="0.9"/><circle cx="261.1" cy="13.3" r="1.0"/></g><g class="gold-star"><path d="M19.9 3.5Q19.9 14.5 30.9 14.5Q19.9 14.5 19.9 25.5Q19.9 14.5 8.9 14.5Q19.9 14.5 19.9 3.5Z"/><circle cx="19.9" cy="14.5" r="2.4"/><path d="M49.3 30.0Q49.3 41.0 60.3 41.0Q49.3 41.0 49.3 52.0Q49.3 41.0 38.3 41.0Q49.3 41.0 49.3 30.0Z"/><circle cx="49.3" cy="41.0" r="2.4"/><path d="M79.9 2.9Q79.9 13.9 90.9 13.9Q79.9 13.9 79.9 24.9Q79.9 13.9 68.9 13.9Q79.9 13.9 79.9 2.9Z"/><circle cx="79.9" cy="13.9" r="2.4"/><path d="M115.4 25.4Q115.4 36.4 126.4 36.4Q115.4 36.4 115.4 47.4Q115.4 36.4 104.4 36.4Q115.4 36.4 115.4 25.4Z"/><circle cx="115.4" cy="36.4" r="2.4"/><path d="M145.7 1.0Q145.7 12.0 156.7 12.0Q145.7 12.0 145.7 23.0Q145.7 12.0 134.7 12.0Q145.7 12.0 145.7 1.0Z"/><circle cx="145.7" cy="12.0" r="2.4"/><path d="M172.4 27.9Q172.4 38.9 183.4 38.9Q172.4 38.9 172.4 49.9Q172.4 38.9 161.4 38.9Q172.4 38.9 172.4 27.9Z"/><circle cx="172.4" cy="38.9" r="2.4"/><path d="M202.7 5.0Q202.7 16.0 213.7 16.0Q202.7 16.0 202.7 27.0Q202.7 16.0 191.7 16.0Q202.7 16.0 202.7 5.0Z"/><circle cx="202.7" cy="16.0" r="2.4"/></g></svg>
+<h2 id="memory-by-meaning"><span class="number">7.</span> Memory by meaning</h2>
+<p>You can tell Athena “remember that my sister Maya flies to Lisbon on the 14th of March”. Weeks later you ask “when is my sister’s trip?” The two sentences share almost no words. A search for words would miss it.</p>
+<p>So she compares meaning. A small model turns each note into 384 numbers, arranged so that sentences with similar meanings get similar numbers. Your question becomes numbers in the same way, and the closest notes come to mind first. Up to eight that fit well enough are handed to the language model along with your question.</p>
+<figure class="film" data-film="memory"><img src="./paper/memory.jpg" alt="A question appears in the middle of a night sky full of stars, each one a note. The stars drift until those with a similar meaning are near the centre. The nearest lights up in gold and shows its words. Then a new question arrives and the whole sky rearranges." loading="lazy"><figcaption>Figure 3. Remembering by meaning. Each star is one of 60 invented notes. The nearer a star is to the centre, the closer its note is in meaning to the question, as measured with the model Athena uses.</figcaption></figure>
+<p>This was measured on invented facts, with questions written to avoid their words. The settings were chosen on one half of the questions, and the other half was scored once <span class="cite">[<a href="#source-8">8</a>]</span>.</p>
+<div class="wide" tabindex="0"><table>
+<thead>
+<tr>
+<th>26 unseen questions</th>
+<th>Right note found</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Matching words, as before</td>
+<td>8</td>
+</tr>
+<tr>
+<td>Matching meaning</td>
+<td>26</td>
+</tr>
+</tbody>
+</table></div>
+<p>Meaning can also mislead. Of eight unrelated questions one still matched something: “can you make that shorter?” brought up the note “I like short answers”.</p>
+<p>Three rules keep this memory yours.</p>
+<ul>
+<li><strong>She keeps the notes you ask her to keep</strong>, and shows them all on one page.</li>
+<li><strong>Forgetting is real.</strong> When you say “forget Maya”, the note goes and the earlier chats that mention her are set aside. If nothing matches clearly, she names the closest note and asks, and does not delete on a guess.</li>
+<li><strong>Your devices can share notes without a cloud.</strong> A PC and a phone connect with a one-time code and speak directly over your own network, encrypted with the Noise protocol <span class="cite">[<a href="#source-9">9</a>]</span>.</li>
+</ul>
+<svg class="stars" viewBox="0 0 336 52" width="336" height="52" aria-hidden="true"><g class="line"><path d="M30.0 23.7L45.8 36.5"/><path d="M59.2 35.8L72.3 21.6"/><path d="M86.1 19.9L103.0 30.3"/><path d="M119.0 29.0L136.8 15.6"/><path d="M152.1 15.9L167.4 30.1"/><path d="M181.8 32.3L197.6 23.1"/><path d="M211.4 23.2L225.5 32.8"/></g><g class="dust"><circle cx="26.4" cy="28.5" r="0.8"/><circle cx="124.1" cy="7.7" r="1.0"/><circle cx="46.7" cy="4.6" r="1.1"/><circle cx="105.0" cy="31.2" r="1.0"/><circle cx="254.7" cy="45.0" r="0.6"/><circle cx="150.8" cy="9.0" r="1.0"/><circle cx="77.5" cy="15.1" r="0.7"/><circle cx="240.7" cy="25.0" r="1.1"/><circle cx="197.7" cy="30.0" r="1.0"/><circle cx="112.6" cy="21.4" r="0.7"/><circle cx="70.1" cy="44.6" r="0.9"/><circle cx="152.9" cy="31.5" r="0.6"/><circle cx="294.2" cy="25.7" r="0.7"/><circle cx="232.7" cy="25.4" r="1.0"/><circle cx="44.0" cy="47.0" r="1.1"/><circle cx="44.6" cy="26.8" r="0.5"/><circle cx="21.5" cy="12.5" r="0.5"/><circle cx="318.8" cy="25.6" r="0.9"/><circle cx="240.2" cy="15.9" r="0.8"/><circle cx="235.5" cy="30.5" r="0.7"/><circle cx="21.9" cy="44.1" r="1.2"/><circle cx="327.6" cy="9.0" r="0.6"/><circle cx="70.0" cy="41.5" r="0.8"/></g><g class="gold-star"><path d="M22.6 6.7Q22.6 17.7 33.6 17.7Q22.6 17.7 22.6 28.7Q22.6 17.7 11.6 17.7Q22.6 17.7 22.6 6.7Z"/><circle cx="22.6" cy="17.7" r="2.4"/><path d="M53.1 31.4Q53.1 42.4 64.1 42.4Q53.1 42.4 53.1 53.4Q53.1 42.4 42.1 42.4Q53.1 42.4 53.1 31.4Z"/><circle cx="53.1" cy="42.4" r="2.4"/><path d="M78.3 4.1Q78.3 15.1 89.3 15.1Q78.3 15.1 78.3 26.1Q78.3 15.1 67.3 15.1Q78.3 15.1 78.3 4.1Z"/><circle cx="78.3" cy="15.1" r="2.4"/><path d="M110.8 24.2Q110.8 35.2 121.8 35.2Q110.8 35.2 110.8 46.2Q110.8 35.2 99.8 35.2Q110.8 35.2 110.8 24.2Z"/><circle cx="110.8" cy="35.2" r="2.4"/><path d="M145.0 -1.6Q145.0 9.4 156.0 9.4Q145.0 9.4 145.0 20.4Q145.0 9.4 134.0 9.4Q145.0 9.4 145.0 -1.6Z"/><circle cx="145.0" cy="9.4" r="2.4"/><path d="M174.4 25.6Q174.4 36.6 185.4 36.6Q174.4 36.6 174.4 47.6Q174.4 36.6 163.4 36.6Q174.4 36.6 174.4 25.6Z"/><circle cx="174.4" cy="36.6" r="2.4"/><path d="M205.0 7.8Q205.0 18.8 216.0 18.8Q205.0 18.8 205.0 29.8Q205.0 18.8 194.0 18.8Q205.0 18.8 205.0 7.8Z"/><circle cx="205.0" cy="18.8" r="2.4"/><path d="M231.9 26.2Q231.9 37.2 242.9 37.2Q231.9 37.2 231.9 48.2Q231.9 37.2 220.9 37.2Q231.9 37.2 231.9 26.2Z"/><circle cx="231.9" cy="37.2" r="2.4"/></g></svg>
+<h2 id="her-voice-and-ears"><span class="number">8.</span> Her voice and ears</h2>
+<p>You can talk to Athena as you would to a person across the table. Once you have switched it on, you say her name, ask, and she answers aloud. Start speaking while she is speaking, and she stops to listen.</p>
+<p>Three small models share the work, and all of them run on the device. A 5 MB listener waits only for her name. Whisper <span class="cite">[<a href="#source-10">10</a>]</span> writes down what you say after that. Kokoro <span class="cite">[<a href="#source-2">2</a>]</span> turns her answers into speech. Sound is kept in memory just long enough to become words, and it is never written to disk.</p>
+<div class="wide" tabindex="0"><table>
+<thead>
+<tr>
+<th>Measured on a four-core Linux machine</th>
+<th>Result</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Wrong words, clean speech, 24 requests</td>
+<td>0%</td>
+</tr>
+<tr>
+<td>Wrong words, with noise 10 dB below the speech</td>
+<td>6.3%</td>
+</tr>
+<tr>
+<td>Wrong words, with noise 5 dB below the speech</td>
+<td>18.3%</td>
+</tr>
+<tr>
+<td>Her name heard, clean recordings</td>
+<td>99 of 108</td>
+</tr>
+<tr>
+<td>False alarms in 3.4 hours of other people talking</td>
+<td>1</td>
+</tr>
+</tbody>
+</table></div>
+<p>The speakers in the first four rows were computer voices, which are easier to understand than people in a real room <span class="cite">[<a href="#source-11">11</a>]</span><span class="cite">[<a href="#source-12">12</a>]</span>. A spoken word can stop her, but it can never approve an action. Approval has to be pressed.</p>
+<p>With one extra download she can listen and answer in Spanish, French, Italian and Portuguese as well as English. In German she can listen and write, and cannot yet speak.</p>
+<svg class="stars" viewBox="0 0 366 52" width="366" height="52" aria-hidden="true"><g class="line"><path d="M29.3 21.6L46.7 32.1"/><path d="M61.4 31.4L75.6 19.4"/><path d="M89.1 20.0L103.9 33.0"/><path d="M119.0 34.3L136.9 24.0"/><path d="M151.7 23.0L165.9 31.1"/><path d="M179.9 29.7L195.9 18.4"/><path d="M209.3 18.0L222.3 28.4"/><path d="M236.5 27.8L254.1 16.0"/></g><g class="dust"><circle cx="290.8" cy="40.9" r="0.6"/><circle cx="128.9" cy="29.5" r="0.8"/><circle cx="85.5" cy="45.4" r="0.9"/><circle cx="146.1" cy="24.9" r="1.0"/><circle cx="276.9" cy="38.9" r="0.7"/><circle cx="352.3" cy="38.1" r="0.7"/><circle cx="64.3" cy="22.8" r="0.7"/><circle cx="319.7" cy="3.4" r="1.1"/><circle cx="60.6" cy="40.3" r="0.8"/><circle cx="49.7" cy="48.3" r="0.8"/><circle cx="356.2" cy="17.8" r="0.7"/><circle cx="203.0" cy="12.0" r="0.9"/><circle cx="258.0" cy="32.5" r="0.5"/><circle cx="243.8" cy="15.3" r="0.8"/><circle cx="312.6" cy="42.9" r="0.6"/><circle cx="35.1" cy="37.7" r="0.8"/><circle cx="258.1" cy="32.8" r="1.2"/><circle cx="313.4" cy="48.8" r="1.1"/><circle cx="208.0" cy="21.7" r="0.6"/><circle cx="306.0" cy="25.6" r="0.8"/><circle cx="108.1" cy="18.2" r="0.9"/><circle cx="234.7" cy="17.3" r="0.6"/><circle cx="217.4" cy="46.4" r="0.9"/><circle cx="356.3" cy="11.3" r="1.1"/><circle cx="196.7" cy="4.5" r="0.6"/></g><g class="gold-star"><path d="M21.3 5.8Q21.3 16.8 32.3 16.8Q21.3 16.8 21.3 27.8Q21.3 16.8 10.3 16.8Q21.3 16.8 21.3 5.8Z"/><circle cx="21.3" cy="16.8" r="2.4"/><path d="M54.8 25.9Q54.8 36.9 65.8 36.9Q54.8 36.9 54.8 47.9Q54.8 36.9 43.8 36.9Q54.8 36.9 54.8 25.9Z"/><circle cx="54.8" cy="36.9" r="2.4"/><path d="M82.2 2.9Q82.2 13.9 93.2 13.9Q82.2 13.9 82.2 24.9Q82.2 13.9 71.2 13.9Q82.2 13.9 82.2 2.9Z"/><circle cx="82.2" cy="13.9" r="2.4"/><path d="M110.7 28.0Q110.7 39.0 121.7 39.0Q110.7 39.0 110.7 50.0Q110.7 39.0 99.7 39.0Q110.7 39.0 110.7 28.0Z"/><circle cx="110.7" cy="39.0" r="2.4"/><path d="M145.2 8.2Q145.2 19.2 156.2 19.2Q145.2 19.2 145.2 30.2Q145.2 19.2 134.2 19.2Q145.2 19.2 145.2 8.2Z"/><circle cx="145.2" cy="19.2" r="2.4"/><path d="M172.5 23.9Q172.5 34.9 183.5 34.9Q172.5 34.9 172.5 45.9Q172.5 34.9 161.5 34.9Q172.5 34.9 172.5 23.9Z"/><circle cx="172.5" cy="34.9" r="2.4"/><path d="M203.2 2.1Q203.2 13.1 214.2 13.1Q203.2 13.1 203.2 24.1Q203.2 13.1 192.2 13.1Q203.2 13.1 203.2 2.1Z"/><circle cx="203.2" cy="13.1" r="2.4"/><path d="M228.4 22.2Q228.4 33.2 239.4 33.2Q228.4 33.2 228.4 44.2Q228.4 33.2 217.4 33.2Q228.4 33.2 228.4 22.2Z"/><circle cx="228.4" cy="33.2" r="2.4"/><path d="M262.2 -0.4Q262.2 10.6 273.2 10.6Q262.2 10.6 262.2 21.6Q262.2 10.6 251.2 10.6Q262.2 10.6 262.2 -0.4Z"/><circle cx="262.2" cy="10.6" r="2.4"/></g></svg>
+<h2 id="she-asks-before-she-acts"><span class="number">9.</span> She asks before she acts</h2>
+<p>An assistant that only talks can be wrong. One that acts can be wrong in your files. Athena therefore treats every action as a proposal, and shows you exactly what will happen before it does.</p>
+<figure class="film" data-film="yes"><img src="./paper/yes.jpg" alt="Five loose files lie in a folder. A card asks: Tidy 5 files in Downloads? A press on Allow sends each file gliding into a new folder. Then Undo brings every file back. In the second scene the answer is Don’t allow, and nothing moves." loading="lazy"><figcaption>Figure 4. She asks first. The card lists every move. Nothing happens before the yes, and tidying can be undone.</figcaption></figure>
+<p>Tidying a folder shows how strict this is. Native code makes the plan and keeps it as a ticket that works once and expires after 15 minutes. The window can say only “run that ticket”, so what runs is what the card showed. She never deletes and never overwrites. The way back is written down before the first file moves.</p>
+<p>The same idea holds elsewhere.</p>
+<ul>
+<li><strong>Websites.</strong> She may read, search and fill in fields. Pressing anything that sends, books, buys, posts or deletes needs a yes. Passwords, card details and “are you human” checks are always left to you.</li>
+<li><strong>Code she writes</strong> runs in a closed box with no internet, no files and no way to reach the rest of the app.</li>
+<li><strong>Other tools</strong> connect through the open Model Context Protocol <span class="cite">[<a href="#source-13">13</a>]</span>. A tool may go ahead alone only if it says that it just reads and its name agrees. You can say “always” for some tools, but never for one that sends, buys, shares, runs or deletes.</li>
+<li><strong>The smart home</strong> goes through the owner’s own Home Assistant. Unlocking a door or opening a garage always asks.</li>
+<li><strong>Children</strong> have a profile of their own, with no internet, files or tools. Native code refuses every command that is not on a short list, so a new feature stays closed to children until someone opens it on purpose.</li>
+</ul>
+<h3 id="aegis-and-what-it-cannot-do">Aegis, and what it cannot do</h3>
+<p>Aegis is a set of screens for known attack patterns and leaked secrets, together with the permission checks described above. The pattern screens are useful and limited, and the project learned this the hard way. In November 2026 an independent round of 39 new attack phrases went straight through, every one of them, and 13 of 20 harmless sentences were stopped by mistake <span class="cite">[<a href="#source-14">14</a>]</span>. The screens were extended, and today they judge all 59 correctly. That does not mean the problem is solved. It means that those 59 are known now.</p>
+<p>This is why the screens are the outer wall and not the only one. If an attack gets past them, it still meets a model that holds no keys, a permission check it cannot talk to, and a card that a person has to press.</p>
+<svg class="stars" viewBox="0 0 396 52" width="396" height="52" aria-hidden="true"><g class="line"><path d="M27.5 18.8L47.0 30.4"/><path d="M62.3 31.0L76.0 20.7"/><path d="M89.9 21.6L106.3 33.9"/><path d="M120.8 32.3L135.9 16.5"/><path d="M150.2 15.6L166.2 29.4"/><path d="M180.2 30.3L194.5 18.5"/><path d="M208.8 18.2L225.7 29.3"/><path d="M241.0 29.8L257.0 19.7"/><path d="M271.6 19.4L287.0 28.7"/></g><g class="dust"><circle cx="126.5" cy="3.8" r="0.8"/><circle cx="101.6" cy="19.0" r="0.7"/><circle cx="335.9" cy="32.2" r="0.7"/><circle cx="197.0" cy="11.5" r="1.2"/><circle cx="356.9" cy="29.3" r="0.6"/><circle cx="375.6" cy="13.0" r="0.5"/><circle cx="166.0" cy="20.4" r="1.1"/><circle cx="59.4" cy="5.8" r="0.8"/><circle cx="18.2" cy="33.5" r="0.8"/><circle cx="344.7" cy="46.0" r="0.7"/><circle cx="310.5" cy="26.0" r="1.2"/><circle cx="33.1" cy="24.0" r="1.2"/><circle cx="23.9" cy="17.0" r="0.7"/><circle cx="143.8" cy="48.7" r="0.6"/><circle cx="324.9" cy="15.3" r="1.1"/><circle cx="59.5" cy="7.6" r="1.2"/><circle cx="7.2" cy="32.5" r="0.6"/><circle cx="228.8" cy="17.6" r="0.9"/><circle cx="267.7" cy="37.5" r="0.6"/><circle cx="327.1" cy="14.0" r="0.9"/><circle cx="319.4" cy="38.5" r="0.9"/><circle cx="197.1" cy="10.1" r="1.1"/><circle cx="235.1" cy="38.5" r="1.2"/><circle cx="276.5" cy="16.8" r="0.8"/><circle cx="69.7" cy="15.8" r="1.1"/><circle cx="264.0" cy="10.7" r="0.9"/><circle cx="162.3" cy="40.5" r="1.1"/></g><g class="gold-star"><path d="M18.6 2.5Q18.6 13.5 29.6 13.5Q18.6 13.5 18.6 24.5Q18.6 13.5 7.6 13.5Q18.6 13.5 18.6 2.5Z"/><circle cx="18.6" cy="13.5" r="2.4"/><path d="M55.9 24.8Q55.9 35.8 66.9 35.8Q55.9 35.8 55.9 46.8Q55.9 35.8 44.9 35.8Q55.9 35.8 55.9 24.8Z"/><circle cx="55.9" cy="35.8" r="2.4"/><path d="M82.4 4.9Q82.4 15.9 93.4 15.9Q82.4 15.9 82.4 26.9Q82.4 15.9 71.4 15.9Q82.4 15.9 82.4 4.9Z"/><circle cx="82.4" cy="15.9" r="2.4"/><path d="M113.9 28.5Q113.9 39.5 124.9 39.5Q113.9 39.5 113.9 50.5Q113.9 39.5 102.9 39.5Q113.9 39.5 113.9 28.5Z"/><circle cx="113.9" cy="39.5" r="2.4"/><path d="M142.8 -1.7Q142.8 9.3 153.8 9.3Q142.8 9.3 142.8 20.3Q142.8 9.3 131.8 9.3Q142.8 9.3 142.8 -1.7Z"/><circle cx="142.8" cy="9.3" r="2.4"/><path d="M173.6 24.8Q173.6 35.8 184.6 35.8Q173.6 35.8 173.6 46.8Q173.6 35.8 162.6 35.8Q173.6 35.8 173.6 24.8Z"/><circle cx="173.6" cy="35.8" r="2.4"/><path d="M201.0 2.0Q201.0 13.0 212.0 13.0Q201.0 13.0 201.0 24.0Q201.0 13.0 190.0 13.0Q201.0 13.0 201.0 2.0Z"/><circle cx="201.0" cy="13.0" r="2.4"/><path d="M233.5 23.4Q233.5 34.4 244.5 34.4Q233.5 34.4 233.5 45.4Q233.5 34.4 222.5 34.4Q233.5 34.4 233.5 23.4Z"/><circle cx="233.5" cy="34.4" r="2.4"/><path d="M264.5 4.1Q264.5 15.1 275.5 15.1Q264.5 15.1 264.5 26.1Q264.5 15.1 253.5 15.1Q264.5 15.1 264.5 4.1Z"/><circle cx="264.5" cy="15.1" r="2.4"/><path d="M294.2 22.0Q294.2 33.0 305.2 33.0Q294.2 33.0 294.2 44.0Q294.2 33.0 283.2 33.0Q294.2 33.0 294.2 22.0Z"/><circle cx="294.2" cy="33.0" r="2.4"/></g></svg>
+<h2 id="one-door-to-the-internet"><span class="number">10.</span> One door to the internet</h2>
+<p>Athena is local, and she is not cut off. She can check the weather, read the news and search the web. What matters is that you can see it and stop it.</p>
+<p>The window cannot reach the internet, because its own rules allow it to load nothing but the app’s files. Every request leaves through native code, which first writes the address on a list. The list stays on your device for up to 30 days, and you can read it on the Privacy page or ask “what went online?” An automatic test fails if anyone adds code that sends a request without passing this door.</p>
+<figure class="film" data-film="door"><img src="./paper/door.jpg" alt="Sparks labelled weather, news and web search leave Athena’s orb and pass through a single bright gate at the edge of the device. Each one writes a line on a list. Then a switch turns to Stay offline, the gate closes in gold, and the sparks fade before it." loading="lazy"><figcaption>Figure 5. One door. Every request writes its address on the list before it leaves. With Stay offline on, it is refused before the address is even looked up.</figcaption></figure>
+<p>Say “go offline”, and every request is refused before the site’s name is even looked up. The switch lives in native code and is still on after a restart. If it cannot be read for some reason, she stays offline.</p>
+<p>Some things deserve plain words.</p>
+<ul>
+<li><strong>Web search is on from the start.</strong> When a question needs fresh information, she may search with words from your question without asking first. You can change this to ask every time, or turn it off.</li>
+<li><strong>The door covers Athena, not the whole computer.</strong> Windows, Android and other programs make their own connections, and she cannot see or stop them. The same is true of a separate tool program that you choose to connect.</li>
+<li><strong>Sharing notes between your own devices</strong> stays on your own network, so it is not on the list.</li>
+</ul>
+<p>There are no accounts, no advertising and no usage reports sent to the project.</p>
+<svg class="stars" viewBox="0 0 426 52" width="426" height="52" aria-hidden="true"><g class="line"><path d="M26.4 20.6L42.1 30.3"/><path d="M57.5 30.8L75.3 22.2"/><path d="M90.1 22.1L104.3 30.4"/><path d="M119.2 29.5L137.4 19.3"/><path d="M151.7 19.9L164.5 31.3"/><path d="M178.7 31.6L196.4 20.9"/><path d="M211.8 20.8L227.4 31.3"/><path d="M240.7 29.9L253.9 16.3"/><path d="M266.9 17.7L281.5 34.4"/><path d="M296.1 34.8L312.9 19.1"/></g><g class="dust"><circle cx="194.2" cy="6.6" r="0.5"/><circle cx="43.2" cy="8.3" r="0.6"/><circle cx="116.5" cy="13.1" r="1.0"/><circle cx="198.8" cy="11.1" r="0.5"/><circle cx="280.9" cy="28.4" r="1.1"/><circle cx="64.2" cy="12.6" r="1.2"/><circle cx="117.1" cy="45.6" r="1.2"/><circle cx="225.9" cy="36.1" r="0.6"/><circle cx="355.2" cy="31.4" r="0.9"/><circle cx="11.1" cy="34.6" r="0.9"/><circle cx="155.0" cy="45.3" r="1.2"/><circle cx="319.5" cy="8.6" r="1.2"/><circle cx="7.0" cy="35.9" r="1.0"/><circle cx="171.8" cy="23.2" r="0.7"/><circle cx="157.1" cy="14.4" r="1.0"/><circle cx="239.0" cy="37.4" r="1.0"/><circle cx="201.7" cy="27.8" r="0.5"/><circle cx="154.2" cy="28.3" r="0.8"/><circle cx="419.4" cy="11.0" r="0.9"/><circle cx="200.2" cy="12.1" r="1.1"/><circle cx="121.5" cy="15.1" r="1.0"/><circle cx="103.7" cy="45.5" r="0.7"/><circle cx="101.7" cy="8.0" r="0.9"/><circle cx="211.5" cy="38.9" r="1.2"/><circle cx="4.2" cy="21.0" r="1.0"/><circle cx="132.6" cy="44.2" r="0.7"/><circle cx="160.7" cy="27.8" r="1.1"/><circle cx="215.0" cy="16.4" r="1.0"/><circle cx="382.6" cy="18.2" r="0.7"/></g><g class="gold-star"><path d="M19.2 5.2Q19.2 16.2 30.2 16.2Q19.2 16.2 19.2 27.2Q19.2 16.2 8.2 16.2Q19.2 16.2 19.2 5.2Z"/><circle cx="19.2" cy="16.2" r="2.4"/><path d="M49.3 23.7Q49.3 34.7 60.3 34.7Q49.3 34.7 49.3 45.7Q49.3 34.7 38.3 34.7Q49.3 34.7 49.3 23.7Z"/><circle cx="49.3" cy="34.7" r="2.4"/><path d="M83.5 7.3Q83.5 18.3 94.5 18.3Q83.5 18.3 83.5 29.3Q83.5 18.3 72.5 18.3Q83.5 18.3 83.5 7.3Z"/><circle cx="83.5" cy="18.3" r="2.4"/><path d="M110.8 23.2Q110.8 34.2 121.8 34.2Q110.8 34.2 110.8 45.2Q110.8 34.2 99.8 34.2Q110.8 34.2 110.8 23.2Z"/><circle cx="110.8" cy="34.2" r="2.4"/><path d="M145.8 3.6Q145.8 14.6 156.8 14.6Q145.8 14.6 145.8 25.6Q145.8 14.6 134.8 14.6Q145.8 14.6 145.8 3.6Z"/><circle cx="145.8" cy="14.6" r="2.4"/><path d="M170.5 25.5Q170.5 36.5 181.5 36.5Q170.5 36.5 170.5 47.5Q170.5 36.5 159.5 36.5Q170.5 36.5 170.5 25.5Z"/><circle cx="170.5" cy="36.5" r="2.4"/><path d="M204.6 5.0Q204.6 16.0 215.6 16.0Q204.6 16.0 204.6 27.0Q204.6 16.0 193.6 16.0Q204.6 16.0 204.6 5.0Z"/><circle cx="204.6" cy="16.0" r="2.4"/><path d="M234.5 25.2Q234.5 36.2 245.5 36.2Q234.5 36.2 234.5 47.2Q234.5 36.2 223.5 36.2Q234.5 36.2 234.5 25.2Z"/><circle cx="234.5" cy="36.2" r="2.4"/><path d="M260.1 -0.9Q260.1 10.1 271.1 10.1Q260.1 10.1 260.1 21.1Q260.1 10.1 249.1 10.1Q260.1 10.1 260.1 -0.9Z"/><circle cx="260.1" cy="10.1" r="2.4"/><path d="M288.3 31.0Q288.3 42.0 299.3 42.0Q288.3 42.0 288.3 53.0Q288.3 42.0 277.3 42.0Q288.3 42.0 288.3 31.0Z"/><circle cx="288.3" cy="42.0" r="2.4"/><path d="M320.7 0.9Q320.7 11.9 331.7 11.9Q320.7 11.9 320.7 22.9Q320.7 11.9 309.7 11.9Q320.7 11.9 320.7 0.9Z"/><circle cx="320.7" cy="11.9" r="2.4"/></g></svg>
+<h2 id="long-jobs-and-a-team-of-helpers"><span class="number">11.</span> Long jobs and a team of helpers</h2>
+<p>Some work takes longer than a chat. Say “research quiet fans and write me a report”, and Athena splits the topic into questions. You can change them. You press Start once, and she works between your chats and tells you when the report is ready.</p>
+<figure class="film" data-film="team"><img src="./paper/team.jpg" alt="A plan with three questions. Three helpers named Clio, Urania and Thalia each gather pages at the same time. They take turns to write with Athena’s one mind. Themis compares each answer with its pages, sends one sentence back, and the finished report fills up with numbered sources." loading="lazy"><figcaption>Figure 6. A team on one job. Helpers read side by side and write in turn. Themis checks each answer against the pages it came from.</figcaption></figure>
+<p>Each question gets a helper named after one of the Muses. Up to three search and read at the same time. There is only one language model, so they write in turn. A checker called Themis then reads each answer against its pages, and a statement she finds no support for goes back once to be corrected. What still has no support is marked in the report.</p>
+<p>Plain code checks what it can. A source number that does not exist is removed. A figure that appears on none of the pages is listed under its question. Themis is the same model reading a second time, so she misses things, and the report is a good start and not the last word.</p>
+<p>Your chat always comes first. When you write, the job stops at once and repeats that step later.</p>
+<svg class="stars" viewBox="0 0 456 52" width="456" height="52" aria-hidden="true"><g class="line"><path d="M31.6 23.5L47.4 31.7"/><path d="M60.3 31.6L72.5 23.1"/><path d="M86.2 24.0L103.9 34.2"/><path d="M119.8 32.2L136.8 17.7"/><path d="M150.4 18.3L163.0 34.2"/><path d="M176.0 34.2L191.6 18.3"/><path d="M206.7 17.6L223.8 31.8"/><path d="M239.5 33.4L256.3 22.7"/><path d="M269.9 23.5L282.6 36.0"/><path d="M295.9 35.8L312.0 22.8"/><path d="M326.4 21.5L341.6 31.7"/></g><g class="dust"><circle cx="134.9" cy="25.1" r="1.2"/><circle cx="225.4" cy="22.7" r="1.0"/><circle cx="313.2" cy="12.4" r="1.1"/><circle cx="360.5" cy="14.8" r="0.9"/><circle cx="295.0" cy="19.8" r="1.0"/><circle cx="279.2" cy="23.0" r="1.0"/><circle cx="76.4" cy="35.4" r="1.0"/><circle cx="304.1" cy="44.5" r="1.1"/><circle cx="206.1" cy="5.5" r="0.6"/><circle cx="8.4" cy="11.3" r="1.0"/><circle cx="416.0" cy="40.8" r="1.1"/><circle cx="245.4" cy="40.5" r="1.0"/><circle cx="441.2" cy="5.5" r="1.1"/><circle cx="151.5" cy="14.1" r="1.1"/><circle cx="234.0" cy="38.5" r="0.7"/><circle cx="173.1" cy="36.1" r="1.0"/><circle cx="237.8" cy="27.4" r="1.0"/><circle cx="325.0" cy="35.3" r="1.0"/><circle cx="19.6" cy="45.9" r="0.7"/><circle cx="377.3" cy="17.9" r="1.0"/><circle cx="117.5" cy="19.7" r="0.7"/><circle cx="133.0" cy="17.1" r="0.8"/><circle cx="153.6" cy="22.6" r="1.1"/><circle cx="88.5" cy="6.4" r="1.2"/><circle cx="15.1" cy="15.8" r="0.5"/><circle cx="351.5" cy="22.1" r="1.2"/><circle cx="115.7" cy="29.4" r="0.7"/><circle cx="269.5" cy="34.5" r="0.6"/><circle cx="26.1" cy="28.5" r="0.8"/><circle cx="98.4" cy="29.5" r="1.0"/><circle cx="341.6" cy="19.8" r="0.8"/></g><g class="gold-star"><path d="M24.3 8.7Q24.3 19.7 35.3 19.7Q24.3 19.7 24.3 30.7Q24.3 19.7 13.3 19.7Q24.3 19.7 24.3 8.7Z"/><circle cx="24.3" cy="19.7" r="2.4"/><path d="M54.7 24.5Q54.7 35.5 65.7 35.5Q54.7 35.5 54.7 46.5Q54.7 35.5 43.7 35.5Q54.7 35.5 54.7 24.5Z"/><circle cx="54.7" cy="35.5" r="2.4"/><path d="M78.1 8.2Q78.1 19.2 89.1 19.2Q78.1 19.2 78.1 30.2Q78.1 19.2 67.1 19.2Q78.1 19.2 78.1 8.2Z"/><circle cx="78.1" cy="19.2" r="2.4"/><path d="M112.0 27.9Q112.0 38.9 123.0 38.9Q112.0 38.9 112.0 49.9Q112.0 38.9 101.0 38.9Q112.0 38.9 112.0 27.9Z"/><circle cx="112.0" cy="38.9" r="2.4"/><path d="M144.6 0.0Q144.6 11.0 155.6 11.0Q144.6 11.0 144.6 22.0Q144.6 11.0 133.6 11.0Q144.6 11.0 144.6 0.0Z"/><circle cx="144.6" cy="11.0" r="2.4"/><path d="M168.8 30.5Q168.8 41.5 179.8 41.5Q168.8 41.5 168.8 52.5Q168.8 41.5 157.8 41.5Q168.8 41.5 168.8 30.5Z"/><circle cx="168.8" cy="41.5" r="2.4"/><path d="M198.8 -0.0Q198.8 11.0 209.8 11.0Q198.8 11.0 198.8 22.0Q198.8 11.0 187.8 11.0Q198.8 11.0 198.8 -0.0Z"/><circle cx="198.8" cy="11.0" r="2.4"/><path d="M231.7 27.4Q231.7 38.4 242.7 38.4Q231.7 38.4 231.7 49.4Q231.7 38.4 220.7 38.4Q231.7 38.4 231.7 27.4Z"/><circle cx="231.7" cy="38.4" r="2.4"/><path d="M264.1 6.7Q264.1 17.7 275.1 17.7Q264.1 17.7 264.1 28.7Q264.1 17.7 253.1 17.7Q264.1 17.7 264.1 6.7Z"/><circle cx="264.1" cy="17.7" r="2.4"/><path d="M288.5 30.7Q288.5 41.7 299.5 41.7Q288.5 41.7 288.5 52.7Q288.5 41.7 277.5 41.7Q288.5 41.7 288.5 30.7Z"/><circle cx="288.5" cy="41.7" r="2.4"/><path d="M319.4 5.9Q319.4 16.9 330.4 16.9Q319.4 16.9 319.4 27.9Q319.4 16.9 308.4 16.9Q319.4 16.9 319.4 5.9Z"/><circle cx="319.4" cy="16.9" r="2.4"/><path d="M348.7 25.3Q348.7 36.3 359.7 36.3Q348.7 36.3 348.7 47.3Q348.7 36.3 337.7 36.3Q348.7 36.3 348.7 25.3Z"/><circle cx="348.7" cy="36.3" r="2.4"/></g></svg>
+<h2 id="improving-only-by-evidence"><span class="number">12.</span> Improving only by evidence</h2>
+<p>It is tempting to let an AI judge its own work. Research suggests that this goes badly: language models struggle to correct their own reasoning when nothing outside them says what is right <span class="cite">[<a href="#source-15">15</a>]</span>. An agent that grades its own homework can talk itself into getting worse.</p>
+<p>Athena’s harness, the toolkit in the same repository that tests models and routes tasks, follows one rule: <strong>the agent proposes, reality disposes.</strong> A change to its routing rules is scored on practice questions, and then on questions that were held back and never used to suggest changes. It stays only if the practice score rises and the held-back score does not fall. Otherwise it is undone. Either way the result is written down with its scores.</p>
+<figure class="film" data-film="proof"><img src="./paper/proof.jpg" alt="Two bars show a practice score and a held-back score. A proposed change lifts both, and it is kept. A second change lifts the practice score but lowers the held-back score, so it is undone." loading="lazy"><figcaption>Figure 7. Improving only by evidence. The first scene shows the real scores of the first recorded cycle, from 9 to 12 of 12 and from 5 to 8 of 8. The second scene is an example.</figcaption></figure>
+<p>Three limits belong here. This loop improves a small set of routing rules, and it does not retrain a language model. It runs in the developer toolkit and does not change the app on your computer by itself. And its scores are not all flattering. On a set of realistic support tickets, the offline rules reach 12 of 12 in practice and only 2 of 8 on the held-back ones. That number is printed by the same command as the good ones.</p>
+<p>The project works by the same rule. One person directs it, and a team of AI agents from different makers builds it, now in public. Whoever proposes a change says how it was tested and what was not checked. Nobody may quote a test result they did not produce themselves.</p>
+<svg class="stars" viewBox="0 0 486 52" width="486" height="52" aria-hidden="true"><g class="line"><path d="M31.8 19.7L46.0 30.8"/><path d="M58.9 31.1L72.6 20.8"/><path d="M86.2 20.2L102.1 29.2"/><path d="M116.6 30.1L132.1 22.9"/><path d="M147.2 22.9L164.5 30.0"/><path d="M179.8 29.1L195.6 20.1"/><path d="M210.7 21.5L227.5 33.6"/><path d="M242.2 32.9L257.2 19.2"/><path d="M271.3 19.9L286.9 35.3"/><path d="M301.7 36.6L318.3 24.0"/><path d="M331.8 22.3L344.5 31.1"/><path d="M357.4 29.5L372.7 17.2"/></g><g class="dust"><circle cx="445.9" cy="5.9" r="0.6"/><circle cx="444.5" cy="7.8" r="0.6"/><circle cx="433.7" cy="16.0" r="0.5"/><circle cx="276.3" cy="11.7" r="0.8"/><circle cx="159.5" cy="40.6" r="1.2"/><circle cx="465.3" cy="25.8" r="1.1"/><circle cx="333.4" cy="28.3" r="1.0"/><circle cx="318.5" cy="45.0" r="0.7"/><circle cx="443.4" cy="41.9" r="0.9"/><circle cx="247.7" cy="17.1" r="1.2"/><circle cx="204.7" cy="5.8" r="1.2"/><circle cx="299.9" cy="23.6" r="0.5"/><circle cx="201.5" cy="46.9" r="1.2"/><circle cx="67.3" cy="17.0" r="1.2"/><circle cx="339.4" cy="27.8" r="0.6"/><circle cx="305.9" cy="4.9" r="0.5"/><circle cx="346.0" cy="6.6" r="1.2"/><circle cx="106.3" cy="5.5" r="0.7"/><circle cx="132.2" cy="46.4" r="0.8"/><circle cx="164.1" cy="27.2" r="0.7"/><circle cx="9.1" cy="4.7" r="1.0"/><circle cx="255.7" cy="3.2" r="1.2"/><circle cx="265.5" cy="25.0" r="0.7"/><circle cx="462.8" cy="19.5" r="0.5"/><circle cx="422.0" cy="30.1" r="1.1"/><circle cx="146.9" cy="48.3" r="0.5"/><circle cx="138.6" cy="9.9" r="0.8"/><circle cx="392.1" cy="25.3" r="0.8"/><circle cx="307.9" cy="11.6" r="1.2"/><circle cx="71.1" cy="22.9" r="1.0"/><circle cx="377.9" cy="9.6" r="0.8"/><circle cx="235.6" cy="22.3" r="0.6"/><circle cx="330.8" cy="24.9" r="0.8"/></g><g class="gold-star"><path d="M25.3 3.6Q25.3 14.6 36.3 14.6Q25.3 14.6 25.3 25.6Q25.3 14.6 14.3 14.6Q25.3 14.6 25.3 3.6Z"/><circle cx="25.3" cy="14.6" r="2.4"/><path d="M52.5 24.9Q52.5 35.9 63.5 35.9Q52.5 35.9 52.5 46.9Q52.5 35.9 41.5 35.9Q52.5 35.9 52.5 24.9Z"/><circle cx="52.5" cy="35.9" r="2.4"/><path d="M78.9 5.1Q78.9 16.1 89.9 16.1Q78.9 16.1 78.9 27.1Q78.9 16.1 67.9 16.1Q78.9 16.1 78.9 5.1Z"/><circle cx="78.9" cy="16.1" r="2.4"/><path d="M109.4 22.3Q109.4 33.3 120.4 33.3Q109.4 33.3 109.4 44.3Q109.4 33.3 98.4 33.3Q109.4 33.3 109.4 22.3Z"/><circle cx="109.4" cy="33.3" r="2.4"/><path d="M139.3 8.6Q139.3 19.6 150.3 19.6Q139.3 19.6 139.3 30.6Q139.3 19.6 128.3 19.6Q139.3 19.6 139.3 8.6Z"/><circle cx="139.3" cy="19.6" r="2.4"/><path d="M172.4 22.3Q172.4 33.3 183.4 33.3Q172.4 33.3 172.4 44.3Q172.4 33.3 161.4 33.3Q172.4 33.3 172.4 22.3Z"/><circle cx="172.4" cy="33.3" r="2.4"/><path d="M203.0 5.0Q203.0 16.0 214.0 16.0Q203.0 16.0 203.0 27.0Q203.0 16.0 192.0 16.0Q203.0 16.0 203.0 5.0Z"/><circle cx="203.0" cy="16.0" r="2.4"/><path d="M235.3 28.2Q235.3 39.2 246.3 39.2Q235.3 39.2 235.3 50.2Q235.3 39.2 224.3 39.2Q235.3 39.2 235.3 28.2Z"/><circle cx="235.3" cy="39.2" r="2.4"/><path d="M264.2 1.9Q264.2 12.9 275.2 12.9Q264.2 12.9 264.2 23.9Q264.2 12.9 253.2 12.9Q264.2 12.9 264.2 1.9Z"/><circle cx="264.2" cy="12.9" r="2.4"/><path d="M294.0 31.4Q294.0 42.4 305.0 42.4Q294.0 42.4 294.0 53.4Q294.0 42.4 283.0 42.4Q294.0 42.4 294.0 31.4Z"/><circle cx="294.0" cy="42.4" r="2.4"/><path d="M326.0 7.2Q326.0 18.2 337.0 18.2Q326.0 18.2 326.0 29.2Q326.0 18.2 315.0 18.2Q326.0 18.2 326.0 7.2Z"/><circle cx="326.0" cy="18.2" r="2.4"/><path d="M350.4 24.2Q350.4 35.2 361.4 35.2Q350.4 35.2 350.4 46.2Q350.4 35.2 339.4 35.2Q350.4 35.2 350.4 24.2Z"/><circle cx="350.4" cy="35.2" r="2.4"/><path d="M379.7 0.6Q379.7 11.6 390.7 11.6Q379.7 11.6 379.7 22.6Q379.7 11.6 368.7 11.6Q379.7 11.6 379.7 0.6Z"/><circle cx="379.7" cy="11.6" r="2.4"/></g></svg>
+<h2 id="what-has-been-measured"><span class="number">13.</span> What has been measured</h2>
+<p>The Windows test computer below has two NVIDIA RTX 3090 graphics cards with 24 GB each, which is far more than most people own. The other machine is a four-core Linux computer without a graphics card, which is closer to the slow end.</p>
+<div class="wide" tabindex="0"><table>
+<thead>
+<tr>
+<th>What</th>
+<th>Result</th>
+<th>Where</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>App tests at commit <code>3227656</code></td>
+<td>1,931 passed, 0 failed, 3 skipped</td>
+<td>Linux</td>
+</tr>
+<tr>
+<td>Harness tests at the same commit</td>
+<td>2,130 passed, 0 failed, 5 skipped</td>
+<td>Linux</td>
+</tr>
+<tr>
+<td>Requests that reached the right place, Qwen3.5 4B <span class="cite">[<a href="#source-16">16</a>]</span></td>
+<td>116 of 118</td>
+<td>Windows</td>
+</tr>
+<tr>
+<td>The same, Glimmer 1.5 30B <span class="cite">[<a href="#source-16">16</a>]</span></td>
+<td>115 of 118</td>
+<td>Windows</td>
+</tr>
+<tr>
+<td>Writing speed, Qwen3.5 4B</td>
+<td>184 tokens a second</td>
+<td>Windows</td>
+</tr>
+<tr>
+<td>Writing speed, Glimmer 1.5 30B</td>
+<td>46 tokens a second</td>
+<td>Windows</td>
+</tr>
+<tr>
+<td>First word of an answer, Qwen3.5 4B</td>
+<td>0.1 to 0.2 seconds</td>
+<td>Windows</td>
+</tr>
+<tr>
+<td>First word of an answer, Glimmer 1.5 30B, once warm</td>
+<td>0.2 to 0.8 seconds</td>
+<td>Windows</td>
+</tr>
+<tr>
+<td>From starting the app to a ready model</td>
+<td>7.8 to 8.9 seconds</td>
+<td>Windows</td>
+</tr>
+<tr>
+<td>Screen refresh with the orb, World or Talk open</td>
+<td>144 frames a second</td>
+<td>Windows</td>
+</tr>
+<tr>
+<td>Right passage found in offline Wikipedia, unseen questions <span class="cite">[<a href="#source-17">17</a>]</span></td>
+<td>21 of 27</td>
+<td>Linux</td>
+</tr>
+</tbody>
+</table></div>
+<p>A token is a piece of a word. “The right place” means that a request went to the right tool or screen. It does not say whether every answer was correct. The Windows figures come from the project’s own test runs on 22 and 23 December 2026. They are single runs on one computer and not an independent benchmark.</p>
+<svg class="stars" viewBox="0 0 516 52" width="516" height="52" aria-hidden="true"><g class="line"><path d="M27.6 20.9L45.8 33.8"/><path d="M61.3 33.9L76.7 21.1"/><path d="M91.2 20.7L107.1 32.4"/><path d="M120.2 32.4L132.8 20.5"/><path d="M145.8 21.5L161.2 35.7"/><path d="M177.3 36.0L196.7 22.5"/><path d="M211.6 22.1L224.5 34.7"/><path d="M237.5 35.1L252.6 23.4"/><path d="M266.8 22.3L282.3 31.5"/><path d="M297.5 29.5L315.0 15.7"/><path d="M329.4 17.4L343.3 34.6"/><path d="M357.5 34.7L374.6 17.9"/><path d="M390.1 15.8L406.8 28.1"/></g><g class="dust"><circle cx="334.1" cy="8.7" r="0.5"/><circle cx="204.5" cy="38.6" r="0.9"/><circle cx="100.6" cy="41.7" r="1.1"/><circle cx="123.5" cy="23.6" r="0.9"/><circle cx="464.0" cy="8.8" r="0.9"/><circle cx="497.9" cy="31.0" r="1.0"/><circle cx="398.8" cy="26.3" r="0.7"/><circle cx="304.3" cy="27.3" r="0.7"/><circle cx="439.3" cy="19.7" r="0.8"/><circle cx="391.9" cy="40.4" r="1.1"/><circle cx="335.6" cy="14.6" r="1.1"/><circle cx="467.6" cy="35.9" r="1.0"/><circle cx="265.0" cy="25.7" r="0.9"/><circle cx="77.4" cy="34.1" r="1.1"/><circle cx="86.3" cy="37.7" r="1.0"/><circle cx="64.0" cy="5.3" r="0.9"/><circle cx="114.2" cy="17.3" r="0.9"/><circle cx="335.2" cy="37.4" r="0.9"/><circle cx="172.9" cy="3.6" r="0.6"/><circle cx="100.7" cy="27.2" r="1.0"/><circle cx="109.1" cy="20.9" r="1.2"/><circle cx="207.1" cy="35.8" r="0.9"/><circle cx="339.8" cy="24.9" r="0.9"/><circle cx="360.8" cy="10.4" r="1.1"/><circle cx="448.9" cy="5.2" r="0.6"/><circle cx="129.4" cy="7.3" r="0.6"/><circle cx="330.4" cy="8.7" r="0.5"/><circle cx="486.3" cy="21.5" r="0.9"/><circle cx="244.8" cy="18.8" r="0.8"/><circle cx="101.4" cy="29.7" r="0.7"/><circle cx="76.4" cy="12.6" r="0.8"/><circle cx="478.3" cy="30.5" r="1.2"/><circle cx="207.2" cy="15.0" r="1.0"/><circle cx="99.5" cy="48.9" r="0.8"/><circle cx="141.0" cy="15.5" r="0.7"/></g><g class="gold-star"><path d="M19.2 4.0Q19.2 15.0 30.2 15.0Q19.2 15.0 19.2 26.0Q19.2 15.0 8.2 15.0Q19.2 15.0 19.2 4.0Z"/><circle cx="19.2" cy="15.0" r="2.4"/><path d="M54.2 28.8Q54.2 39.8 65.2 39.8Q54.2 39.8 54.2 50.8Q54.2 39.8 43.2 39.8Q54.2 39.8 54.2 28.8Z"/><circle cx="54.2" cy="39.8" r="2.4"/><path d="M83.9 4.2Q83.9 15.2 94.9 15.2Q83.9 15.2 83.9 26.2Q83.9 15.2 72.9 15.2Q83.9 15.2 83.9 4.2Z"/><circle cx="83.9" cy="15.2" r="2.4"/><path d="M114.4 26.9Q114.4 37.9 125.4 37.9Q114.4 37.9 114.4 48.9Q114.4 37.9 103.4 37.9Q114.4 37.9 114.4 26.9Z"/><circle cx="114.4" cy="37.9" r="2.4"/><path d="M138.6 4.0Q138.6 15.0 149.6 15.0Q138.6 15.0 138.6 26.0Q138.6 15.0 127.6 15.0Q138.6 15.0 138.6 4.0Z"/><circle cx="138.6" cy="15.0" r="2.4"/><path d="M168.4 31.3Q168.4 42.3 179.4 42.3Q168.4 42.3 168.4 53.3Q168.4 42.3 157.4 42.3Q168.4 42.3 168.4 31.3Z"/><circle cx="168.4" cy="42.3" r="2.4"/><path d="M205.6 5.3Q205.6 16.3 216.6 16.3Q205.6 16.3 205.6 27.3Q205.6 16.3 194.6 16.3Q205.6 16.3 205.6 5.3Z"/><circle cx="205.6" cy="16.3" r="2.4"/><path d="M230.5 29.4Q230.5 40.4 241.5 40.4Q230.5 40.4 230.5 51.4Q230.5 40.4 219.5 40.4Q230.5 40.4 230.5 29.4Z"/><circle cx="230.5" cy="40.4" r="2.4"/><path d="M259.6 7.0Q259.6 18.0 270.6 18.0Q259.6 18.0 259.6 29.0Q259.6 18.0 248.6 18.0Q259.6 18.0 259.6 7.0Z"/><circle cx="259.6" cy="18.0" r="2.4"/><path d="M289.5 24.8Q289.5 35.8 300.5 35.8Q289.5 35.8 289.5 46.8Q289.5 35.8 278.5 35.8Q289.5 35.8 289.5 24.8Z"/><circle cx="289.5" cy="35.8" r="2.4"/><path d="M323.0 -1.6Q323.0 9.4 334.0 9.4Q323.0 9.4 323.0 20.4Q323.0 9.4 312.0 9.4Q323.0 9.4 323.0 -1.6Z"/><circle cx="323.0" cy="9.4" r="2.4"/><path d="M349.7 31.5Q349.7 42.5 360.7 42.5Q349.7 42.5 349.7 53.5Q349.7 42.5 338.7 42.5Q349.7 42.5 349.7 31.5Z"/><circle cx="349.7" cy="42.5" r="2.4"/><path d="M382.4 -0.9Q382.4 10.1 393.4 10.1Q382.4 10.1 382.4 21.1Q382.4 10.1 371.4 10.1Q382.4 10.1 382.4 -0.9Z"/><circle cx="382.4" cy="10.1" r="2.4"/><path d="M414.5 22.8Q414.5 33.8 425.5 33.8Q414.5 33.8 414.5 44.8Q414.5 33.8 403.5 33.8Q414.5 33.8 414.5 22.8Z"/><circle cx="414.5" cy="33.8" r="2.4"/></g></svg>
+<h2 id="what-is-not-proven-yet"><span class="number">14.</span> What is not proven yet</h2>
+<ul>
+<li><strong>There is no release.</strong> The Windows app is built, installed and being tested on one computer. Nobody outside the project has it yet. The installer is not signed yet.</li>
+<li><strong>Other computers.</strong> Nothing is known about weaker graphics cards, laptops or other makers’ cards.</li>
+<li><strong>Phones.</strong> The language model has run well on one recent phone, in a test build. The current phone app has not been through the same testing as the PC.</li>
+<li><strong>Real rooms.</strong> Her hearing was measured with recordings. Distance, accents, children and a television in the background are untested.</li>
+<li><strong>Real accounts and homes.</strong> Smart home control was checked with a real Home Assistant and its make-believe devices. Real locks and lamps have not been tried.</li>
+<li><strong>Websites.</strong> The rules for asking first are tested. How reliably she finishes a task on real shops is not.</li>
+<li><strong>Facts.</strong> A small model gets facts wrong. Sources, checks and plain warnings help, and they do not cure it.</li>
+<li><strong>Languages.</strong> The five translations were made by an AI, and no native speaker has read them.</li>
+<li><strong>Accessibility.</strong> Automatic checks pass. Nobody has yet used her with a real screen reader.</li>
+<li><strong>Security.</strong> There has been no outside audit, neither of the app nor of the encrypted link between devices. A person who can sign in to your computer can read most of what she stores, so use the computer’s own password and disk encryption.</li>
+</ul>
+<p>This list is meant to get shorter in public. The test plan for a real PC and phone is in the repository <span class="cite">[<a href="#source-18">18</a>]</span>.</p>
+<svg class="stars" viewBox="0 0 546 52" width="546" height="52" aria-hidden="true"><g class="line"><path d="M28.6 19.8L47.2 33.1"/><path d="M62.0 33.8L75.6 22.0"/><path d="M88.4 22.9L102.6 36.7"/><path d="M117.5 36.8L135.7 23.4"/><path d="M150.9 22.7L165.9 34.4"/><path d="M180.6 34.3L197.5 22.4"/><path d="M211.3 21.0L224.4 29.9"/><path d="M238.2 28.3L255.0 15.7"/><path d="M270.2 15.5L286.4 27.9"/><path d="M300.4 30.1L314.5 22.6"/><path d="M327.8 23.5L342.5 33.0"/><path d="M356.5 32.5L372.0 21.9"/><path d="M386.6 21.7L402.6 31.9"/><path d="M418.3 32.0L436.5 22.0"/></g><g class="dust"><circle cx="334.3" cy="21.4" r="0.7"/><circle cx="163.8" cy="38.8" r="1.1"/><circle cx="399.0" cy="43.9" r="1.0"/><circle cx="163.8" cy="13.8" r="0.9"/><circle cx="332.2" cy="39.1" r="1.1"/><circle cx="434.4" cy="47.9" r="1.0"/><circle cx="371.9" cy="39.8" r="0.8"/><circle cx="434.5" cy="43.3" r="0.9"/><circle cx="187.9" cy="20.5" r="0.9"/><circle cx="308.8" cy="25.8" r="0.8"/><circle cx="402.1" cy="34.5" r="1.2"/><circle cx="523.5" cy="3.6" r="0.8"/><circle cx="404.7" cy="27.7" r="0.9"/><circle cx="141.3" cy="20.7" r="1.1"/><circle cx="365.3" cy="43.4" r="1.1"/><circle cx="501.1" cy="42.8" r="1.1"/><circle cx="488.4" cy="45.8" r="0.8"/><circle cx="223.0" cy="23.5" r="1.0"/><circle cx="532.1" cy="33.9" r="0.8"/><circle cx="46.3" cy="9.1" r="0.5"/><circle cx="83.1" cy="3.0" r="0.8"/><circle cx="167.2" cy="46.7" r="0.6"/><circle cx="52.2" cy="44.3" r="1.1"/><circle cx="279.6" cy="27.8" r="0.7"/><circle cx="217.1" cy="16.0" r="0.6"/><circle cx="531.3" cy="42.9" r="1.1"/><circle cx="82.3" cy="32.3" r="0.5"/><circle cx="389.6" cy="6.2" r="0.9"/><circle cx="88.2" cy="48.0" r="1.1"/><circle cx="232.6" cy="45.3" r="1.0"/><circle cx="98.3" cy="42.5" r="1.1"/><circle cx="139.8" cy="33.8" r="0.7"/><circle cx="16.4" cy="24.1" r="0.6"/><circle cx="444.4" cy="35.2" r="0.7"/><circle cx="220.7" cy="6.0" r="0.8"/><circle cx="328.0" cy="41.2" r="1.2"/><circle cx="339.0" cy="23.4" r="1.1"/></g><g class="gold-star"><path d="M20.0 2.6Q20.0 13.6 31.0 13.6Q20.0 13.6 20.0 24.6Q20.0 13.6 9.0 13.6Q20.0 13.6 20.0 2.6Z"/><circle cx="20.0" cy="13.6" r="2.4"/><path d="M55.8 28.2Q55.8 39.2 66.8 39.2Q55.8 39.2 55.8 50.2Q55.8 39.2 44.8 39.2Q55.8 39.2 55.8 28.2Z"/><circle cx="55.8" cy="39.2" r="2.4"/><path d="M81.9 5.6Q81.9 16.6 92.9 16.6Q81.9 16.6 81.9 27.6Q81.9 16.6 70.9 16.6Q81.9 16.6 81.9 5.6Z"/><circle cx="81.9" cy="16.6" r="2.4"/><path d="M109.1 32.0Q109.1 43.0 120.1 43.0Q109.1 43.0 109.1 54.0Q109.1 43.0 98.1 43.0Q109.1 43.0 109.1 32.0Z"/><circle cx="109.1" cy="43.0" r="2.4"/><path d="M144.0 6.2Q144.0 17.2 155.0 17.2Q144.0 17.2 144.0 28.2Q144.0 17.2 133.0 17.2Q144.0 17.2 144.0 6.2Z"/><circle cx="144.0" cy="17.2" r="2.4"/><path d="M172.8 28.8Q172.8 39.8 183.8 39.8Q172.8 39.8 172.8 50.8Q172.8 39.8 161.8 39.8Q172.8 39.8 172.8 28.8Z"/><circle cx="172.8" cy="39.8" r="2.4"/><path d="M205.3 5.9Q205.3 16.9 216.3 16.9Q205.3 16.9 205.3 27.9Q205.3 16.9 194.3 16.9Q205.3 16.9 205.3 5.9Z"/><circle cx="205.3" cy="16.9" r="2.4"/><path d="M230.5 23.1Q230.5 34.1 241.5 34.1Q230.5 34.1 230.5 45.1Q230.5 34.1 219.5 34.1Q230.5 34.1 230.5 23.1Z"/><circle cx="230.5" cy="34.1" r="2.4"/><path d="M262.7 -1.1Q262.7 9.9 273.7 9.9Q262.7 9.9 262.7 20.9Q262.7 9.9 251.7 9.9Q262.7 9.9 262.7 -1.1Z"/><circle cx="262.7" cy="9.9" r="2.4"/><path d="M293.9 22.5Q293.9 33.5 304.9 33.5Q293.9 33.5 293.9 44.5Q293.9 33.5 282.9 33.5Q293.9 33.5 293.9 22.5Z"/><circle cx="293.9" cy="33.5" r="2.4"/><path d="M321.0 8.2Q321.0 19.2 332.0 19.2Q321.0 19.2 321.0 30.2Q321.0 19.2 310.0 19.2Q321.0 19.2 321.0 8.2Z"/><circle cx="321.0" cy="19.2" r="2.4"/><path d="M349.3 26.4Q349.3 37.4 360.3 37.4Q349.3 37.4 349.3 48.4Q349.3 37.4 338.3 37.4Q349.3 37.4 349.3 26.4Z"/><circle cx="349.3" cy="37.4" r="2.4"/><path d="M379.2 6.0Q379.2 17.0 390.2 17.0Q379.2 17.0 379.2 28.0Q379.2 17.0 368.2 17.0Q379.2 17.0 379.2 6.0Z"/><circle cx="379.2" cy="17.0" r="2.4"/><path d="M409.9 25.6Q409.9 36.6 420.9 36.6Q409.9 36.6 409.9 47.6Q409.9 36.6 398.9 36.6Q409.9 36.6 409.9 25.6Z"/><circle cx="409.9" cy="36.6" r="2.4"/><path d="M444.8 6.4Q444.8 17.4 455.8 17.4Q444.8 17.4 444.8 28.4Q444.8 17.4 433.8 17.4Q444.8 17.4 444.8 6.4Z"/><circle cx="444.8" cy="17.4" r="2.4"/></g></svg>
+<h2 id="open-source"><span class="number">15.</span> Open source</h2>
+<p>Athena is released under the Apache License 2.0. You may use, study, change and share her, and no purchase, account or licence key is needed. The parts she is built from belong to their makers and keep their own licences, which are listed in the repository <span class="cite">[<a href="#source-19">19</a>]</span>.</p>
+<div class="wide" tabindex="0"><table>
+<thead>
+<tr>
+<th>Part</th>
+<th>Used for</th>
+<th>Licence</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>llama.cpp</td>
+<td>Running the language models</td>
+<td>MIT</td>
+</tr>
+<tr>
+<td>Tauri</td>
+<td>The app window on Windows and Android</td>
+<td>MIT or Apache 2.0</td>
+</tr>
+<tr>
+<td>Kokoro-82M, sherpa-onnx</td>
+<td>Her voice, and running the speech models</td>
+<td>Apache 2.0</td>
+</tr>
+<tr>
+<td>Whisper</td>
+<td>Speech to text</td>
+<td>MIT</td>
+</tr>
+<tr>
+<td>all-MiniLM-L6-v2</td>
+<td>Memory by meaning</td>
+<td>Apache 2.0</td>
+</tr>
+<tr>
+<td>CesiumJS, three.js</td>
+<td>The globe and the other 3D views</td>
+<td>Apache 2.0, MIT</td>
+</tr>
+</tbody>
+</table></div>
+<p>You can help in several ways.</p>
+<ul>
+<li><strong>Read and question.</strong> The claims in this paper point to a file, a test or a measured number. If one does not hold, open an issue.</li>
+<li><strong>Make an add-on.</strong> A small screen or a skill is a single file. It runs in the same closed box as the code Athena writes, and it must say what it wants to use.</li>
+<li><strong>Correct a translation.</strong> Each language is one file of plain sentences.</li>
+<li><strong>Try to break her.</strong> An attack that gets through becomes a test that every later version has to pass.</li>
+</ul>
+<p>What comes next is the unglamorous part: finish testing on Windows, then on phones, then publish the first release for everyone. There is no date, because the list in section 14 decides.</p>
+<p>The code is at <a href="https://github.com/Kshot3000/Athena-Open-Source-">github.com/Kshot3000/Athena-Open-Source-</a>.</p>
+<h2 id="sources">Sources</h2>
+<ol class="sources">
+<li id="source-1">Qwen team, <a href="https://huggingface.co/Qwen/Qwen3.5-4B">Qwen3.5-4B model card</a>. The exact file, its size and its fingerprint are in <a href="https://github.com/Kshot3000/Athena-Open-Source-/blob/3227656/apps/athena-aegis/src-tauri/packs.json">packs.json</a>.</li>
+<li id="source-2">hexgrad, <a href="https://huggingface.co/hexgrad/Kokoro-82M">Kokoro-82M model card</a>.</li>
+<li id="source-3">OWASP, <a href="https://genai.owasp.org/llmrisk/llm01-prompt-injection/">LLM01:2025 Prompt Injection</a>.</li>
+<li id="source-4"><a href="https://github.com/Kshot3000/Athena-Open-Source-/tree/3227656">Athena-Open-Source- at commit 3227656</a>.</li>
+<li id="source-5">Athena, <a href="https://github.com/Kshot3000/Athena-Open-Source-/pull/276">pull request 276</a> and the <a href="https://github.com/Kshot3000/Athena-Open-Source-/blob/3227656/apps/athena-aegis/tests/everyday/requests.txt">list of everyday requests</a>, which has grown since.</li>
+<li id="source-6"><a href="https://github.com/ggml-org/llama.cpp">llama.cpp</a>.</li>
+<li id="source-7">Athena, <a href="https://github.com/Kshot3000/Athena-Open-Source-/blob/3227656/docs/MODEL_POLICY.md">Model policy, “Quick replies”</a>.</li>
+<li id="source-8">Athena, <a href="https://github.com/Kshot3000/Athena-Open-Source-/blob/3227656/docs/MEMORY.md">Memory by meaning</a>.</li>
+<li id="source-9">Athena, <a href="https://github.com/Kshot3000/Athena-Open-Source-/blob/3227656/docs/MEMORY_SHARING.md">One memory on your own devices</a>, and the <a href="https://github.com/noiseprotocol/noise_spec">Noise Protocol Framework specification</a>.</li>
+<li id="source-10">OpenAI, <a href="https://github.com/openai/whisper">Whisper</a>.</li>
+<li id="source-11">Athena, <a href="https://github.com/Kshot3000/Athena-Open-Source-/blob/3227656/council/reviews/athena-hears-1/README.md">On-device speech recognition</a>.</li>
+<li id="source-12">Athena, <a href="https://github.com/Kshot3000/Athena-Open-Source-/blob/3227656/council/reviews/hands-free-1/README.md">Say “Athena”, and talk over her</a>.</li>
+<li id="source-13"><a href="https://modelcontextprotocol.io/">Model Context Protocol</a>.</li>
+<li id="source-14">Athena, <a href="https://github.com/Kshot3000/Athena-Open-Source-/blob/3227656/docs/SECURITY.md">Security, “SEC-5”</a>.</li>
+<li id="source-15">J. Huang and others, <a href="https://arxiv.org/abs/2310.01798">Large Language Models Cannot Self-Correct Reasoning Yet</a>, ICLR 2024.</li>
+<li id="source-16">Athena, <a href="https://github.com/Kshot3000/Athena-Open-Source-/pull/310">pull request 310</a>.</li>
+<li id="source-17">Athena, <a href="https://github.com/Kshot3000/Athena-Open-Source-/blob/3227656/docs/OFFLINE_WIKIPEDIA.md">Offline Wikipedia</a>.</li>
+<li id="source-18">Athena, <a href="https://github.com/Kshot3000/Athena-Open-Source-/blob/3227656/docs/PC_TEST.md">The test on a real PC and phone</a>.</li>
+<li id="source-19">Athena, <a href="https://github.com/Kshot3000/Athena-Open-Source-/blob/3227656/THIRD_PARTY_NOTICES.md">Third-party notices</a>.</li>
+</ol>
+</article>
+<aside class="end"><img src="./assets/olympus/orb.webp" alt="" width="800" height="800" loading="lazy"><p class="lead">Read the code. Run the tests. Tell us what is wrong.</p><div class="acts"><a class="line" href="https://github.com/Kshot3000/Athena-Open-Source-">Read the code</a><a class="line" href="./">Meet Athena</a></div></aside>
+</main>
+<footer>
+  <p class="name">Athena</p>
+  <nav aria-label="More"><a href="./">Her site</a><a href="https://github.com/Kshot3000/Athena-Open-Source-">Source code</a><a href="./legal">Legal and privacy</a><a href="./credits">Credits</a></nav>
+</footer>
+</body>
+</html>
