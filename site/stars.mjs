@@ -112,7 +112,7 @@ void main(){
     vec3 bright=pow(map,vec3(.82))*1.22+sea*vec3(.012,.085,.20);
     c=bright*(.12+1.25*max(lit,0.))*up+lights*(1.-up)*1.6+map*vec3(.06,.10,.17)*(1.-up)*1.5;
     c+=vec3(1.,.85,.62)*sea*pow(max(dot(reflect(-sun,n),vec3(0.,0.,1.)),0.),60.)*.38;
-    c+=vec3(1.,.42,.16)*exp(-pow((lit-.03)*13.,2.))*.05;
+    c+=vec3(1.,.42,.16)*exp(-(lit-.03)*(lit-.03)*169.)*.05;
     float rim=pow(1.-z,2.6);c+=vec3(.25,.62,1.)*rim*(.14+.62*smoothstep(-.3,.6,lit));
    }else{c=map*(.05+1.15*max(lit,0.));c+=vec3(.4,.7,1.)*pow(1.-z,3.)*.10;}
    a=inside;c*=inside;
@@ -131,6 +131,93 @@ void main(){
  }
  paint=vec4(c,clamp(a,0.,1.))*shown;
 }`;
+// The night sky behind a scene: the Milky Way as the Gaia spacecraft counted it, and every star the eye can see,
+// each where it stands and in its own colour. place: where the scene's middle is, how far away the sky is drawn
+// (in pixels, the focal length), and the star time, which turns the sky over the Earth.
+const SKY_SEEN = `uniform vec4 box;uniform vec2 screen;
+// Where the sky may show: inside the box, and gone before the words begin.
+float seen(vec2 at){
+ float l=box.x<8.?1.:smoothstep(box.x-30.,box.x+300.,at.x),b=box.w>screen.y-8.?1.:1.-smoothstep(box.w-110.,box.w+6.,at.y);
+ return l*b;}`;
+const SKY_VERTEX = `#version 300 es
+in vec2 p;uniform vec2 screen;out vec2 at;
+void main(){at=vec2(p.x*.5+.5,.5-p.y*.5)*screen;gl_Position=vec4(p,0.,1.);}`;
+const SKY = `#version 300 es
+precision highp float;in vec2 at;out vec4 paint;
+uniform sampler2D band;uniform mat3 stance;uniform vec4 place;uniform float shown,strength,veil;${SKY_SEEN}
+void main(){
+ vec3 b=transpose(stance)*normalize(vec3(at.x-place.x,place.y-at.y,-place.z));
+ float u=(atan(b.x,b.z)+place.w)/6.2831853,w=fract(u+.5)-.5,v=.5-asin(clamp(b.y,-1.,1.))/3.1415927;
+ vec2 q=vec2(fwidth(u)<=fwidth(w)+1e-5?u:w,v);
+ vec3 c=pow(textureGrad(band,vec2(u,v),dFdx(q),dFdy(q)).rgb,vec3(2.2));
+ // Faint where the stars are few, and the bright heart rounds off instead of burning out.
+ c*=(.05+1.15*dot(c,vec3(.3333)))*strength;c=pow(1.-exp(-c*1.15),vec3(.4545));
+ c+=(fract(sin(dot(gl_FragCoord.xy,vec2(12.9898,78.233)))*43758.5453)-.5)/255.;
+ float m=seen(at)*shown;paint=vec4(max(c,0.)*m,veil*m);}`;
+const SKY_STAR_VERTEX = `#version 300 es
+in vec4 star;in vec3 hue;uniform mat3 stance;uniform vec4 place;uniform float shown,ratio;out vec3 color;${SKY_SEEN}
+void main(){
+ float c=cos(place.w),s=sin(place.w);vec3 d=stance*vec3(star.x*c-star.z*s,star.y,star.z*c+star.x*s);
+ vec2 at=place.xy+place.z*vec2(d.x,-d.y)/max(-d.z,.05);
+ // The eye squeezes brightness: five magnitudes are a hundred times the light and look like ten.
+ float peak=min(2.5,1.9*pow(star.w,.58));
+ color=hue*pow(1.-exp(-1.6*peak),.4545)*seen(at)*shown*step(d.z,-.12);
+ gl_Position=vec4(at.x/screen.x*2.-1.,1.-at.y/screen.y*2.,0.,1.);
+ gl_PointSize=(3.6+3.4*sqrt(min(2.,star.w)))*max(1.,ratio);}`;
+/** A star's colour from its B-V index: blue-white at -0.3, white near 0.3, orange at 1.5. Kept gentle, as the eye sees it. */
+function starColour(index) {
+  const bv = Math.max(-.4, Math.min(2, index)), t = 46 * (1 / (.92 * bv + 1.7) + 1 / (.92 * bv + .62));
+  const rgb = [t <= 66 ? 255 : 329.7 * Math.max(t - 60, 1) ** -.1332, t <= 66 ? 99.47 * Math.log(t) - 161.1 : 288.1 * Math.max(t - 60, 1) ** -.0755, t >= 66 ? 255 : t <= 19 ? 0 : 138.5 * Math.log(Math.max(t - 10, 1)) - 305].map(n => Math.max(0, Math.min(255, n)));
+  const most = Math.max(...rgb); return rgb.map(n => .45 + .55 * n / most);
+}
+// A month as a tunnel of light: a ring a day, a stream of light along each source's side, and a glass orb for
+// every post. They are placed exactly as the stars of that shape are.
+const TUBE_HEAD = `uniform mat3 turn;uniform vec4 place;uniform vec3 focus;uniform vec2 screen;uniform float wall,shown;
+// Where a point of the month is on the page (x, y), how near it is (z), and how large things are there (w).
+vec4 lies(vec3 p){vec3 at=turn*(p-focus);float near=${STATUE.eye.toFixed(2)}/(${STATUE.eye.toFixed(2)}-clamp(at.z*place.w,-4.,1.4));
+ return vec4(place.x+at.x*place.z*near,place.y-at.y*place.z*near,at.z*place.w,near);}
+// Nothing shines behind the words, and what you fly past is gone.
+float kept(vec4 at){return smoothstep(wall-70.,wall+40.,at.x)*(1.-smoothstep(1.2,1.4,at.z))*shown;}
+vec4 onPage(vec2 at){return vec4(at.x/screen.x*2.-1.,1.-at.y/screen.y*2.,0.,1.);}`;
+// A ring is a hair wide at any distance: it is widened on the page, not in the month.
+const RING_VERTEX = `#version 300 es
+in vec2 bend;in vec4 ring,hue;uniform float ratio;out vec3 color;out vec2 edge;${TUBE_HEAD}
+void main(){
+ float a=bend.x;vec4 here=lies(vec3(cos(a)*ring.y,sin(a)*ring.y,ring.x)),next=lies(vec3(cos(a+.03)*ring.y,sin(a+.03)*ring.y,ring.x));
+ vec2 along=next.xy-here.xy;along/=max(length(along),1e-4);float half_=ring.z+.75/ratio;
+ gl_Position=onPage(here.xy+vec2(-along.y,along.x)*bend.y*half_);
+ color=hue.rgb*hue.a*kept(here)*mix(.5,1.,smoothstep(.55,1.25,here.w));edge=vec2(bend.y,1.)*half_*ratio;}`;
+const RING = `#version 300 es
+precision mediump float;in vec3 color;in vec2 edge;out vec4 paint;
+void main(){paint=vec4(color*clamp(edge.y-abs(edge.x),0.,1.),0.);}`;
+const STREAM_VERTEX = `#version 300 es
+in vec3 at;in vec2 flank;in vec3 tint;out vec3 color,lane;${TUBE_HEAD}
+void main(){vec4 here=lies(at);gl_Position=onPage(here.xy);color=tint*kept(here);lane=vec3(flank,at.z);}`;
+const STREAM = `#version 300 es
+precision mediump float;in vec3 color,lane;out vec4 paint;uniform float time;
+void main(){float across=1.-abs(lane.x),body=across*across,core=body*body,flow=.5+.5*sin(lane.z*18.-time*1.5);
+ paint=vec4(color*(.03*body+lane.y*(.16*body+.62*core)*(.7+.3*flow)),0.);}`;
+// look: its colour, and whether it is the chosen one. more: how much of it is kept, the width of its edge, its own beat.
+const ORB_VERTEX = `#version 300 es
+in vec2 p;in vec4 orb,look;uniform float ratio;out vec2 q;out vec4 tone;out vec3 more;${TUBE_HEAD}
+void main(){vec4 here=lies(orb.xyz);float r=orb.w*place.z*here.w;q=p*2.6;
+ gl_Position=onPage(here.xy+vec2(q.x,-q.y)*r);tone=look;more=vec3(kept(here),1.5/max(1.5,r*ratio),fract(orb.x*7.31+orb.y*3.17));}`;
+const ORB = `#version 300 es
+precision highp float;in vec2 q;in vec4 tone;in vec3 more;out vec4 paint;uniform float time;
+void main(){
+ float r=length(q),chosen=tone.a;vec3 tint=tone.rgb;
+ // A soft light around it.
+ vec3 c=tint*exp(-max(0.,r-1.)*3.)*(.24+.4*chosen)*(1.-smoothstep(1.9,2.6,r));float a=0.;
+ if(r<1.){
+  vec3 n=vec3(q,sqrt(1.-r*r)),back=reflect(vec3(0.,0.,-1.),n);float rim=pow(1.-n.z,2.2),core=pow(n.z,2.6);
+  float day=.55+.45*dot(n,normalize(vec3(-.35,.75,.55))),beat=.94+.06*sin(time*1.3+more.z*6.28),lit=mix(1.,1.7,chosen);
+  vec3 g=tint*(.16+.6*core*day+1.5*rim)*beat*lit+mix(tint,vec3(1.),.7)*pow(core,5.)*(.6+.4*chosen);
+  g+=vec3(1.)*(pow(max(dot(back,normalize(vec3(-.4,.8,.5))),0.),48.)*.9+pow(max(dot(back,normalize(vec3(.5,-.6,.4))),0.),14.)*.12);
+  // Glass: clear in the middle, bright at the edge. The chosen one is full of light.
+  float glass=mix(.38+.22*core+.3*chosen,1.,rim),inside=1.-smoothstep(1.-more.y,1.,r);
+  c=mix(c,min(g,vec3(1.))*glass,inside);a=glass*inside;
+ }
+ paint=vec4(c,a)*more.x;}`;
 function build(gl, vertex, fragment) {
   const program = gl.createProgram();
   for (const [kind, source] of [[gl.VERTEX_SHADER, vertex], [gl.FRAGMENT_SHADER, fragment]]) {
@@ -165,7 +252,8 @@ export async function createSpace(canvas, { count, detail = 1 }) {
   const [painting, form, relief, fine] = await Promise.all(["launch", "surface", "relief", "face"].map(name => picture(`./assets/goddess/athena-${name}.webp`)));
   const body = build(gl, BODY_VERTEX, BODY), dust = build(gl, STAR_VERTEX, STAR);
   const [bright, blur, glow, air] = [BRIGHT, BLUR, GLOW, AIR].map(paint => build(gl, SCREEN_VERTEX, paint));
-  const globe = build(gl, GLOBE_VERTEX, GLOBE);
+  const globe = build(gl, GLOBE_VERTEX, GLOBE), sky = build(gl, SKY_VERTEX, SKY), skyStar = build(gl, SKY_STAR_VERTEX, STAR);
+  const ring = build(gl, RING_VERTEX, RING), stream = build(gl, STREAM_VERTEX, STREAM), orb = build(gl, ORB_VERTEX, ORB);
 
   const store = data => { const buffer = gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER, buffer); gl.bufferData(gl.ARRAY_BUFFER, data, gl.STATIC_DRAW); return buffer; };
   const point = (kit, name, buffer, size) => { const slot = gl.getAttribLocation(kit.program, name); if (slot < 0) return; gl.bindBuffer(gl.ARRAY_BUFFER, buffer); gl.enableVertexAttribArray(slot); gl.vertexAttribPointer(slot, size, gl.FLOAT, false, 0, 0); };
@@ -174,7 +262,11 @@ export async function createSpace(canvas, { count, detail = 1 }) {
   gl.bindVertexArray(body.shape); point(body, "spot", store(mesh.spots), 3);
   gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, gl.createBuffer()); gl.bufferData(gl.ELEMENT_ARRAY_BUFFER, mesh.cells, gl.STATIC_DRAW);
   const square = store(new Float32Array([-1, -1, 1, -1, -1, 1, 1, 1]));
-  for (const kit of [globe, bright, blur, glow, air]) { gl.bindVertexArray(kit.shape); point(kit, "p", square, 2); }
+  for (const kit of [globe, bright, blur, glow, air, sky, orb]) { gl.bindVertexArray(kit.shape); point(kit, "p", square, 2); }
+  /** A number for each ring or orb, not for each corner of it. `from` and `step` are counted in numbers. */
+  const each = (kit, name, buffer, size, step, from) => { const slot = gl.getAttribLocation(kit.program, name); if (slot < 0) return; gl.bindBuffer(gl.ARRAY_BUFFER, buffer); gl.enableVertexAttribArray(slot); gl.vertexAttribPointer(slot, size, gl.FLOAT, false, step * 4, from * 4); gl.vertexAttribDivisor(slot, 1); };
+  const tube = { rings: 0, cells: 0, orbs: null, list: null, order: [], sorted: gl.createBuffer() }, AROUND = 144;
+  { const bend = new Float32Array((AROUND + 1) * 4); for (let i = 0; i <= AROUND; i++) bend.set([i / AROUND * 6.2831853, -1, i / AROUND * 6.2831853, 1], i * 4); gl.bindVertexArray(ring.shape); point(ring, "bend", store(bend), 2); }
   const [w0, h0] = [512, 768], stars = gatherStars({ width: w0, height: h0, skin: pixels(painting, w0, h0), form: pixels(form, w0, h0), relief: pixels(relief, w0, h0) }, count);
   const luck = store(stars.luck);
   // Small pictures the glow is worked out in.
@@ -215,6 +307,8 @@ export async function createSpace(canvas, { count, detail = 1 }) {
   gl.useProgram(body.program); ["skin", "form", "echo"].forEach((name, unit) => gl.uniform1i(body.at(name), unit)); gl.uniform1i(body.at("fine"), 8);
   gl.useProgram(dust.program); gl.uniform1i(dust.at("echo"), 2);
   gl.useProgram(globe.program); gl.uniform1i(globe.at("day"), 3); gl.uniform1i(globe.at("night"), 4);
+  gl.useProgram(sky.program); gl.uniform1i(sky.at("band"), 9);
+  const heavens = { band: null, stars: 0 };
   gl.enable(gl.BLEND); gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA);
   let width = 1, height = 1, ratio = 1, lost = false;
   canvas.addEventListener("webglcontextlost", event => { event.preventDefault(); lost = true; });
@@ -285,6 +379,59 @@ export async function createSpace(canvas, { count, detail = 1 }) {
       hold(dust, { face, arms }, seconds); gl.uniform3fv(dust.at("tint"), tint); gl.uniform2f(dust.at("screen"), width, height); gl.uniform2f(dust.at("fade"), ...fade); gl.uniform2f(dust.at("wall"), from.wall ?? -1e5, to.wall ?? -1e5);
       for (const [name, value] of Object.entries({ mixed, time: seconds, size: size * ratio, energy, power, wake, kept: count * Math.max(.16, Math.min(1, (tall * ratio / 1000) ** 1.4) * .55) })) gl.uniform1f(dust.at(name), value);
       gl.enable(gl.DEPTH_TEST); gl.depthMask(false); gl.drawArrays(gl.POINTS, 0, Math.round(count * share)); gl.depthMask(true); gl.disable(gl.DEPTH_TEST);
+    },
+    /**
+     * The month it can draw. `rings` holds eight numbers a ring: how deep it lies, its radius, half its width in
+     * pixels, a spare, its colour and its strength. `streams` are bands of light: places, then for each how far
+     * across the band it is (-1 to 1) and how loud, colours, and the corners of their triangles. `orbs` holds eight
+     * numbers a post: its place, its radius, its colour and a spare.
+     */
+    tube({ rings, streams, orbs }) {
+      gl.bindVertexArray(ring.shape); const rows = store(rings); each(ring, "ring", rows, 4, 8, 0); each(ring, "hue", rows, 4, 8, 4); tube.rings = rings.length / 8;
+      gl.bindVertexArray(stream.shape); point(stream, "at", store(streams.at), 3); point(stream, "flank", store(streams.flank), 2); point(stream, "tint", store(streams.tint), 3);
+      gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, gl.createBuffer()); gl.bufferData(gl.ELEMENT_ARRAY_BUFFER, streams.cells, gl.STATIC_DRAW); tube.cells = streams.cells.length;
+      tube.orbs = orbs; tube.list = new Float32Array(orbs.length); tube.order = Array.from({ length: orbs.length / 8 }, (_, i) => i);
+      gl.bindVertexArray(orb.shape); gl.bindBuffer(gl.ARRAY_BUFFER, tube.sorted); gl.bufferData(gl.ARRAY_BUFFER, tube.list, gl.DYNAMIC_DRAW); each(orb, "orb", tube.sorted, 4, 8, 0); each(orb, "look", tube.sorted, 4, 8, 4);
+      gl.bindVertexArray(null);
+    },
+    /** The month where `spot` has its stars. `chosen` is the post that is full of light, or -1. `wide` makes the rings wider. */
+    month({ spot, seconds, shown, chosen = -1 }) {
+      if (!tube.orbs || shown <= 0) return;
+      for (const kit of [ring, stream, orb]) {
+        gl.useProgram(kit.program); gl.uniformMatrix3fv(kit.at("turn"), false, spot.turn); gl.uniform4f(kit.at("place"), spot.x, spot.y, spot.scale, spot.deep ?? 1); gl.uniform3fv(kit.at("focus"), spot.focus ?? [0, 0, 0]);
+        gl.uniform2f(kit.at("screen"), width, height); gl.uniform1f(kit.at("wall"), spot.wall ?? -1e5); gl.uniform1f(kit.at("shown"), shown); gl.uniform1f(kit.at("time"), seconds); gl.uniform1f(kit.at("ratio"), ratio);
+      }
+      gl.useProgram(stream.program); gl.bindVertexArray(stream.shape); gl.drawElements(gl.TRIANGLES, tube.cells, gl.UNSIGNED_SHORT, 0);
+      gl.useProgram(ring.program); gl.bindVertexArray(ring.shape); gl.drawArraysInstanced(gl.TRIANGLE_STRIP, 0, (AROUND + 1) * 2, tube.rings);
+      // The far orbs first, so the near ones are glass in front of them.
+      const { orbs, list, order } = tube, t = spot.turn, depth = i => t[2] * orbs[i * 8] + t[5] * orbs[i * 8 + 1] + t[8] * orbs[i * 8 + 2];
+      order.sort((a, b) => depth(a) - depth(b));
+      order.forEach((i, k) => { list.set(orbs.subarray(i * 8, i * 8 + 7), k * 8); list[k * 8 + 7] = i === chosen ? 1 : 0; });
+      gl.useProgram(orb.program); gl.bindVertexArray(orb.shape); gl.bindBuffer(gl.ARRAY_BUFFER, tube.sorted); gl.bufferSubData(gl.ARRAY_BUFFER, 0, list);
+      gl.drawArraysInstanced(gl.TRIANGLE_STRIP, 0, 4, order.length); gl.bindVertexArray(null);
+    },
+    /**
+     * The sky it can draw. `list` is assets/sky/stars.bin: for each star its right ascension less 180, declination,
+     * magnitude and colour index, each times 100, as 16-bit numbers. `band` is the picture of the Milky Way.
+     */
+    heavens(list, band) {
+      const rows = new DataView(list), count = Math.floor(rows.byteLength / 8), star = new Float32Array(count * 4), hue = new Float32Array(count * 3), rad = Math.PI / 180;
+      for (let i = 0; i < count; i++) {
+        const [ra, dec, mag, bv] = [0, 2, 4, 6].map(k => rows.getInt16(i * 8 + k, true) / 100), a = (ra + 180) * rad, d = dec * rad;
+        star.set([Math.cos(d) * Math.sin(a), Math.sin(d), Math.cos(d) * Math.cos(a), 10 ** (-.4 * mag)], i * 4); hue.set(starColour(bv), i * 3);
+      }
+      gl.bindVertexArray(skyStar.shape); point(skyStar, "star", store(star), 4); point(skyStar, "hue", store(hue), 3);
+      heavens.band = texture(band, { repeat: true }); heavens.stars = count;
+    },
+    /** The sky behind a scene. `far` is how far away it is drawn, in pixels; `hour` the star time; `box` where it may show (left, top, right, bottom). */
+    sky({ x, y, far, stance, hour = 0, box, shown, strength = .44, veil = .8, stars = 1 }) {
+      if (!heavens.band || shown <= 0) return;
+      for (const kit of [sky, skyStar]) {
+        gl.useProgram(kit.program); gl.bindVertexArray(kit.shape); gl.uniform2f(kit.at("screen"), width, height); gl.uniform4f(kit.at("box"), ...box);
+        gl.uniformMatrix3fv(kit.at("stance"), false, stance); gl.uniform4f(kit.at("place"), x, y, far, hour);
+        if (kit === sky) { bindMap(9, heavens.band); for (const [name, value] of Object.entries({ shown, strength, veil })) gl.uniform1f(kit.at(name), value); gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4); }
+        else if (stars > 0) { gl.uniform1f(kit.at("shown"), shown * stars); gl.uniform1f(kit.at("ratio"), ratio); gl.drawArrays(gl.POINTS, 0, heavens.stars); }
+      }
     },
     globe({ x, y, radius, kind, day, night, stance, sun, shown, seconds }) {
       if (radius < .4 || shown <= 0 || !day) return;

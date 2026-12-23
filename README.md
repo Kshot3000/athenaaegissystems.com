@@ -35,8 +35,9 @@ in the middle, no Greek-key rings, and nothing moving behind words.
 | `site/statue.mjs` | Her body of deep blue with lines of light, her face and the light she is projected in, from the app |
 | `tools/relief.py` | Makes her depth picture (`assets/goddess/athena-relief.webp`): her head, and her neck as a round column of its own, so she turns without bending |
 | `tools/stamp.py` | Run it after changing a script or style. It stamps each one with its version, so browsers never mix old and new ones |
-| `site/month.mjs`, `site/shots.mjs` | The real month behind "Last 30 days", and the large pictures of the app that open from a scene |
-| `site/earth-now.mjs` | Sun position, countries, and the live USGS and NASA feeds |
+| `site/month.mjs`, `site/shots.mjs` | The real month behind "Last 30 days", which lies among the stars as a tunnel of rings, streams and glass orbs, and the large pictures of the app that open from a scene |
+| `site/earth-now.mjs` | Sun position, how far the Earth has turned under the stars, countries, and the live USGS and NASA feeds |
+| `assets/sky`, `tools/sky.py` | The night sky behind the Earth, here and in the white paper: the 5,044 stars a person can see without a telescope, and the Milky Way from ESA Gaia's star counts. Both come from the app, and the tool packs the app's star list into `stars.bin` |
 | `site/voice.mjs` | Her recorded lines, off until asked for |
 | `whitepaper.html`, `paper.css`, `site/cover.mjs`, `site/paper.mjs`, `site/figures.mjs` | The white paper at `/whitepaper`: its look, its opening, and its moving figures |
 | `site/board.mjs`, `site/chess-*.mjs`, `site/solar-source.mjs` | Chess and planet positions, from the app |

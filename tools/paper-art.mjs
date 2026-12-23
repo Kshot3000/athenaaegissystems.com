@@ -6,7 +6,7 @@
  *   node tools/paper-art.mjs card     assets/paper/share.jpg       the share card, 1200 x 630
  *   node tools/paper-art.mjs home     assets/share.jpg             the site's share card, 1200 x 630
  *   node tools/paper-art.mjs meet     assets/goddess/athena-light.webp   her alone, shown where the page cannot draw her
- *   node tools/paper-art.mjs figures  paper/<name>.jpg            the still under each moving figure, but not the globe's
+ *   node tools/paper-art.mjs figures  paper/<name>.jpg            the still under each moving figure
  * The clock is stepped by hand, so a computer without a graphics chip draws the same picture.
  */
 import { createServer } from "node:http";
@@ -80,10 +80,12 @@ if (wanted.includes("figures")) {
   const stills = await page.evaluate(async () => {
     const { FILMS, drawFilm } = await import("./site/figures.mjs"), art = new Image(), made = {}; art.src = "./assets/olympus/orb.webp"; await art.decode();
     await Promise.all(['500 20px Cinzel', '400 20px "DM Sans"', '600 20px "DM Sans"'].map(font => document.fonts.load(font)));
+    const { readStars } = await import("./site/figures.mjs"), picture = async src => { const image = new Image(); image.src = src; await image.decode(); return image; };
+    const maps = { day: await picture("./assets/earth/day.webp"), night: await picture("./assets/earth/night.webp"), sky: await picture("./assets/earth/sky-small.webp") };
+    const heavens = { band: await picture("./assets/sky/milky-way.webp"), stars: readStars(await (await fetch("./assets/sky/stars.bin")).arrayBuffer()) };
     for (const [name, film] of Object.entries(FILMS)) {
-      if (film.earth) continue;
-      const canvas = document.createElement("canvas"); canvas.width = 1600; canvas.height = 1000;
-      drawFilm(canvas.getContext("2d"), name, film.still, { art }); made[name] = canvas.toDataURL("image/jpeg", .86).split(",")[1];
+      const canvas = document.createElement("canvas"), size = film.earth ? 2400 : 1600; canvas.width = size; canvas.height = size * .625;
+      drawFilm(canvas.getContext("2d"), name, film.still, { art, maps, heavens }); made[name] = canvas.toDataURL("image/jpeg", .86).split(",")[1];
     }
     return made;
   });

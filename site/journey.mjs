@@ -12,11 +12,11 @@ import { ORB, createOrb } from "./light-orb.mjs";
 import { createNight } from "./night.mjs";
 import { strongCard } from "./card.mjs";
 import { STATUE, gestureOf, headPose, statuePlace, statuePose } from "./statue.mjs";
-import { drift, earth, halo, herself, knight, month, orbits, shield } from "./shapes.mjs";
-import { PLACES, POSTS, SOURCES, STORIES, dayName, ringOf } from "./month.mjs";
+import { drift, earth, halo, herself, knight, month, orbits, shield, tube } from "./shapes.mjs";
+import { MIDDLE, PLACES, POSTS, SOURCES, STORIES, dayName, orbSize, ringOf, seatNames } from "./month.mjs";
 import { createShots } from "./shots.mjs";
 import { createSpace, picture, pixels } from "./stars.mjs";
-import { ago, countryAt, dayAt, happening, readCountries, spotOf, sunOver } from "./earth-now.mjs";
+import { ago, countryAt, dayAt, happening, readCountries, spotOf, starTime, sunOver } from "./earth-now.mjs";
 import { createVoice } from "./voice.mjs";
 
 const $ = id => document.getElementById(id), root = document.documentElement;
@@ -81,8 +81,10 @@ const home = createHome({ box: $("home"), under: document.querySelector(".under"
 
 createShots();
 
-// --- Last 30 days: a tunnel through one real month ----------------------------
-const tunnel = { yaw: 0, pitch: 0, zoom: 1, focus: [0, 0, 0], chosen: -1, pins: [], days: [] }, told = $("month-card");
+// --- Last 30 days: one real month as a tunnel of light ------------------------
+// `out` is 1 while the whole month is seen from outside, and 0 inside it, at a story. A phone is always inside.
+const tunnel = { yaw: 0, pitch: 0, zoom: 1, focus: [0, 0, 0], chosen: -1, out: 0, pins: [], days: [], names: [], seats: new Map(), laid: "" }, told = $("month-card");
+const OUT = { yaw: .82, pitch: .48, deep: .32 };   // from where the whole month is seen
 $("month-key").append(...SOURCES.map(([name, color], i) => { const row = make("li", `${name} `), n = make("b", String(POSTS.filter(post => post[0] === i).length)); row.style.setProperty("--dot", color); row.append(n); return row; }));
 function tellStory(index) {
   tunnel.chosen = index < 0 ? -1 : index % STORIES.length; const story = STORIES[tunnel.chosen]; told.hidden = !story; $("month-start").hidden = Boolean(story);
@@ -91,7 +93,13 @@ function tellStory(index) {
   told.querySelector("h3").textContent = story.title; words.textContent = story.words; note.textContent = `${story.note} ${tunnel.chosen + 1} of ${STORIES.length}. `; note.append(source);
 }
 for (const [i, story] of STORIES.entries()) { const pin = make("button", "", "pin mark tale"); pin.type = "button"; pin.style.setProperty("--dot", SOURCES[POSTS[story.post][0]][1]); pin.setAttribute("aria-label", story.title); pin.addEventListener("click", () => tellStory(i)); document.body.append(pin); tunnel.pins.push(pin); }
-for (const age of [0, 7, 14, 21, 28]) { const label = make("span", age ? dayName(age) : "Today", age ? "pin day" : "pin day now"); label.setAttribute("aria-hidden", "true"); document.body.append(label); tunnel.days.push({ age, label }); }
+for (const [i, story] of STORIES.entries()) {   // seen from outside, the stories are named above and below the month, each with a line to its orb
+  const name = make("button", story.title, "pin story"), wire = make("i", "", "pin wire"); name.type = "button"; wire.setAttribute("aria-hidden", "true");
+  for (const node of [name, wire]) node.style.setProperty("--dot", SOURCES[POSTS[story.post][0]][1]);
+  name.addEventListener("click", () => tellStory(i)); document.body.append(wire); tunnel.names.push({ name, wire });
+}
+document.body.append(...tunnel.names.map(({ name }) => name));   // after every line, so no line is drawn across a name
+for (const age of [0, 7, 14, 21, 28]) { const label = make("span", age ? dayName(age, "short") : "Today", age ? "pin day" : "pin day now"); label.setAttribute("aria-hidden", "true"); document.body.append(label); tunnel.days.push({ age, label }); }
 $("month-start").addEventListener("click", () => tellStory(0));
 for (const b of told.querySelectorAll("[data-go]")) b.addEventListener("click", () => { const by = Number(b.dataset.go); tellStory(by ? (tunnel.chosen + by + STORIES.length) % STORIES.length : -1); });
 
@@ -197,6 +205,14 @@ $("chess-start").addEventListener("click", async () => {
   } catch { $("board").hidden = true; button.disabled = false; button.textContent = "The board did not load. Try again"; }
 });
 
+/** The sky behind the month: the bright heart of the Milky Way up to the right of it, its band falling away to the lower left. */
+const MONTH_SKY = (() => {
+  const unit = v => { const long = Math.hypot(...v); return v.map(n => n / long); }, dot = (a, b) => a[0] * b[0] + a[1] * b[1] + a[2] * b[2], cross = (a, b) => [a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0]], square = (a, b) => unit(a.map((n, k) => n - dot(a, b) * b[k]));
+  // Its heart and its pole among the stars (right ascension 266.4 and 192.9 degrees, declination -28.9 and 27.1), and where each is to be seen.
+  const heart = spotOf(-28.9, 266.4), pole = square(spotOf(27.1, 192.9), heart), third = cross(heart, pole), h = unit([.56, .50, -1]), p = square([-.6, .8, 0], h), t = cross(h, p);
+  return [0, 1, 2].flatMap(col => [0, 1, 2].map(row => h[row] * heart[col] + p[row] * pole[col] + t[row] * third[col]));
+})();
+
 // --- Where the page is -------------------------------------------------------
 let where = 0, width = 1, height = 1, unit = 16, globeSpot = { x: 0, y: 0, scale: 1 };
 const rest = { x: 0, y: 0, across: 100 }, seat = { x: 0, y: 0, across: 40 };   // the orb: on her home screen, and among the tabs
@@ -248,7 +264,11 @@ async function begin() {
       }
       case "meet": return hers({ top: phone ? 62 : 30, foot: phone ? height - box.y - box.height - 40 : 0 });
       case "explore": return { ...thing(null, 0, 0, 0), shown: .2 };   // there are words here, so her stars only rest
-      case "month": return thing(shapes.month, least * (phone ? .30 : .285) * tunnel.zoom, tunnel.yaw + .13 * Math.sin(t * .17) + swing.x * .12, tunnel.pitch + .08 * Math.sin(t * .23) + swing.y * .08, { focus: tunnel.focus, size: 2.1, wall: phone ? undefined : box.x - unit * .5 });
+      case "month": {   // from outside it lies across its stage; inside, you look down it
+        const o = tunnel.out, fit = monthFit(box), within = least * (phone ? .30 : .285) * tunnel.zoom;
+        return thing(shapes.month, Math.exp(mix(Math.log(within), Math.log(fit.scale), o)), tunnel.yaw * mix(1, .5, o) + mix(.13, .035, o) * Math.sin(t * .17) + swing.x * mix(.12, .03, o) + o * OUT.yaw, tunnel.pitch * mix(1, .5, o) + mix(.08, .02, o) * Math.sin(t * .23) + swing.y * mix(.08, .02, o) + o * OUT.pitch,
+          { x: x + fit.x * o, y: y + fit.y * o, focus: tunnel.focus, deep: mix(1, OUT.deep, o), size: 2.1, wall: phone ? undefined : box.x - unit * .5 });
+      }
       case "world": return thing(shapes.earth, least * (phone ? .47 : .46), 0, 0, { turn: globeTurn(), solid: 1, deep: 0, size: 1.9 });
       case "planets": { const scale = Math.min(box.width * .52, box.height * .78) * sky.zoom, turn = turned(sky.yaw, sky.pitch); return thing(shapes.orbits, scale, 0, 0, { turn, focus: sky.focus, deep: .12 / Math.max(1, sky.zoom), size: 1.9 }); }
       case "chess": return thing(board ? null : shapes.knight, least * .82, .5 * Math.sin(t * .35) - .35, .06, {});
@@ -264,6 +284,17 @@ async function begin() {
     if (spot.her) v[1] += spot.bob;
     const near = EYE / (EYE - clamp(v[2] * (spot.deep ?? 1), -4, 1.4)); return { x: spot.x + v[0] * spot.scale * near, y: spot.y - v[1] * spot.scale * near, z: v[2], near };
   };
+  /** Where the night sky of a scene may show: beside the words, or above them on a phone. */
+  const skyBox = index => { const { box } = scenes[index]; return narrow.matches ? [0, 0, width, box.y + box.height] : [box.x, 0, width, height]; };
+  /** How large the whole month is drawn from outside so that it fills its stage, where its middle then lies, and half its height. */
+  function monthFit(box) {
+    const spot = { x: 0, y: 0, scale: 1, turn: turned(OUT.yaw, OUT.pitch), focus: MIDDLE, deep: OUT.deep }; let [left, right, top, low] = [9, -9, 9, -9];
+    for (const age of [0, 29]) for (let k = 0; k < 24; k++) { const a = k / 24 * 6.2832, v = project(spot, [Math.cos(a), Math.sin(a), ringOf(age).z]); left = Math.min(left, v.x); right = Math.max(right, v.x); top = Math.min(top, v.y); low = Math.max(low, v.y); }
+    const scale = Math.max(20, Math.min((box.width - 36) / (right - left), (box.height - 330) / (low - top)));
+    return { scale, x: -(left + right) / 2 * scale, y: -(top + low) / 2 * scale, half: (low - top) / 2 * scale };
+  }
+  const wholeMonth = () => !narrow.matches && scenes[at("month")].box.width >= 500;
+  tunnel.out = wholeMonth() ? 1 : 0; if (tunnel.out) tunnel.focus = [...MIDDLE];
   const show = (node, on) => { const v = on ? "visible" : "hidden"; if (node.style.visibility !== v) node.style.visibility = v; };
 
   function draw(now) {
@@ -285,7 +316,8 @@ async function begin() {
     else if (!globe.held) { globe.spin *= Math.exp(-passed * 2.4); globe.lon += globe.spin + moved * 1.6; }
     { const target = sky.bodies.find(b => b.id === sky.chosen), ease = calm ? 1 : 1 - Math.exp(-passed * 2.4); sky.zoom = Math.exp(mix(Math.log(sky.zoom), Math.log(sky.toZoom), ease)); sky.focus = sky.focus.map((n, k) => mix(n, target?.at[k] ?? 0, calm ? 1 : 1 - Math.exp(-passed * 4))); if (!target) sky.yaw += moved * .012; }
 
-    { const story = PLACES[STORIES[tunnel.chosen]?.post], aim = story ? [story[0], story[1], story[2] - 1] : [0, 0, 0], ease = calm ? 1 : 1 - Math.exp(-passed * 1.9); tunnel.focus = tunnel.focus.map((n, k) => mix(n, aim[k], ease)); tunnel.zoom = mix(tunnel.zoom, story ? 1.7 : 1, ease); if (story) { tunnel.yaw *= 1 - ease * .3; tunnel.pitch *= 1 - ease * .3; } }
+    { const story = PLACES[STORIES[tunnel.chosen]?.post], whole = !story && wholeMonth(), aim = story ? [story[0], story[1], story[2] - 1] : whole ? MIDDLE : [0, 0, 0], ease = calm ? 1 : 1 - Math.exp(-passed * 1.9);
+      tunnel.focus = tunnel.focus.map((n, k) => mix(n, aim[k], ease)); tunnel.zoom = mix(tunnel.zoom, story ? 1.7 : 1, ease); tunnel.out = Math.abs(tunnel.out - (whole ? 1 : 0)) < .002 ? (whole ? 1 : 0) : mix(tunnel.out, whole ? 1 : 0, ease); if (story) { tunnel.yaw *= 1 - ease * .3; tunnel.pitch *= 1 - ease * .3; } }
 
     const a = pose(from), b = next === from ? a : pose(next), sharpness = Math.min(small ? 1.75 : 1.6, devicePixelRatio || 1) * quality;
     const k = soft(t);
@@ -311,6 +343,8 @@ async function begin() {
     const lean = soft(clamp(seeSky));
     if (seeWorld > 0 || seeSky > 0) {
       const inSky = pose(ip), sun = sunOver(new Date()), turn = globeTurn();
+      // Behind the Earth stand the stars that are behind it at this minute. Turn it, and you walk round it.
+      if (seeWorld > 0) space.sky({ x: world.x, y: world.y, far: world.scale * 2.6, stance: turn, hour: starTime(new Date()), box: skyBox(iw), shown: soft(seeWorld) });
       const list = (seeSky > 0 ? sky.bodies : []).map(body => ({ body, spot: project(inSky, body.at) })).sort((p, q) => p.spot.z - q.spot.z);
       for (const { body, spot } of list) {
         const radius = body.size * inSky.scale * spot.near, off = spot.x < -radius * 4 || spot.x > width + radius * 4;
@@ -325,6 +359,13 @@ async function begin() {
         const light = lit.map((n, i) => mix(n, small_?.light[i] ?? n, k)), long = Math.hypot(...light) || 1;
         drawEarth({ x: mix(world.x, small_?.x ?? 0, k), y: mix(world.y, small_?.y ?? 0, k) }, Math.exp(mix(Math.log(world.scale), Math.log(small_?.radius ?? 1), k)), light.map(n => n / long), from === iw ? 1 : soft(clamp(t * 1.9 - .9)));
       }
+    }
+
+    const im = at("month"), seeMonth = show_(im);
+    if (seeMonth > 0) {   // the Milky Way stands behind the month, and the month is drawn under its own stars
+      const { box } = scenes[im];
+      space.sky({ x: box.x + box.width * .5, y: box.y + box.height * .5, far: Math.max(box.width, box.height) * 1.05, stance: MONTH_SKY, box: skyBox(im), shown: soft(seeMonth), strength: .2, stars: .85 });
+      space.month({ spot: pose(im), seconds, shown: soft(clamp(seeMonth * 1.7 - .7)), chosen: STORIES[tunnel.chosen]?.post ?? -1 });
     }
 
     { // Her eyes arrive first, then her head.
@@ -351,9 +392,27 @@ async function begin() {
 
     // Buttons that ride on the drawing.
     for (const s of stops) { const v = project(world ?? globeSpot, spotOf(s.lat, s.lon)), on = seeWorld > .97 && v.z > .1; show(s.pin, on); if (on) s.pin.style.transform = `translate3d(${v.x.toFixed(1)}px,${v.y.toFixed(1)}px,0)`; }
-    const im = at("month"), seeMonth = show_(im), inside = seeMonth > .97 ? { ...pose(im), edge: scenes[im].box.x } : null;
-    tunnel.pins.forEach((pin, i) => { const v = inside && project(inside, PLACES[STORIES[i].post]), on = Boolean(v) && v.z < 1.2 && v.near > .5 && v.x > inside.edge; show(pin, on); if (on) pin.style.transform = `translate3d(${v.x.toFixed(1)}px,${v.y.toFixed(1)}px,0)`; });
-    for (const { age, label } of tunnel.days) { const { z, r } = ringOf(age), v = inside && project(inside, [0, -r, z]), on = Boolean(v) && !narrow.matches && v.z < 1.2 && v.near > .7 && v.y < height - 30 && v.x > inside.edge + 40; show(label, on); if (on) label.style.transform = `translate3d(${v.x.toFixed(1)}px,${v.y.toFixed(1)}px,0) translateX(-50%)`; }
+    const inside = seeMonth > .97 ? { ...pose(im), edge: scenes[im].box.x } : null, outside = Boolean(inside) && tunnel.out > .93;
+    tunnel.pins.forEach((pin, i) => { const v = inside && tunnel.out < .5 && project(inside, PLACES[STORIES[i].post]), on = Boolean(v) && v.z < 1.2 && v.near > .5 && v.x > inside.edge; show(pin, on); if (on) pin.style.transform = `translate3d(${v.x.toFixed(1)}px,${v.y.toFixed(1)}px,0)`; });
+    if (outside) {   // the names keep their seats while the month sways; only their lines follow
+      const { box } = scenes[im], laid = [box.x, box.y, box.width, box.height, width, height].map(Math.round).join(" ");
+      if (laid !== tunnel.laid) {
+        tunnel.laid = laid; const fit = monthFit(box), steady = { x: box.x + box.width / 2 + fit.x, y: box.y + box.height / 2 + fit.y, scale: fit.scale, turn: turned(OUT.yaw, OUT.pitch), focus: MIDDLE, deep: OUT.deep }, middle = box.y + box.height / 2;
+        tunnel.seats = seatNames(STORIES.map((story, id) => { const spot = PLACES[story.post], v = project(steady, spot), node = tunnel.names[id].name; return { id, x: v.x, up: v.y < project(steady, [0, 0, spot[2]]).y, wide: node.offsetWidth, high: node.offsetHeight }; }),
+          { left: box.x + 2, right: Math.min(width - 6, box.x + box.width + 28), top: 8, bottom: height - 8, above: middle - fit.half - 14, below: middle + fit.half + 30, pitch: 50 });
+      }
+    }
+    tunnel.names.forEach(({ name, wire }, id) => {
+      const seat = outside && tunnel.seats.get(id); show(name, Boolean(seat)); show(wire, Boolean(seat)); if (!seat) return;
+      const [, , heat] = POSTS[STORIES[id].post], v = project(inside, PLACES[STORIES[id].post]), reach = orbSize(heat) * inside.scale * v.near + 3;
+      const fromY = seat.up ? seat.y + name.offsetHeight : seat.y, toY = v.y + (seat.up ? -reach : reach), dx = v.x - seat.x, dy = toY - fromY;
+      name.style.transform = `translate3d(${seat.x.toFixed(1)}px,${seat.y.toFixed(1)}px,0) translateX(-50%)`;
+      wire.style.width = `${Math.hypot(dx, dy).toFixed(1)}px`; wire.style.transform = `translate3d(${seat.x.toFixed(1)}px,${fromY.toFixed(1)}px,0) rotate(${Math.atan2(dy, dx).toFixed(4)}rad)`;
+    });
+    for (const { age, label } of tunnel.days) {
+      const { z, r } = ringOf(age); let v = inside && project(inside, [0, -r, z]);
+      if (v && tunnel.out > .5) for (let k = -9; k <= 9; k++) { const a = -Math.PI / 2 + k * .12, lower = project(inside, [Math.cos(a) * r, Math.sin(a) * r, z]); if (lower.y > v.y) v = lower; }   // seen from outside, a ring's lowest point is not its foot
+      const on = Boolean(v) && !narrow.matches && v.z * inside.deep < 1.2 && v.near > .7 && v.y < height - 30 && v.x > inside.edge + 40; show(label, on); if (on) label.style.transform = `translate3d(${v.x.toFixed(1)}px,${v.y.toFixed(1)}px,0) translateX(-50%)`; }
     const named = [];
     for (const body of sky.bodies.slice().reverse()) {   // a name that would cover another stays off
       const spot = from === ip ? a : b, p = project(spot, body.at), clear = !named.some(n => Math.abs(n.x - p.x) < 62 && Math.abs(n.y - p.y) < 26), on = seeSky > .97 && !sky.chosen && clear;
@@ -375,13 +434,14 @@ async function begin() {
   const pause = () => new Promise(done => setTimeout(done, 60)), size = small ? "-small" : "";
   shapes.knight = space.shape(knight(count)); await pause();
   shapes.shield = space.shape(shield(count)); await pause();
-  shapes.month = space.shape(month(count)); await pause();
+  shapes.month = space.shape(month(count)); space.tube(tube()); await pause();
   await Promise.allSettled([
     (async () => {
       const [day, night, land] = await Promise.all([picture(`./assets/earth/day${size}.webp`), picture(`./assets/earth/night${size}.webp`), picture("./assets/earth/land.webp")]);
       shapes.earth = space.shape(earth(count, pixels(land, 720, 360), pixels(night, 720, 360), 720, 360)); maps.day = space.texture(day, { repeat: true }); maps.night = space.texture(night, { repeat: true });
     })(),
     openSky(space).then(({ paths, belt }) => { shapes.orbits = space.shape(orbits(count, paths, belt)); }),
+    (async () => { const [list, band] = await Promise.all([fetch("./assets/sky/stars.bin").then(r => { if (!r.ok) throw new Error(String(r.status)); return r.arrayBuffer(); }), picture("./assets/sky/milky-way.webp")]); space.heavens(list, band); })(),
   ]).then(all => { for (const r of all) if (r.status === "rejected") console.warn("Part of the sky did not load:", r.reason); });
 }
 begin().catch(error => { console.warn("The drawing could not start:", error); root.classList.add("flat"); });

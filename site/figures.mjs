@@ -440,9 +440,30 @@ function proof(g) {
 
 const QUAKES = [[149,-7,4.5],[165,56,4.5],[-74,-39,4.5],[94,32,4.5],[142,39,4.5],[148,-7,4.5],[-67,-23,4.5],[48,32,4.5],[166,-12,4.5],[-179,-29,4.5],[71,36,4.5],[152,-6,4.5],[-92,14,4.5],[-93,14,4.5],[122,0,4.5],[-67,-24,4.5],[89,27,4.5],[-68,-23,4.5],[127,-6,4.5],[140,28,4.5],[39,38,4.5],[155,-8,4.5],[68,-1,4.6],[130,-5,4.6],[113,-9,4.6],[141,36,4.6],[57,28,4.6],[130,-5,4.6],[27,36,4.6],[96,17,4.6],[105,-7,4.6],[-180,-24,4.6],[164,60,4.6],[150,-6,4.6],[-79,4,4.7],[-173,-19,4.7],[146,-5,4.7],[-16,-44,4.7],[59,-31,4.7],[168,-18,4.7],[155,49,4.7],[-178,-16,4.7],[-4,37,4.8],[-92,0,4.8],[-77,20,4.8],[177,-21,4.8],[161,-10,4.8],[-26,-59,4.8],[120,-8,4.8],[-161,54,4.8],[155,48,4.8],[-74,-39,4.9],[160,52,4.9],[34,-11,4.9],[-175,-18,4.9],[126,1,4.9],[-100,-36,4.9],[-87,12,4.9],[58,-31,4.9],[-178,-18,4.9],[69,35,4.9],[148,-3,4.9],[166,-12,4.9],[164,59,4.9],[164,60,4.9],[127,9,4.9],[104,-6,5],[-66,-28,5],[-26,1,5],[-93,15,5],[26,-53,5],[154,48,5],[-30,40,5],[141,29,5.1],[-67,-23,5.1],[120,-8,5.1],[-172,-17,5.2],[-173,-18,5.2],[164,59,5.2],[164,59,5.2],[-101,-36,5.2],[44,39,5.3],[-92,14,5.3],[-18,65,5.4],[-28,46,5.4],[-94,15,5.4],[-175,52,5.5],[-92,14,5.5],[-27,1,5.5],[146,17,5.6],[130,-5,5.7],[178,52,5.7],[-23,-61,5.8],[44,39,5.8],[121,-9,5.9],[148,44,7.1]];
 const SUN = [125.6, -23.4];
+/** How far the Earth had turned under the stars at that minute, in radians: the right ascension over Greenwich. */
+const HOUR = (280.46062 + 360.98564737 * (Date.UTC(2026, 11, 23, 3, 37) / 86400000 - 10957.5)) % 360 * Math.PI / 180;
+/** A star's colour from its B-V index: blue-white at -0.3, white near 0.3, orange at 1.5. Kept gentle, as the eye sees it. */
+function starColour(index) {
+  const bv = clamp(index, -.4, 2), t = 46 * (1 / (.92 * bv + 1.7) + 1 / (.92 * bv + .62));
+  const rgb = [t <= 66 ? 255 : 329.7 * Math.max(t - 60, 1) ** -.1332, t <= 66 ? 99.47 * Math.log(t) - 161.1 : 288.1 * Math.max(t - 60, 1) ** -.0755, t >= 66 ? 255 : t <= 19 ? 0 : 138.5 * Math.log(Math.max(t - 10, 1)) - 305].map(n => clamp(n, 0, 255));
+  const most = Math.max(...rgb); return rgb.map(n => Math.round(255 * (.45 + .55 * n / most)));
+}
+/**
+ * The stars a person can see without a telescope, from assets/sky/stars.bin: for each its right ascension less 180,
+ * declination, magnitude and colour index, each times 100, as 16-bit numbers. Kept as where it stands (right
+ * ascension, then cosine and sine of its declination), how brightly it shows, how large, and its colour.
+ */
+export function readStars(list) {
+  const rows = new DataView(list), count = Math.floor(rows.byteLength / 8), rad = Math.PI / 180, stars = [];
+  for (let i = 0; i < count; i++) {
+    const [ra, dec, mag, bv] = [0, 2, 4, 6].map(k => rows.getInt16(i * 8 + k, true) / 100), light = 10 ** (-.4 * mag), [r, g, b] = starColour(bv);
+    stars.push({ ra: (ra + 180) * rad, cos: Math.cos(dec * rad), sin: Math.sin(dec * rad), shine: (1 - Math.exp(-1.6 * Math.min(2.5, 1.9 * light ** .58))) ** .4545, size: .8 + .8 * Math.sqrt(Math.min(2, light)), color: `rgb(${r},${g},${b})`, green: `rgb(${Math.round(g * .35)},${g},${Math.round(g * .45)})` });
+  }
+  return stars;
+}
 
 const GLOBE = `#version 300 es
-precision highp float; uniform sampler2D day, night, sky; uniform vec2 size, middle, look, sun; uniform float radius, seer, time; out vec4 paint;
+precision highp float; uniform sampler2D day, night, sky, band; uniform vec2 size, middle, look, sun; uniform float radius, seer, time, far, hour; out vec4 paint;
 const float PI = 3.14159265;
 vec4 at(sampler2D map, vec2 uv, vec2 dx, vec2 dy) { return textureGrad(map, uv, dx, dy); }
 void main() {
@@ -463,27 +484,37 @@ void main() {
   float wipe = smoothstep(-.04, .04, seer * 3.2 - 1.6 - p.x);
   float g = pow(clamp(dot(c, vec3(.35, .5, .15)) * 1.5 + town * (1. - lit) * .5, 0., 1.), .72), grain = fract(sin(dot(floor(gl_FragCoord.xy / 2.) + floor(time * 14.), vec2(12.9898, 78.233))) * 43758.5453);
   vec3 seen = vec3(.1, 1., .34) * (g * .95 + .05) * (.86 + .14 * sin(gl_FragCoord.y * 1.6)) + vec3(.02, .16, .06) * (grain - .35); seen += vec3(.35, 1., .5) * exp(-abs(seer * 3.2 - 1.6 - p.x) * 26.) * step(.001, seer) * step(seer, .999);
-  paint = mix(full, vec4(seen * inside + vec3(.1, .9, .3) * halo * .55 * (1. - inside), max(inside, halo * (1. - inside) * .55)), wipe * step(.0001, seer));
+  vec4 other = vec4(seen * inside + vec3(.1, .9, .3) * halo * .55 * (1. - inside), max(inside, halo * (1. - inside) * .55));
+  // Behind the Earth, the Milky Way where it stood at that minute. far is how far away the sky is drawn, in pixels; zero is no sky.
+  if (far > 0.) {
+    vec3 d = normalize(vec3(p * radius, -far)); float high = asin(clamp(d.y * cosy + d.z * siny, -1., 1.)), round_ = look.x + atan(d.x, d.z * cosy - d.y * siny) + hour;
+    vec2 at_ = vec2(round_ / (2. * PI), .5 - high / PI), ax = dFdx(at_), ay = dFdy(at_); ax.x = fract(ax.x + .5) - .5; ay.x = fract(ay.x + .5) - .5;
+    vec3 space = pow(at(band, at_, ax, ay).rgb, vec3(2.2)); space *= (.05 + 1.15 * dot(space, vec3(.3333))) * .5; space = pow(1. - exp(-space * 1.15), vec3(.4545));
+    float much = max(space.r, max(space.g, space.b)), green = dot(space, vec3(.35, .5, .15)) * 1.3;
+    full = vec4(full.rgb + space * (1. - full.a), full.a + much * (1. - full.a)); other = vec4(other.rgb + vec3(.1, 1., .34) * green * (1. - other.a), other.a + green * (1. - other.a));
+  }
+  paint = mix(full, other, wipe * step(.0001, seer));
 }`;
 let globe = null;
 /** The Earth as a canvas, or null where WebGL 2 or the pictures are missing. */
-function earthPicture(maps, side, place) {
+function earthPicture(maps, side, place, band = null) {
   if (!maps || globe === false) return null;
-  if (!globe || globe.maps !== maps || globe.gl.isContextLost()) {
+  if (!globe || globe.maps !== maps || globe.band !== band || globe.gl.isContextLost()) {
     const canvas = globe?.canvas && !globe.gl.isContextLost() ? globe.canvas : document.createElement("canvas"), gl = canvas.getContext("webgl2", { alpha: true, premultipliedAlpha: true, antialias: false });
     if (!gl) { globe = false; return null; }
     const make = (kind, code) => { const part = gl.createShader(kind); gl.shaderSource(part, code); gl.compileShader(part); return part; }, program = gl.createProgram();
     gl.attachShader(program, make(gl.VERTEX_SHADER, "#version 300 es\nvoid main() { vec2 p = vec2(gl_VertexID == 1 ? 3. : -1., gl_VertexID == 2 ? 3. : -1.); gl_Position = vec4(p, 0., 1.); }")); gl.attachShader(program, make(gl.FRAGMENT_SHADER, GLOBE)); gl.linkProgram(program);
     if (!gl.getProgramParameter(program, gl.LINK_STATUS)) { globe = false; return null; }
     gl.useProgram(program); gl.bindVertexArray(gl.createVertexArray());
-    ["day", "night", "sky"].forEach((name, i) => {
-      gl.activeTexture(gl.TEXTURE0 + i); gl.bindTexture(gl.TEXTURE_2D, gl.createTexture()); gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGB, gl.RGB, gl.UNSIGNED_BYTE, maps[name]); gl.generateMipmap(gl.TEXTURE_2D);
+    ["day", "night", "sky", "band"].forEach((name, i) => {
+      const map = name === "band" ? band : maps[name]; gl.uniform1i(gl.getUniformLocation(program, name), i); if (!map) return;
+      gl.activeTexture(gl.TEXTURE0 + i); gl.bindTexture(gl.TEXTURE_2D, gl.createTexture()); gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGB, gl.RGB, gl.UNSIGNED_BYTE, map); gl.generateMipmap(gl.TEXTURE_2D);
       gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR_MIPMAP_LINEAR); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE); gl.uniform1i(gl.getUniformLocation(program, name), i);
     });
-    globe = { maps, canvas, gl, at: name => gl.getUniformLocation(program, name) };
+    globe = { maps, band, canvas, gl, at: name => gl.getUniformLocation(program, name) };
   }
   const { canvas, gl, at } = globe, rad = Math.PI / 180, [w, h] = side; if (canvas.width !== w || canvas.height !== h) { canvas.width = w; canvas.height = h; }
-  gl.viewport(0, 0, w, h); gl.uniform2f(at("size"), w, h); gl.uniform2f(at("middle"), place.x, h - place.y); gl.uniform1f(at("radius"), place.r); gl.uniform2f(at("look"), place.lon * rad, place.lat * rad); gl.uniform2f(at("sun"), SUN[0] * rad, SUN[1] * rad); gl.uniform1f(at("seer"), place.seer); gl.uniform1f(at("time"), place.t);
+  gl.viewport(0, 0, w, h); gl.uniform2f(at("size"), w, h); gl.uniform2f(at("middle"), place.x, h - place.y); gl.uniform1f(at("radius"), place.r); gl.uniform2f(at("look"), place.lon * rad, place.lat * rad); gl.uniform2f(at("sun"), SUN[0] * rad, SUN[1] * rad); gl.uniform1f(at("seer"), place.seer); gl.uniform1f(at("time"), place.t); gl.uniform1f(at("far"), band ? place.far : 0); gl.uniform1f(at("hour"), HOUR);
   gl.clearColor(0, 0, 0, 0); gl.clear(gl.COLOR_BUFFER_BIT); gl.drawArrays(gl.TRIANGLES, 0, 3); return canvas;
 }
 const SIGHTS = [
@@ -492,17 +523,28 @@ const SIGHTS = [
   [4.3, 6.6, 147.6, 44, "Magnitude 7.1", "East of Hokkaido, USGS", -1],
 ];
 function world(g) {
-  const { c, t, tall, W, H, maps, rough } = g, fly = glide(part(t, 7, 8.8)) * (1 - glide(part(t, 12.6, 14.4))), seer = part(t, 11.9, 12.9);
+  const { c, t, tall, W, H, maps, rough, heavens } = g, fly = glide(part(t, 7, 8.8)) * (1 - glide(part(t, 12.6, 14.4))), seer = part(t, 11.9, 12.9);
   const lon0 = mix(-62, -212, soft(part(t, -.6, 6.8))), rest = [mix(lon0, -220.3, soft(part(t, 6.4, 8.4))), mix(24, 35.7, soft(part(t, 6.4, 8.4)))];
   const lon = rest[0] - 34 * soft(part(t, 12.4, 18.6)), lat = mix(rest[1], 20, soft(part(t, 12.4, 17)));
   const small = tall ? [360, 352, 296] : [600, 375, 318], big = tall ? [360, 352, 700] : [800, 375, 800], [x, y, R] = small.map((v, i) => mix(v, big[i], fly));
-  const scale = c.getTransform().a * rough, picture = earthPicture(maps, [Math.round(W * scale), Math.round((tall ? 700 : H) * scale)], { x: x * scale, y: y * scale, r: R * scale, lon, lat, seer, t });
+  const FAR = 2.6 * small[2], scale = c.getTransform().a * rough, picture = earthPicture(maps, [Math.round(W * scale), Math.round((tall ? 700 : H) * scale)], { x: x * scale, y: y * scale, r: R * scale, lon, lat, seer, t, far: FAR * scale }, heavens?.band);
   c.save(); if (tall) { c.beginPath(); c.rect(0, 0, W, 700); c.clip(); }
+  // Space is dark, and behind the Earth stand the stars that stood there at that minute. Flying nearer does not move them.
+  c.fillStyle = "#03060d"; c.fillRect(0, 0, W, H);
+  if (heavens?.stars) {
+    const turn = lon * Math.PI / 180 + HOUR, cosv = Math.cos(lat * Math.PI / 180), sinv = Math.sin(lat * Math.PI / 180), edge = seer > 0 && seer < 1 ? x + R * (seer * 3.2 - 1.6) : seer >= 1 ? 1e9 : -1e9;
+    for (const star_ of heavens.stars) {
+      const d = star_.ra - turn, cosd = Math.cos(d), deep = star_.sin * sinv + star_.cos * cosv * cosd; if (deep > -.12) continue;
+      const px = x + FAR * star_.cos * Math.sin(d) / -deep, py = y - FAR * (star_.sin * cosv - star_.cos * sinv * cosd) / -deep; if (px < -4 || px > W + 4 || py < -4 || py > H + 4 || Math.hypot(px - x, py - y) < R - 3) continue;
+      c.globalAlpha = star_.shine; c.fillStyle = px < edge ? star_.green : star_.color; c.beginPath(); c.arc(px, py, star_.size, 0, TAU); c.fill();
+    }
+    c.globalAlpha = 1;
+  }
   if (picture) c.drawImage(picture, 0, 0, W, tall ? 700 : H); else { const f = c.createRadialGradient(x - R * .3, y - R * .3, 0, x, y, R); f.addColorStop(0, "#3f8fe0"); f.addColorStop(1, "#071a3c"); c.fillStyle = f; c.beginPath(); c.arc(x, y, R, 0, TAU); c.fill(); }
   const rad = Math.PI / 180, spot = (a, b) => { const d = (a - lon) * rad, u = b * rad, v = lat * rad; return [x + R * Math.cos(u) * Math.sin(d), y - R * (Math.cos(v) * Math.sin(u) - Math.sin(v) * Math.cos(u) * Math.cos(d)), Math.sin(v) * Math.sin(u) + Math.cos(v) * Math.cos(u) * Math.cos(d)]; };
   QUAKES.forEach(([a, b, mag], i) => { const [px, py, near] = spot(a, b); if (near < .04) return; const size = (9 + 15 * (mag - 4.5) / 1.6) * (1 + .5 * fly); glow(c, px, py, size * (1 + .16 * Math.sin(t * 2.4 + i)), mag >= 5.5 ? "#ff9348" : GOLD, .95 * clamp(near * 5)); });
   c.restore();
-  if (tall) { const f = c.createLinearGradient(0, 600, 0, 720); f.addColorStop(0, "rgba(6,14,32,0)"); f.addColorStop(1, "rgba(6,14,32,.96)"); c.fillStyle = f; c.fillRect(0, 600, W, 300); }
+  if (tall) { const f = c.createLinearGradient(0, 580, 0, 700); f.addColorStop(0, "rgba(6,14,32,0)"); f.addColorStop(1, "rgb(6,14,32)"); c.fillStyle = f; c.fillRect(0, 580, W, 320); }
   for (const [from, to, a, b, head, under, side] of SIGHTS) {
     const show = during(t, from, to, .35); if (show <= 0) continue; const [px, py, near] = spot(a, b), k = show * clamp(near * 6);
     const post = tall ? [360, 726] : [side > 0 ? 946 : 254, clamp(py - 20, 150, 600)], align = tall ? "center" : side > 0 ? "left" : "right";
@@ -532,33 +574,113 @@ const STOPS = [
   [8.6, 6, 2, "A dying star sheds its layers", "222 points and 19 comments", "Lemmy, 17 December"],
   [12, 12, 5, "Moons of another solar system?", "Some headlines say found, others say maybe", "Hacker News, Lemmy, Google News"],
 ];
-const HOLD = 3.4, DEEP = 150;
-const posts = (() => { const roll = dice(31); return POSTS.map(([from, age, heat]) => { const turn = -Math.PI / 2 + (from + .12 + .76 * roll()) * TAU / 6, far = 250 + 210 * roll(); return { from, age, heat, x: far * Math.cos(turn), y: far * Math.sin(turn) * .82, z: age * DEEP + (roll() - .5) * 60 }; }); })();
+const HOLD = 3.4, DEEP = 150, WALL = [520, 430];
+const posts = (() => { const roll = dice(31); return POSTS.map(([from, age, heat]) => { const turn = -Math.PI / 2 + (from + .12 + .76 * roll()) * TAU / 6, far = 250 + 210 * roll(); return { from, age, heat, size: 22 + 50 * (Math.max(18, heat) / 100) ** 1.4, x: far * Math.cos(turn), y: far * Math.sin(turn) * .82, z: age * DEEP + (roll() - .5) * 60 }; }); })();
 const perDay = Array.from({ length: 30 }, (_, age) => POSTS.filter(post => post[1] === age).length);
 const heroes = STOPS.map(([, age, from]) => posts.filter(post => post.age === age && post.from === from).sort((a, b) => b.heat - a.heat)[0]);
-const dayName = age => { const d = new Date(Date.UTC(2026, 11, 23 - age)); return `${d.getUTCDate()} ${["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"][d.getUTCMonth()]}`; };
-function month(g) {
-  const { c, t, tall, W, H } = g, far = tall ? -985 : -940, eye = { x: 26 * Math.sin(t * .5), y: 18 * Math.cos(t * .4), z: far + 40 * Math.sin(t * .3) };
-  STOPS.forEach(([from], i) => { const k = glide(part(t, from - 1.1, from + .5)), hero = heroes[i]; eye.x = mix(eye.x, hero.x * .84, k); eye.y = mix(eye.y, hero.y * .84, k); eye.z = mix(eye.z, hero.z - 380, k); });
-  const home = glide(part(t, STOPS[2][0] + HOLD - .6, STOPS[2][0] + HOLD + 1)); eye.x *= 1 - home; eye.y *= 1 - home; eye.z = mix(eye.z, far, home);
-  const mx = tall ? 360 : 700, my = tall ? 296 : 300, lens = tall ? 620 : 700, see = (x, y, z) => { const d = z - eye.z; return d < 40 ? null : [mx + (x - eye.x) * lens / d, my + (y - eye.y) * lens / d, lens / d, d]; };
-  const now = STOPS.findIndex(([from]) => t >= from - .5 && t < from + HOLD - .7), today = now >= 0 ? STOPS[now][1] : -1;
-  for (let age = 29; age >= 0; age--) {
-    const mid = see(0, 0, age * DEEP); if (!mid) continue; const [x, y, s, d] = mid, week = age % 7 === 0, clear = clamp((d - 60) / 300) * clamp(1.25 - d / 5600), gold = age === 0 || age === today;
-    c.save(); c.globalAlpha *= clear * (gold ? .95 : week ? .5 : .1 + .025 * Math.min(10, perDay[age])); c.strokeStyle = gold ? GOLD : LIGHT; c.lineWidth = gold ? 2.6 : week ? 1.7 : 1.1; c.beginPath(); c.ellipse(x, y, 520 * s, 430 * s, 0, 0, TAU); c.stroke(); c.restore();
-    if ((week || age === today) && s > .2 && s < 1.1 && y + 430 * s < (tall ? 580 : 630)) write(c, age ? dayName(age) : "Today", x, y + 430 * s + 26 * Math.min(1, s * 1.5) + 4, { size: Math.max(20, Math.min(26, 40 * s)), align: "center", color: gold ? "#ffe3a0" : INK2, a: clear * clamp((s - .2) * 9) });
+const MONTHS = ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"];
+const dayName = (age, short = false) => { const d = new Date(Date.UTC(2026, 11, 23 - age)), name = MONTHS[d.getUTCMonth()]; return `${d.getUTCDate()} ${short ? name.slice(0, 3) : name}`; };
+/** How loud each place was on each day: its posts of that day and half of those of the days beside it, the loudest being 1. */
+const loud = (() => { const all = PLACES.map((_, from) => { const n = perDay.map((_, age) => POSTS.filter(post => post[0] === from && post[1] === age).length); return n.map((count, age) => count + .5 * ((n[age - 1] ?? 0) + (n[age + 1] ?? 0))); }), most = Math.max(...all.flat()); return all.map(days => days.map(n => n / most)); })();
+/** Where the three named stories stand while the whole month is seen from outside: the middle of each name, and whether it stands above its orb. */
+const SEATS = { wide: [[1040, 92, true], [880, 150, true], [640, 92, true]], tall: [[560, 150, true], [330, 522, false], [236, 92, true]] };
+
+/**
+ * A camera that looks from one point at another. It gives a function from a place in the tunnel to its place on
+ * the figure, how large one unit is there, and how far away it is; or nothing when the place is behind the camera.
+ * Down is +y, as on the page.
+ */
+function camera(eye, aim, lens, mx, my) {
+  const far = Math.hypot(aim[0] - eye[0], aim[1] - eye[1], aim[2] - eye[2]) || 1, f = [0, 1, 2].map(i => (aim[i] - eye[i]) / far), flat = Math.hypot(f[2], f[0]) || 1, r = [f[2] / flat, 0, -f[0] / flat];
+  const d = [f[1] * r[2], f[2] * r[0] - f[0] * r[2], -f[1] * r[0]];
+  return (x, y, z) => { const p = [x - eye[0], y - eye[1], z - eye[2]], deep = p[0] * f[0] + p[1] * f[1] + p[2] * f[2]; return deep < 40 ? null : [mx + (p[0] * r[0] + p[2] * r[2]) * lens / deep, my + (p[0] * d[0] + p[1] * d[1] + p[2] * d[2]) * lens / deep, lens / deep, deep]; };
+}
+const glass = new Map();
+/** A glass orb in one colour: a halo, a clear body with a bright edge, a light within and a glint. */
+function orbSprite(color) {
+  if (!glass.has(color)) {
+    const canvas = document.createElement("canvas"); canvas.width = canvas.height = 192; const c = canvas.getContext("2d"), m = 96, R = 40;
+    let g = c.createRadialGradient(m, m, R * .9, m, m, 96); g.addColorStop(0, rgba(color, .36)); g.addColorStop(.3, rgba(color, .12)); g.addColorStop(1, rgba(color, 0)); c.fillStyle = g; c.fillRect(0, 0, 192, 192);
+    c.fillStyle = "rgba(4,10,24,.6)"; c.beginPath(); c.arc(m, m, R - 1, 0, TAU); c.fill();
+    g = c.createRadialGradient(m, m, 0, m, m, R); g.addColorStop(0, "rgba(255,255,255,.96)"); g.addColorStop(.2, rgba(color, .82)); g.addColorStop(.6, rgba(color, .24)); g.addColorStop(.86, rgba(color, .36)); g.addColorStop(.965, rgba(color, 1)); g.addColorStop(1, rgba(color, 0)); c.fillStyle = g; c.beginPath(); c.arc(m, m, R, 0, TAU); c.fill();
+    g = c.createRadialGradient(m - R * .36, m - R * .42, 0, m - R * .36, m - R * .42, R * .3); g.addColorStop(0, "rgba(255,255,255,.75)"); g.addColorStop(1, "rgba(255,255,255,0)"); c.fillStyle = g; c.fillRect(0, 0, 192, 192);
+    glass.set(color, canvas);
   }
-  [...posts].sort((a, b) => b.z - a.z).forEach(post => {
-    const at = see(post.x, post.y, post.z); if (!at) return; const [x, y, s, d] = at, hero = now >= 0 && heroes[now] === post, born = soft(part(t, .3 + post.age * .055, .9 + post.age * .055)); const size = (30 + .75 * Math.max(16, post.heat)) * s * 1.35, a = born * clamp((d - 60) / 460) * clamp(1.3 - d / 5200) * (hero ? 1 : now >= 0 ? .6 : .9) * (hero || post.from ? 1 : .72);
-    if (hero) star(c, x, y, clamp(size * .8, 28, 52), PLACES[post.from][1], a); else glow(c, x, y, Math.min(76, Math.max(5, size)), PLACES[post.from][1], a);
+  return glass.get(color);
+}
+/** One post: a glass orb r wide from its middle to its edge. `lit` fills the chosen one with light. */
+function glassOrb(c, x, y, r, color, a = 1, lit = 0) {
+  if (a <= .003) return;
+  c.save(); c.globalAlpha *= clamp(a); c.drawImage(orbSprite(color), x - r * 2.4, y - r * 2.4, r * 4.8, r * 4.8); c.restore();
+  if (lit > .01) { glow(c, x, y, r * 1.9, color, a * lit * .8); star(c, x, y, Math.max(7, r * .56), color, a * lit); }
+}
+/** The Milky Way behind the month: a piece of the picture made from ESA Gaia's star counts, with the heart of the galaxy at (x, y). */
+function galaxy(c, band, x, y, W, H, a) {
+  if (!band || a <= .003) return;
+  const scale = 1.5, top = Math.min(680 - y / scale, band.naturalHeight - H / scale), left = Math.min(1520 - x / scale, band.naturalWidth - W / scale);
+  c.save(); c.globalCompositeOperation = "lighter"; c.globalAlpha *= clamp(a); c.drawImage(band, left, top, W / scale, H / scale, 0, 0, W, H); c.restore();
+}
+function month(g) {
+  const { c, t, tall, W, H, heavens } = g, far = tall ? -985 : -940, whole = c.globalAlpha;
+  // From outside or from inside: 1 while the whole month is seen from outside, 0 on her tour through it.
+  const out = 1 - glide(part(t, STOPS[0][0] - 1.1, STOPS[0][0] + .3)) + glide(part(t, STOPS[2][0] + HOLD - .6, STOPS[2][0] + HOLD + 1.3));
+  const eye = { x: 26 * Math.sin(t * .5), y: 18 * Math.cos(t * .4), z: far + 40 * Math.sin(t * .3) };
+  STOPS.forEach(([from], i) => { const k = glide(part(t, from - 1.1, from + .5)), hero = heroes[i]; eye.x = mix(eye.x, hero.x * .84, k); eye.y = mix(eye.y, hero.y * .84, k); eye.z = mix(eye.z, hero.z - 380, k); });
+  const yaw = .72 + .035 * Math.sin(t * .42), pitch = .3, back = 3300, middle = [0, 0, 14.5 * DEEP], ahead = [Math.sin(yaw) * Math.cos(pitch), Math.sin(pitch), Math.cos(yaw) * Math.cos(pitch)];
+  const see = camera([eye.x, eye.y, eye.z].map((v, i) => mix(v, middle[i] - ahead[i] * back, out)), [eye.x, eye.y, eye.z + 1000].map((v, i) => mix(v, middle[i], out)), mix(tall ? 620 : 700, tall ? 472 : 552, out), mix(tall ? 360 : 700, tall ? 240 : 662, out), mix(tall ? 296 : 300, tall ? 264 : 286, out));
+  const now = STOPS.findIndex(([from]) => t >= from - .5 && t < from + HOLD - .7), today = now >= 0 ? STOPS[now][1] : -1, born = age => soft(part(t, .3 + age * .055, .9 + age * .055));
+  c.save(); if (tall) { c.beginPath(); c.rect(0, 0, W, 690); c.clip(); }
+  galaxy(c, heavens?.band, tall ? 560 : 930, tall ? 130 : 230, W, tall ? 690 : H, .1 + .16 * out);
+  // the streams: one for each place along the wall, bright where that place was loud
+  c.save(); c.globalCompositeOperation = "lighter";
+  PLACES.forEach(([, color], from) => {
+    const turn = -Math.PI / 2 + (from + .5) * TAU / 6, x = WALL[0] * .985 * Math.cos(turn), y = WALL[1] * .985 * Math.sin(turn); let last = see(x, y, 29 * DEEP); c.strokeStyle = color;
+    for (let step = 57; step >= -1; step--) {
+      const age = step / 2, at = see(x, y, age * DEEP), day = Math.max(0, Math.floor(age));
+      if (at && last) {
+        const level = mix(loud[from][day], loud[from][Math.min(29, day + 1)], clamp(age - day)), flow = .78 + .22 * Math.sin(age * 2.6 + t * 1.5 + from), clear = whole * born(age) * clamp((at[3] - 60) / 300) * clamp(1.3 - at[3] / 7600);
+        c.beginPath(); c.moveTo(last[0], last[1]); c.lineTo(at[0], at[1]); c.globalAlpha = clear * (.03 + .15 * level * flow); c.lineWidth = clamp(44 * at[2], 2, 22); c.stroke();
+        c.globalAlpha = clear * Math.min(1, .07 + .85 * level * flow); c.lineWidth = clamp(8 * at[2] * (.5 + level), .9, 4.5); c.stroke();
+      }
+      last = at;
+    }
   });
+  c.restore();
+  // the rings: one for each day, a hair wide, the gold one today
+  for (let age = 29; age >= 0; age--) {
+    const z = age * DEEP, heart = see(0, 0, z), dots = []; let low = null; if (!heart) continue;
+    for (let i = 0; i < 120; i++) { const a = i * TAU / 120, at = see(WALL[0] * Math.cos(a), WALL[1] * Math.sin(a), z); if (!at) { dots.length = 0; break; } dots.push(at); if (!low || at[1] > low[1]) low = at; }
+    if (!dots.length) continue;
+    const [, , s, d] = heart, week = age % 7 === 0, clear = clamp((d - 60) / 300) * clamp(1.25 - d / mix(5600, 9000, out)), gold = age === 0 || age === today;
+    const draw = (width, a) => { c.save(); c.globalAlpha *= clamp(clear * a); c.strokeStyle = gold ? GOLD : LIGHT; c.lineWidth = width; c.lineJoin = "round"; c.beginPath(); dots.forEach(([x, y], i) => i ? c.lineTo(x, y) : c.moveTo(x, y)); c.closePath(); c.stroke(); c.restore(); };
+    if (gold) { c.save(); c.globalCompositeOperation = "lighter"; draw(13, .07); draw(6, .16); c.restore(); }
+    draw(gold ? 2.6 : week ? 1.7 : 1.1, gold ? .95 : week ? .5 + .12 * out : .1 + .025 * Math.min(10, perDay[age]) + .2 * out);
+    if (!week && age !== today) continue;
+    const inside = s > .2 && s < 1.1 && low[1] < (tall ? 580 : 630) ? clamp((s - .2) * 9) : 0, a = clear * (out > .5 ? (out * 2 - 1) ** 2 : inside * (1 - out * 2)), name = age ? dayName(age, out > .5) : "Today";
+    if (out > .5) write(c, name, low[0] - 6, low[1] + 24, { size: 20, align: age ? "right" : "center", color: gold ? "#ffe3a0" : INK2, a });
+    else write(c, name, heart[0], low[1] + 26 * Math.min(1, s * 1.5) + 4, { size: Math.max(20, Math.min(26, 40 * s)), align: "center", color: gold ? "#ffe3a0" : INK2, a });
+  }
+  // the posts: glass orbs, the far ones first
+  posts.map(post => [post, see(post.x, post.y, post.z)]).filter(([, at]) => at).sort((a, b) => b[1][3] - a[1][3]).forEach(([post, [x, y, s, d]]) => {
+    const chosen = now >= 0 && heroes[now] === post, named = heroes.includes(post) ? out : 0;
+    glassOrb(c, x, y, clamp(post.size * s, 3.4, 118), PLACES[post.from][1], born(post.age) * clamp((d - 60) / 420) * clamp(1.3 - d / 7600) * (chosen ? 1 : now >= 0 ? .6 : .95), chosen ? 1 : named * .55);
+  });
+  // from outside, the three stories she will tell stand named beside the month
+  const names = out ** 4 * soft(part(t, 2.3, 3));
+  if (names > .01) STOPS.forEach(([, , from, head], i) => {
+    const hero = heroes[i], at = see(hero.x, hero.y, hero.z); if (!at) return; const [x, y, above] = SEATS[tall ? "tall" : "wide"][i], size = 21, w = measure(c, head, size, 500) + 34, h = 42, color = PLACES[from][1];
+    line(c, [[clamp(at[0], x - w / 2 + 14, x + w / 2 - 14), above ? y + h / 2 : y - h / 2], [at[0], at[1] + (above ? -1 : 1) * hero.size * at[2]]], { color, width: 1.2, a: .62 * names });
+    panel(c, x - w / 2, y - h / 2, w, h, { r: 9, a: names, fill: "rgba(10,23,48,.94)", line: "rgba(156,200,255,.34)" }); c.save(); c.globalAlpha *= names; c.fillStyle = color; round(c, x - w / 2 + 1, y - h / 2 + 7, 3.5, h - 14, 2); c.fill(); c.restore();
+    write(c, head, x - w / 2 + 19, y + size * .34, { size, weight: 500, a: names });
+  });
+  c.restore();
   if (!tall) { const f = c.createLinearGradient(0, 0, 400, 0); f.addColorStop(0, "rgba(6,14,32,.94)"); f.addColorStop(.68, "rgba(6,14,32,.86)"); f.addColorStop(1, "rgba(6,14,32,0)"); c.fillStyle = f; c.fillRect(0, 0, 400, H); }
   else { const f = c.createLinearGradient(0, 590, 0, 680); f.addColorStop(0, "rgba(6,14,32,0)"); f.addColorStop(1, "rgba(6,14,32,.94)"); c.fillStyle = f; c.fillRect(0, 590, W, H); }
   // how much was found on each day
   const left = tall ? 40 : 330, wide = tall ? 640 : 420, base = tall ? 868 : 712, each = wide / 30; perDay.forEach((n, age) => { const h = 6 + n * (tall ? 2.6 : 2.1), x = left + (29 - age) * each; round(c, x, base - h, each - 5, h, 3); c.fillStyle = age === today ? GOLD : rgba(LIGHT, .42); c.fill(); });
-  const start = during(t, .4, 4.5, .5) + during(t, 16.4, 18.4, .5);
-  if (tall) { write(c, "James Webb telescope", 360, 672, { size: 34, font: SERIF, weight: 500, align: "center", a: start }); write(c, `${POSTS.length} public posts in 30 days`, 360, 716, { size: 26, align: "center", color: INK2, a: start }); write(c, "Each star is one post. The gold ring is today.", 360, 758, { size: 23, align: "center", color: INK3, a: start }); }
-  else { write(c, "James Webb telescope", 50, 84, { size: 34, font: SERIF, weight: 500, a: 1 }); write(c, `${POSTS.length} public posts in 30 days`, 50, 122, { size: 24, color: INK2 }); PLACES.forEach(([name, color], i) => { const y = 196 + i * 42; glow(c, 62, y - 8, 17, color, 1); write(c, name, 86, y, { size: 23, color: INK2 }); write(c, String(POSTS.filter(post => post[0] === i).length), 270, y, { size: 23, weight: 600, align: "right" }); }); write(c, "Each star is one post. The gold ring is today.", 50, 486, { size: 23, color: INK3, width: 240 }); }
+  const start = during(t, .4, 4.5, .5) + during(t, 16.4, 18.4, .5), caption = "Each orb is one post. The gold ring is today.";
+  if (tall) { write(c, "James Webb telescope", 360, 672, { size: 34, font: SERIF, weight: 500, align: "center", a: start }); write(c, `${POSTS.length} public posts in 30 days`, 360, 716, { size: 26, align: "center", color: INK2, a: start }); write(c, caption, 360, 758, { size: 23, align: "center", color: INK3, a: start }); }
+  else { write(c, "James Webb telescope", 50, 84, { size: 34, font: SERIF, weight: 500, a: 1 }); write(c, `${POSTS.length} public posts in 30 days`, 50, 122, { size: 24, color: INK2 }); PLACES.forEach(([name, color], i) => { const y = 196 + i * 42; glow(c, 62, y - 8, 17, color, 1); write(c, name, 86, y, { size: 23, color: INK2 }); write(c, String(POSTS.filter(post => post[0] === i).length), 270, y, { size: 23, weight: 600, align: "right" }); }); write(c, caption, 50, 486, { size: 23, color: INK3, width: 240 }); }
   STOPS.forEach(([from, , , head, detail, where]) => {
     const a = during(t, from, from + HOLD - .5, .4); if (a <= 0) return; const [x, y, w, h] = tall ? [40, 622, 640, 172] : [772, 430, 396, 226]; panel(c, x, y, w, h, { r: 24, a, fill: "rgba(10,23,48,.94)", line: "rgba(241,204,116,.6)" });
     const tallHead = write(c, head, x + 28, y + 52, { size: tall ? 29 : 28, weight: 600, width: w - 56, a, lead: 1.2 }); write(c, detail, x + 28, y + 56 + tallHead, { size: 23, color: INK2, width: w - 56, a, lead: 1.25 }); write(c, where, x + 28, y + h - 24, { size: tall ? 21 : 20, color: GOLD, a });
@@ -575,29 +697,31 @@ export const FILMS = Object.freeze({
   yes: { draw: yes, seconds: 17.4, still: 3.55, go: [["Allow", 3.3], ["Undo", 8.2], ["Don’t allow", 12.9]] },
   door: { draw: door, seconds: 13, still: 6, go: [["Online", 0], ["Stay offline", 6.9]] },
   team: { draw: team, seconds: 18, still: 12.3 },
-  world: { draw: world, seconds: 19, still: 5.4, earth: true, go: [["Turn the Earth", 0], ["Fly to Tokyo", 6.9], ["Night vision", 11.8]] },
-  month: { draw: month, seconds: 18.4, still: 9.9, go: [["Whole month", 0], ["Talk me through it", 4.2]] },
+  world: { draw: world, seconds: 19, still: 5.4, earth: true, sky: true, go: [["Turn the Earth", 0], ["Fly to Tokyo", 6.9], ["Night vision", 11.8]] },
+  month: { draw: month, seconds: 18.4, still: 3.4, sky: true, go: [["Whole month", 0], ["Talk me through it", 4.2]] },
   proof: { draw: proof, seconds: TRIAL * 2, still: 4.6, go: [["A change that helps", 0], ["One that only looks good", TRIAL]] },
 });
 export const SHAPES = Object.freeze({ wide: [1200, 750], tall: [720, 900] });
 
 /** Draws one moment of a film on a 2D context that is `width` pixels wide. */
-export function drawFilm(context, name, seconds, { tall = false, width = context.canvas.width, art = null, maps = null, rough = 1 } = {}) {
+export function drawFilm(context, name, seconds, { tall = false, width = context.canvas.width, art = null, maps = null, heavens = null, rough = 1 } = {}) {
   const film = FILMS[name], [W, H] = SHAPES[tall ? "tall" : "wide"], t = ((seconds % film.seconds) + film.seconds) % film.seconds;
   context.save(); context.setTransform(width / W, 0, 0, width / W, 0, 0); context.clearRect(0, 0, W, H); sky(context, W, H, seconds);
   context.globalAlpha = soft(part(t, 0, .5)) * (1 - soft(part(t, film.seconds - .5, film.seconds)));
-  film.draw({ c: context, t, tall, W, H, art, maps, rough }); context.restore();
+  film.draw({ c: context, t, tall, W, H, art, maps, heavens, rough }); context.restore();
 }
 
 const PLAY = '<svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M8 5.5v13l11-6.5z" fill="currentColor"/></svg>';
 const PAUSE = '<svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M7 5.5h3.6v13H7zM13.4 5.5H17v13h-3.6z" fill="currentColor"/></svg>';
 
 /** Turns every figure[data-film] under `root` into a live figure. */
-export async function mountFilms(root = document, { orb: address = "", earth = "" } = {}) {
+export async function mountFilms(root = document, { orb: address = "", earth = "", sky: night = "" } = {}) {
   const figures = [...root.querySelectorAll("[data-film]")].filter(node => FILMS[node.dataset.film]); if (!figures.length) return;
   const still = matchMedia("(prefers-reduced-motion: reduce)");
   const picture = src => new Promise(done => { const image = new Image(); image.onload = () => done(image); image.onerror = () => done(null); image.src = src; });
-  const art = address ? await picture(address) : null; let maps = null, asked = false;
+  const art = address ? await picture(address) : null; let maps = null, asked = false, heavens = null, looked = false;
+  /** The night sky of the two figures that have one: the Milky Way, and the list of stars. Each is drawn without it until it is here. */
+  const loadSky = async () => { if (looked || !night) return; looked = true; const [band, list] = await Promise.all([picture(`${night}milky-way.webp`), fetch(`${night}stars.bin`).then(reply => reply.ok ? reply.arrayBuffer() : null).catch(() => null)]); if (band || list) heavens = { band, stars: list && readStars(list) }; };
   /** The Earth's pictures are large, so they come when their figure is near. */
   const loadEarth = async tall => { if (asked || !earth) return; asked = true; const small = tall ? "-small" : "", [day, night, sky] = await Promise.all([picture(`${earth}day${small}.webp`), picture(`${earth}night${small}.webp`), picture(`${earth}sky-small.webp`)]); if (day && night && sky) maps = { day, night, sky }; };
   await Promise.all([`500 24px ${SANS}`, `600 24px ${SANS}`, `400 24px ${SANS}`, `500 30px ${SERIF}`, `600 30px ${SERIF}`].map(font => document.fonts.load(font).catch(() => null)));
@@ -607,14 +731,14 @@ export async function mountFilms(root = document, { orb: address = "", earth = "
     stage.className = "film-stage"; bar.className = "film-bar"; canvas.style.cssText = "display:block;width:100%"; canvas.setAttribute("role", "img"); canvas.setAttribute("aria-label", poster?.alt || figure.querySelector("figcaption")?.textContent || name);
     play.type = "button"; play.className = "film-play"; stage.append(canvas); bar.append(play); if (poster) { poster.hidden = true; poster.style.display = "none"; } figure.prepend(stage, bar);
     let at = film.still, running = !still.matches, seen = false, last = 0, frame = 0, tall = false, rough = 1, slow = 0;
-    const paint = () => drawFilm(context, name, at, { tall, art, maps, rough });
+    const paint = () => drawFilm(context, name, at, { tall, art, maps, heavens, rough });
     const size = () => { const wide = stage.clientWidth; if (!wide) return; tall = wide < 560; const [W, H] = SHAPES[tall ? "tall" : "wide"], sharp = Math.min(2, devicePixelRatio || 1); canvas.style.aspectRatio = `${W} / ${H}`; canvas.width = Math.round(wide * sharp); canvas.height = Math.round(wide * sharp * H / W); paint(); };
     const step = now => { frame = 0; if (!running || !seen) { last = 0; return; } if (last) { at += Math.min(.1, (now - last) / 1000); slow = film.earth && maps && now - last > 50 ? slow + 1 : 0; if (slow > 8 && rough > .3) { rough *= .6; slow = 0; } } last = now; paint(); frame = requestAnimationFrame(step); };
     const start = () => { if (!frame && running && seen) frame = requestAnimationFrame(step); };
     const show = () => { play.innerHTML = running ? PAUSE : PLAY; play.setAttribute("aria-label", running ? "Pause the animation" : "Play the animation"); };
     play.addEventListener("click", () => { running = !running; show(); start(); });
     for (const [label, moment] of film.go || []) { const button = document.createElement("button"); button.type = "button"; button.className = "film-choice"; button.textContent = label; button.addEventListener("click", () => { at = moment + (moment ? 0 : .5); running = true; show(); start(); }); bar.append(button); }
-    if (film.earth) { const near = new IntersectionObserver(([entry]) => { if (entry.isIntersecting) { near.disconnect(); loadEarth(tall).then(paint); } }, { rootMargin: "900px" }); near.observe(stage); }
+    if (film.earth || film.sky) { const near = new IntersectionObserver(([entry]) => { if (entry.isIntersecting) { near.disconnect(); if (film.earth) loadEarth(tall).then(paint); loadSky().then(paint); } }, { rootMargin: "900px" }); near.observe(stage); }
     let first = true;
     new IntersectionObserver(([entry]) => { seen = entry.isIntersecting; if (seen && first && running) { first = false; at = 0; } start(); }, { threshold: .25 }).observe(stage);
     new ResizeObserver(size).observe(stage); still.addEventListener("change", () => { running = !still.matches; if (!running) { at = film.still; paint(); } show(); start(); }); show(); size();

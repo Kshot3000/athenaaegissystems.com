@@ -1,14 +1,15 @@
 /** Real pictures of the app beside a scene: small ones to press, and one large at a time. */
 const SHOTS = {
   world: [
-    ["god-globe", "What’s going on in the world?", "The whole Earth as it is now, half in daylight. Each label is a real report with its source and its age."],
+    ["god-globe", "What’s going on in the world?", "The whole Earth as it is now, before the real night sky. Each label is a real report with its source and its age."],
     ["god-quake", "Any earthquakes near Tokyo this week?", "She flies there, counts them and marks the strongest. The list comes from the US Geological Survey."],
     ["god-iss", "Follow the space station", "You ride behind it round the Earth. Its place is worked out from its orbit."],
     ["god-night", "Night vision", "One press changes how the Earth looks. It is only a look and measures nothing."],
   ],
   month: [
-    ["month-whole", "What are people saying about the James Webb telescope?", "97 public posts from the last 30 days, sorted into 58 stories. The gold ring is today."],
-    ["pulse", "Talk me through it", "She flies you to the strongest stories. Each keeps its source, its date and its link."],
+    ["pulse", "What are people saying about the James Webb telescope?", "97 public posts from the last 30 days, sorted into 58 stories. The whole month lies among the stars as a tunnel of light, and the gold ring is today."],
+    ["month-story", "Step inside a story", "Press a story and you fly into the tunnel to it. Every post about it stands beside it with its source, its date and its link."],
+    ["month-tour", "Talk me through it", "She flies you to the strongest stories and tells you each one."],
   ],
 };
 
