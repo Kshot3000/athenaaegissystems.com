@@ -277,7 +277,7 @@ A token is a piece of a word. "The right place" means that a request went to the
 
 - **The first public build is an early test.** Version 0.1.0 for Windows came out on 23 December 2026 [25]. Until then the project had installed her on one Windows 11 PC. The installer has no publisher's certificate, so Windows warns about it and Smart App Control blocks it.
 - **Updates.** The app installs only versions signed with the project's own key. An update passed with a stand-in app, and none between two public versions has happened yet.
-- **Other computers.** Nothing is known about Windows 10, PCs without a graphics card, laptops or other makers' cards.
+- **Other computers.** The Windows app has not been tried on Windows 10, on laptops, without a graphics card or with other makers' cards.
 - **Phones.** The language model has run well on one recent phone, in a test build. The current phone app has not been through the same testing as the PC.
 - **Real rooms.** Her hearing was measured with recordings. Distance, accents, children and a television in the background are untested.
 - **Real accounts and homes.** Smart home control was checked with a real Home Assistant and its make-believe devices. Real locks and lamps have not been tried.
