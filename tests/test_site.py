@@ -1,4 +1,5 @@
 """Checks on the files themselves: links, pictures, credits and honest downloads."""
+import html
 import json
 import re
 import unittest
@@ -36,6 +37,8 @@ class SiteTest(unittest.TestCase):
                     continue
                 file, _, anchor = link.partition("#")
                 target = path.name if not file else file.removeprefix("./").lstrip("/") or "index.html"
+                if "." not in target:   # GitHub Pages serves whitepaper.html as /whitepaper
+                    target += ".html"
                 with self.subTest(page=path.name, link=link):
                     self.assertTrue((ROOT / target).is_file())
                     if anchor:
@@ -69,9 +72,17 @@ class SiteTest(unittest.TestCase):
         # The page says "Not out yet" by itself; only an address changes that.
         self.assertEqual(text.count('class="soon">Not out yet<'), len(release))
 
+    def test_the_white_paper_is_made_from_its_text(self):
+        page, text = (ROOT / "whitepaper.html").read_text(encoding="utf-8"), (ROOT / "paper/athena-white-paper.md").read_text(encoding="utf-8")
+        titles = [html.unescape(re.sub("<[^>]+>", "", t)) for t in re.findall(r"<h2 id=[^>]+>(.*?)</h2>", page)]
+        self.assertEqual(titles, re.findall(r"^## (.+)$", text, re.M))
+        cited = {int(n) for group in re.findall(r"\[(\d+(?:, ?\d+)*)\](?!\()", text) for n in group.split(",")}
+        self.assertEqual(cited, set(range(1, page.count('<li id="source-') + 1)))
+        self.assertEqual(page.count('class="film"'), text.count("](video/"))
+
     def test_old_prices_are_gone(self):
         for path in PAGES:
-            self.assertNotRegex(path.read_text(encoding="utf-8"), r"\$\d|one-time|proprietary")
+            self.assertNotRegex(path.read_text(encoding="utf-8"), r"\$\d|one-time(?! code)|proprietary")
 
     def test_credits_ship_with_the_work(self):
         credits = (ROOT / "credits.html").read_text(encoding="utf-8")

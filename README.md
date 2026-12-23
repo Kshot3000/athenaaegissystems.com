@@ -35,6 +35,7 @@ in the middle, no Greek-key rings, and nothing moving behind words.
 | `site/statue.mjs` | Her body of light and her blue light face, from the app |
 | `site/earth-now.mjs` | Sun position, countries, and the live USGS and NASA feeds |
 | `site/voice.mjs` | Her recorded lines, off until asked for |
+| `whitepaper.html`, `paper.css`, `site/cover.mjs`, `site/paper.mjs`, `site/figures.mjs` | The white paper at `/whitepaper`: its look, its opening, and its moving figures |
 | `site/board.mjs`, `site/chess-*.mjs`, `site/solar-source.mjs` | Chess and planet positions, from the app |
 
 `assets/app` holds real captures of the app, 1440 by 860. To change one, replace
@@ -42,6 +43,18 @@ the file; to add one, name it in `site/abilities.mjs`.
 
 Without WebGL 2 the page shows still pictures and reads as an ordinary page.
 With reduced motion turned on, nothing flies.
+
+## Change the white paper
+
+The text is `paper/athena-white-paper.md`. `whitepaper.html`, the PDF and the
+share card are made from it, so change the text there and run:
+
+```bash
+pip install markdown-it-py
+python3 tools/paper.py       # the page
+node tools/paper-art.mjs     # the share card and the covers, only if the title or her look changed
+node tools/paper-pdf.mjs     # the PDF
+```
 
 ## Release a download
 
