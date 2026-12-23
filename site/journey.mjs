@@ -30,7 +30,7 @@ const LINES = {
   planets: { id: "sky", words: "Here are the planets, where they really stand tonight." },
   chess: { id: "chess", words: "Shall we play? You have the white pieces. Take your time." },
   aegis: { id: "aegis", words: "Before I change anything that matters, I stop, and I ask you." },
-  home: { id: "again", words: "Everything you have seen is made of the same stars. When you are ready, bring me home." },
+  home: { id: "home", words: "Everything you have seen is made of the same stars. When you are ready, bring me home." },
 };
 const links = [...document.querySelectorAll("header nav a")], scenes = [...document.querySelectorAll(".scene")].map(node => ({ node, id: node.dataset.scene, hold: node.querySelector(".hold"), stage: node.querySelector(".stage"), box: null }));
 const at = id => scenes.findIndex(s => s.id === id);
