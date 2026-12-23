@@ -31,7 +31,6 @@ async function begin() {
   await Promise.all([night.ready, orb.ready]);
   if (night.lost || orb.lost) return;
   const strong = strongCard(orb.card), her = space.shape(herself(space.stars, STATUE)), cloud = space.shape(drift(count));
-  let fine = strong || !small && !/swiftshader|llvmpipe|software|basic render|intel|^$/i.test(orb.card ?? "");
   let started = 0, last = 0, seconds = 0, formed = 0, quality = 1, slow = 0, loud = 0, talk = 0, heat = 2, running = false, turn = 0, broken = false;
   const arms = [0, 0], face = headPose({}), swing = { x: 0, y: 0, toX: 0, toY: 0 }, glance = { x: 0, y: 0, until: 0 };
   addEventListener("pointermove", e => { if (e.pointerType !== "mouse") return; swing.toX = e.clientX / innerWidth * 2 - 1; swing.toY = e.clientY / innerHeight * 2 - 1; Object.assign(glance, { x: e.clientX, y: e.clientY, until: performance.now() + 5000 }); }, { passive: true });
@@ -63,7 +62,8 @@ async function begin() {
     const level = talk * .22 + loud * 1.1, energy = .06 + loud * .9, wake = clamp((formed - .5) / .5), sharpness = Math.min(small ? 1.75 : 1.6, devicePixelRatio || 1) * quality;
     if (strong || turn++ % 2 === 0) night.draw({ width, height, seconds, level, tint: TINT, look: swing, sharpness: strong && quality === 1 ? 1 : .72 * quality, orb: globe });
     const size = globe.across / ORB.share; ball.style.width = ball.style.height = `${size.toFixed(1)}px`; ball.style.transform = `translate3d(${(globe.x - size / 2).toFixed(2)}px,${(globe.y - size / 2).toFixed(2)}px,0)`;
-    orb.draw({ size, seconds: seconds + 62, level, color: TINT, sharpness: strong ? quality : quality * .8, deep: fine, phone: small, heat, sound: loud, ward: 0, ripple: talk, swirl: 0, fault: 0 });
+    // The owner chose this drawing and moment by a picture, so there is no deep version of it here.
+    orb.draw({ size, seconds: seconds + 118, level, color: TINT, sharpness: strong ? quality : quality * .8, phone: small, heat, sound: loud, ward: 0, ripple: talk, swirl: 0, fault: 0 });
 
     space.begin({ width, height, sharpness });
     const pose = { shape: her, her: true, x: spot.x, y: spot.y, scale: tall, turn: turned(p.yaw, p.pitch), bob: p.bob, size: Math.max(1.9, tall / 400) };
@@ -73,7 +73,7 @@ async function begin() {
     if (quality > .55) space.finish(.9 + loud * .8);
 
     // A slow machine gets fewer pixels, never a slideshow.
-    if (now - started > 3000) { slow = passed > .03 ? slow + 1 : Math.max(0, slow - .5); if (slow > 24 && (fine || quality > .4)) { if (fine) fine = false; else quality *= .8; slow = 0; } }
+    if (now - started > 3000) { slow = passed > .03 ? slow + 1 : Math.max(0, slow - .5); if (slow > 24 && quality > .4) { quality *= .8; slow = 0; } }
     if (space.lost || night.lost || orb.lost) { root.classList.remove("alive"); running = false; broken = true; }
   }
   const go = () => { if (running || still.matches || broken || scrollY > cover.offsetHeight * .72) return; running = true; root.classList.add("alive"); requestAnimationFrame(now => { started = last = now; draw(now); }); };
