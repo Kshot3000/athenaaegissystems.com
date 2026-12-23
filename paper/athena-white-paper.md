@@ -2,13 +2,13 @@
 
 How she thinks, remembers and acts without sending your life to someone else's server
 
-Version 1.2, December 2026
+Version 1.3, December 2026
 
 ## Abstract
 
 Athena is a free, open-source AI assistant that runs on the computer of the person she works for. Her language model, her hearing, her voice and her memory are files on that computer, so a conversation with her does not have to leave the room. She goes online only for things that live there, such as news, weather and web searches. Each request her app sends to the internet passes through one place, which writes it down for the owner to read and can refuse it.
 
-This paper explains how she is built and why. It covers how she shows you the world, what happens between a question and an answer, how she remembers by meaning, why she asks before she acts, and how the project decides that something is true. Numbers are given only where someone measured them, with the machine they came from. Section 15 lists what is not proven yet, and it matters as much as the rest: Athena is still being finished and tested, and there is no public download at the time of writing.
+This paper explains how she is built and why. It covers how she shows you the world, what happens between a question and an answer, how she remembers by meaning, why she asks before she acts, and how the project decides that something is true. Numbers are given only where someone measured them, with the machine they came from. Section 15 lists what is not proven yet, and it matters as much as the rest: Athena is still being finished and tested. A first test build for Windows has been public since 23 December 2026 [25].
 
 ## 1. Why she exists
 
@@ -211,7 +211,7 @@ This is why the screens are the outer wall and not the only one. If an attack ge
 
 ## 11. One door to the internet
 
-Athena is local, and she is not cut off. She can check the weather, read the news and search the web. What matters is that you can see it and stop it.
+Athena is local, and she is not cut off. She can check the weather, read the news and search the web, and once a day she looks for a new version of herself. What matters is that you can see it and stop it.
 
 The window cannot reach the internet, because its own rules allow it to load nothing but the app's files. Every request leaves through native code, which first writes the address on a list. The list stays on your device for up to 30 days, and you can read it on the Privacy page or ask "what went online?" An automatic test fails if anyone adds code that sends a request without passing this door.
 
@@ -275,8 +275,9 @@ A token is a piece of a word. "The right place" means that a request went to the
 
 ## 15. What is not proven yet
 
-- **There is no release.** The Windows app is built, installed and being tested on one computer. Nobody outside the project has it yet. The installer is not signed yet.
-- **Other computers.** Nothing is known about weaker graphics cards, laptops or other makers' cards.
+- **The first public build is an early test.** Version 0.1.0 for Windows came out on 23 December 2026 [25]. Until then the project had installed her on one Windows 11 PC. The installer has no publisher's certificate, so Windows warns about it and Smart App Control blocks it.
+- **Updates.** The app installs only versions signed with the project's own key. An update passed with a stand-in app, and none between two public versions has happened yet.
+- **Other computers.** Nothing is known about Windows 10, PCs without a graphics card, laptops or other makers' cards.
 - **Phones.** The language model has run well on one recent phone, in a test build. The current phone app has not been through the same testing as the PC.
 - **Real rooms.** Her hearing was measured with recordings. Distance, accents, children and a television in the background are untested.
 - **Real accounts and homes.** Smart home control was checked with a real Home Assistant and its make-believe devices. Real locks and lamps have not been tried.
@@ -309,7 +310,7 @@ You can help in several ways.
 - **Correct a translation.** Each language is one file of plain sentences.
 - **Try to break her.** An attack that gets through becomes a test that every later version has to pass.
 
-What comes next is the unglamorous part: finish testing on Windows, then on phones, then publish the first release for everyone. There is no date, because the list in section 15 decides.
+What comes next is the unglamorous part: learn from other people's PCs, finish the phone app, then publish a finished version. There is no date, because the list in section 15 decides.
 
 The code is at [github.com/Kshot3000/Athena-Open-Source-](https://github.com/Kshot3000/Athena-Open-Source-).
 
@@ -339,3 +340,4 @@ The code is at [github.com/Kshot3000/Athena-Open-Source-](https://github.com/Ksh
 22. Athena, [Offline Wikipedia](https://github.com/Kshot3000/Athena-Open-Source-/blob/3227656/docs/OFFLINE_WIKIPEDIA.md).
 23. Athena, [The test on a real PC and phone](https://github.com/Kshot3000/Athena-Open-Source-/blob/3227656/docs/PC_TEST.md).
 24. Athena, [Third-party notices](https://github.com/Kshot3000/Athena-Open-Source-/blob/3227656/THIRD_PARTY_NOTICES.md).
+25. Athena, [version 0.1.0 for Windows](https://github.com/Kshot3000/Athena-Open-Source-/releases/tag/v0.1.0), an early test build, with what to know before installing it.
