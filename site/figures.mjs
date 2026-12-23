@@ -479,8 +479,10 @@ void main() {
   sunny = mix(sunny, vec3(.96, .98, 1.) * (.34 + .8 * max(up, 0.)), cloud * .9);
   float town = smoothstep(.03, .26, lights.r - .6 * lights.b); vec3 dark = lights * 1.25 + vec3(1., .76, .42) * town * 1.7; dark = mix(dark, vec3(.03, .06, .12), cloud * .65);
   vec3 c = mix(dark, sunny, lit); float rim = pow(1. - n.z, 2.6); c += mix(vec3(.05, .12, .3), vec3(.3, .62, 1.), smoothstep(-.3, .5, up)) * rim * .95;
-  float inside = 1. - smoothstep(1. - 1.5 / radius, 1., r), halo = exp(-(max(r, 1.) - 1.) * 18.) * (.2 + .46 * smoothstep(-.6, .6, dot(normalize(vec3(p, .02)), s)));
-  vec4 full = vec4(c * inside + vec3(.3, .62, 1.) * halo * (1. - inside), max(inside, halo * (1. - inside)));
+  float inside = 1. - smoothstep(1. - 1.5 / radius, 1., r), above = max(r, 1.) - 1., halo = exp(-above * 18.) * (.2 + .46 * smoothstep(-.6, .6, dot(normalize(vec3(p, .02)), s)));
+  // The air, as the app draws it: a soft blue glow round the day side, pale at the ground and deeper blue further out, and none round the night side.
+  float blue = (.6 * exp(-above / .016) + .4 * exp(-above / .07)) * smoothstep(-.22, .32, dot(p / max(r, .001), s.xy));
+  vec4 full = vec4(c * inside + mix(vec3(.42, .72, 1.), vec3(.10, .36, 1.), smoothstep(0., .035, above)) * blue * (1. - inside), max(inside, blue * (1. - inside)));
   float wipe = smoothstep(-.04, .04, seer * 3.2 - 1.6 - p.x);
   float g = pow(clamp(dot(c, vec3(.35, .5, .15)) * 1.5 + town * (1. - lit) * .5, 0., 1.), .72), grain = fract(sin(dot(floor(gl_FragCoord.xy / 2.) + floor(time * 14.), vec2(12.9898, 78.233))) * 43758.5453);
   vec3 seen = vec3(.1, 1., .34) * (g * .95 + .05) * (.86 + .14 * sin(gl_FragCoord.y * 1.6)) + vec3(.02, .16, .06) * (grain - .35); seen += vec3(.35, 1., .5) * exp(-abs(seer * 3.2 - 1.6 - p.x) * 26.) * step(.001, seer) * step(seer, .999);
@@ -678,6 +680,8 @@ function month(g) {
   else { const f = c.createLinearGradient(0, 590, 0, 680); f.addColorStop(0, "rgba(6,14,32,0)"); f.addColorStop(1, "rgba(6,14,32,.94)"); c.fillStyle = f; c.fillRect(0, 590, W, H); }
   // how much was found on each day
   const left = tall ? 40 : 330, wide = tall ? 640 : 420, base = tall ? 868 : 712, each = wide / 30; perDay.forEach((n, age) => { const h = 6 + n * (tall ? 2.6 : 2.1), x = left + (29 - age) * each; round(c, x, base - h, each - 5, h, 3); c.fillStyle = age === today ? GOLD : rgba(LIGHT, .42); c.fill(); });
+  // as in the app, the bar of the day the eye is at says its date and how many posts it holds; the words stand clear of the taller bars beside it
+  if (today >= 0) { const stop = STOPS[now][0], x = left + (29 - today) * each + (each - 5) / 2, high = Math.max(...perDay.slice(Math.max(0, today - 2), today + 3)); write(c, `${dayName(today, true)} · ${perDay[today]}`, clamp(x, left + 44, left + wide - 44), base - 6 - high * (tall ? 2.6 : 2.1) - 10, { size: 20, weight: 500, align: "center", color: "#ffe3a0", a: during(t, stop - .4, stop + HOLD - .8, .3) }); }
   const start = during(t, .4, 4.5, .5) + during(t, 16.4, 18.4, .5), caption = "Each orb is one post. The gold ring is today.";
   if (tall) { write(c, "James Webb telescope", 360, 672, { size: 34, font: SERIF, weight: 500, align: "center", a: start }); write(c, `${POSTS.length} public posts in 30 days`, 360, 716, { size: 26, align: "center", color: INK2, a: start }); write(c, caption, 360, 758, { size: 23, align: "center", color: INK3, a: start }); }
   else { write(c, "James Webb telescope", 50, 84, { size: 34, font: SERIF, weight: 500, a: 1 }); write(c, `${POSTS.length} public posts in 30 days`, 50, 122, { size: 24, color: INK2 }); PLACES.forEach(([name, color], i) => { const y = 196 + i * 42; glow(c, 62, y - 8, 17, color, 1); write(c, name, 86, y, { size: 23, color: INK2 }); write(c, String(POSTS.filter(post => post[0] === i).length), 270, y, { size: 23, weight: 600, align: "right" }); }); write(c, caption, 50, 486, { size: 23, color: INK3, width: 240 }); }

@@ -53,6 +53,7 @@ vec4 spot(vec4 home,int i,out float light,out vec3 lock_){
  }else{
   at=turn[i]*(at-focus[i]);
   if(at.z<0.&&length(at.xy)<kind[i].z)light=0.;
+  if(kind[i].z>0.)light*=smoothstep(.04,.34,at.z);   // towards the edge of a globe its points crowd into a dotted line, so they fade there
   light*=1.-smoothstep(1.2,1.4,at.z*place[i].w);   // what you fly past is gone
  }
  light*=twinkle*kind[i].y;
@@ -106,19 +107,21 @@ void main(){
    vec3 b=transpose(stance)*n;vec3 map=wrap(day,b).rgb;float lit=dot(n,sun);
    if(kind<.5){
     float up=smoothstep(-.12,.28,lit);vec3 dark=wrap(night,b).rgb;
-    vec3 lights=vec3(1.7,1.22,.66)*smoothstep(.10,.75,dark.r*1.15-dark.b*.35)*1.5;
+    // The night side fades towards the edge, where it is seen through the most air. Ice and lights there used to stand as a dotted line, which the old glow hid.
+    float deep=smoothstep(.02,.34,z);vec3 lights=vec3(1.7,1.22,.66)*smoothstep(.10,.75,dark.r*1.15-dark.b*.35)*1.5*deep;
     // The photographed oceans are nearly black. Here they are as blue as they look from orbit.
     float sea=(1.-smoothstep(.05,.13,map.g))*smoothstep(.0,.05,map.b-map.r);
     vec3 bright=pow(map,vec3(.82))*1.22+sea*vec3(.012,.085,.20);
-    c=bright*(.12+1.25*max(lit,0.))*up+lights*(1.-up)*1.6+map*vec3(.06,.10,.17)*(1.-up)*1.5;
+    c=bright*(.12+1.25*max(lit,0.))*up+lights*(1.-up)*1.6+map*vec3(.06,.10,.17)*(1.-up)*1.5*deep;
     c+=vec3(1.,.85,.62)*sea*pow(max(dot(reflect(-sun,n),vec3(0.,0.,1.)),0.),60.)*.38;
     c+=vec3(1.,.42,.16)*exp(-(lit-.03)*(lit-.03)*169.)*.05;
     float rim=pow(1.-z,2.6);c+=vec3(.25,.62,1.)*rim*(.14+.62*smoothstep(-.3,.6,lit));
    }else{c=map*(.05+1.15*max(lit,0.));c+=vec3(.4,.7,1.)*pow(1.-z,3.)*.10;}
    a=inside;c*=inside;
   }
-  if(kind<.5){float d=max(0.,r-1.),side=smoothstep(-.7,.8,dot(normalize(vec3(q,.25)),sun));
-   float glow=(exp(-d*24.)*.55+exp(-d*7.)*.10)*(.2+.9*side)*(1.-inside)*(1.-smoothstep(1.3,1.7,r));c+=vec3(.28,.66,1.)*glow;a=max(a,glow);}
+  // The air: a soft blue glow round the day side, pale at the ground and deeper blue further out, and none round the night side. As the app draws it.
+  if(kind<.5){float d=max(0.,r-1.),side=smoothstep(-.22,.32,dot(q/max(r,.001),sun.xy));
+   float glow=(.6*exp(-d/.016)+.4*exp(-d/.07))*side*(1.-inside)*(1.-smoothstep(1.3,1.7,r));c+=mix(vec3(.42,.72,1.),vec3(.10,.36,1.),smoothstep(0.,.035,d))*glow;a=max(a,glow);}
   if(kind>2.5){
    vec3 up=stance[1];float deep=-dot(q,up.xy)/(abs(up.z)<.02?.02:up.z);float far=length(vec3(q,deep));
    if(far>1.24&&far<2.27&&(r>=1.||deep>z)){
