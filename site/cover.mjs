@@ -25,7 +25,7 @@ button.hidden = false;
 button.addEventListener("click", () => voice.toggle({ id: "paper", words: button.dataset.words }));
 
 async function begin() {
-  const count = small ? 26000 : 60000, cover = $("top"), stand = $("stand"), ball = $("orb");
+  const count = small ? 26000 : 60000, cover = $("top"), stand = $("stand"), ball = $("orb"), words = cover.querySelector(".title");
   const space = await createSpace($("space"), { count, detail: small ? .7 : 1 }), night = space && createNight($("night")), orb = space && createOrb(ball.firstElementChild);
   if (!space || !night || !orb) return;
   await Promise.all([night.ready, orb.ready]);
@@ -48,7 +48,9 @@ async function begin() {
     // She stands in her place on the page, and the orb rises behind her like a moon.
     const box = stand.getBoundingClientRect(), upright = width < 761;
     const tall = Math.min(box.height * (upright ? 1.3 : 1.22), box.width * 1.9), p = statuePose({ seconds, turn: swing.x * .2, lift: swing.y * .05 });
-    const top = box.top + box.height * (upright ? .1 : .035), spot = { x: box.left + box.width * (upright ? .5 : .56), y: top + tall * (.5 - STATUE.crown) }, foot = (box.bottom - top) / tall + STATUE.crown;
+    const top = box.top + box.height * (upright ? .1 : .035), spot = { x: box.left + box.width * (upright ? .5 : .56), y: top + tall * (.5 - STATUE.crown) };
+    // On an upright screen the words rise over her place, and the plate of light she stands on stays above them.
+    const ground = upright ? Math.min(box.bottom, words.getBoundingClientRect().top - tall * .04) : box.bottom, foot = (ground - top) / tall + STATUE.crown;
     const fade = foot >= STATUE.feet + .1 ? [1.2, 1.3] : [foot - .24, foot - .02];
     const globe = { x: spot.x - tall * .02, y: top + tall * .225, across: Math.min(tall * .5, box.width * .9) };
 
@@ -66,10 +68,10 @@ async function begin() {
     orb.draw({ size, seconds: seconds + 118, level, color: TINT, sharpness: strong ? quality : quality * .8, large: strong, phone: small, heat, sound: loud, ward: 0, ripple: talk, swirl: 0, fault: 0 });
 
     space.begin({ width, height, sharpness });
-    const pose = { shape: her, her: true, x: spot.x, y: spot.y, scale: tall, turn: turned(p.yaw, p.pitch), bob: p.bob, size: Math.max(1.9, tall / 400) };
-    if (wake > 0) space.body({ middle: pose, tall, fade, turn: pose.turn, bob: p.bob, wake, star: { x: spot.x, y: spot.y - tall * (.5 - .385) }, energy, tint: TINT, seconds, face, arms, voice: loud });
+    const pose = { shape: her, her: true, x: spot.x, y: spot.y, scale: tall, turn: turned(p.yaw, p.pitch), bob: p.bob, size: Math.max(1.7, tall / 400) };
+    if (wake > 0) space.body({ middle: pose, tall, fade, turn: pose.turn, bob: p.bob, wake, star: { x: spot.x, y: spot.y - tall * (.5 - .385) }, energy, tint: TINT, seconds, face, arms, voice: loud, dusk: .2 });   // the orb is right behind her here, and it must still shine
     const far = { shape: cloud, x: width / 2, y: height / 2, scale: Math.max(width, height) * .62, turn: turned(seconds * .06, .1), solid: 0, her: false };
-    space.dust({ from: formed < 1 ? far : pose, to: pose, mixed: formed < 1 ? soft(formed) : 0, seconds, energy, tint: TINT, fade, share: quality < .6 ? .55 : 1, size: pose.size, power: 1.5, face, arms, wake });
+    space.dust({ from: formed < 1 ? far : pose, to: pose, mixed: formed < 1 ? soft(formed) : 0, seconds, energy, tint: TINT, fade, tall, share: quality < .6 ? .55 : 1, size: pose.size, power: 1.5, face, arms, wake });
     if (quality > .55) space.finish(.9 + loud * .8);
 
     // A slow machine gets fewer pixels, never a slideshow.
