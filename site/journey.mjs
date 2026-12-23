@@ -301,9 +301,9 @@ async function begin() {
       const lamp = where < 1 ? { x: mix(rest.x, focus.x, ride), y: mix(rest.y, focus.y, ride), across: rest.across * (1 - ride) } : { ...focus, across: 0 };
       if (night.draw({ width, height, seconds, level: where < 1 ? level : 0, tint, look: calm ? { x: 0, y: 0 } : swing, sharpness: ultra ? 1 : .72 * quality, shown: Math.min(1, hill), orb: lamp })) painted = scenery;
     }
-    { // It opens on its goldest minutes, so its clock starts at 100.
+    { // Its clock starts where white, gold and blue all show.
       const size = orbNow.across / ORB.share; ball.style.width = ball.style.height = `${size.toFixed(1)}px`; ball.style.transform = `translate3d(${(orbNow.x - size / 2).toFixed(2)}px,${(orbNow.y - size / 2).toFixed(2)}px,0)`;
-      orb.draw({ size, seconds: seconds + 100, level, color: TINT, sharpness: strong ? quality : quality * .8, deep: fine && size > 300, phone: small, heat: heat + 2, sound: loud, ward: 0, ripple: talk, swirl: 0, fault: 0 }); }
+      orb.draw({ size, seconds: seconds + 62, level, color: TINT, sharpness: strong ? quality : quality * .8, deep: fine && size > 300, phone: small, heat: heat + 2, sound: loud, ward: 0, ripple: talk, swirl: 0, fault: 0 }); }
     $("home").style.opacity = clamp(1 - where * 2.4).toFixed(2);
     space.begin({ width, height, sharpness });
 

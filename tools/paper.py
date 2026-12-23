@@ -170,7 +170,7 @@ def page(markdown):
     <div class="acts"><a class="gold" href="{PDF}" download>Download PDF</a><button class="line" id="introduce" type="button" aria-pressed="false" data-words="{INTRODUCTION}" hidden><i class="mark-icon" style="--icon:url(./assets/marks/voice.svg)" aria-hidden="true"></i><span>Hear her introduce it</span></button></div>
     <p class="small">{version}</p>
   </div>
-  <div id="stand"><img src="./assets/paper/cover.webp" width="880" height="1120" alt="Athena, a goddess made of blue and gold starlight, before a great orb of gold clouds and blue waves"></div>
+  <div id="stand"><img src="./assets/paper/cover.webp" width="880" height="1120" alt="Athena, a goddess made of blue and gold starlight, before a great orb of white, gold and light blue clouds"></div>
   <p id="caption" role="status"></p>
 </section>
 <details class="contents"><summary>Contents</summary><nav aria-label="Contents of the paper">

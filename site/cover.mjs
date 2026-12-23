@@ -63,7 +63,7 @@ async function begin() {
     const level = talk * .22 + loud * 1.1, energy = .06 + loud * .9, wake = clamp((formed - .5) / .5), sharpness = Math.min(small ? 1.75 : 1.6, devicePixelRatio || 1) * quality;
     if (strong || turn++ % 2 === 0) night.draw({ width, height, seconds, level, tint: TINT, look: swing, sharpness: strong && quality === 1 ? 1 : .72 * quality, orb: globe });
     const size = globe.across / ORB.share; ball.style.width = ball.style.height = `${size.toFixed(1)}px`; ball.style.transform = `translate3d(${(globe.x - size / 2).toFixed(2)}px,${(globe.y - size / 2).toFixed(2)}px,0)`;
-    orb.draw({ size, seconds: seconds + 118, level, color: TINT, sharpness: strong ? quality : quality * .8, deep: fine, phone: small, heat, sound: loud, ward: 0, ripple: talk, swirl: 0, fault: 0 });
+    orb.draw({ size, seconds: seconds + 62, level, color: TINT, sharpness: strong ? quality : quality * .8, deep: fine, phone: small, heat, sound: loud, ward: 0, ripple: talk, swirl: 0, fault: 0 });
 
     space.begin({ width, height, sharpness });
     const pose = { shape: her, her: true, x: spot.x, y: spot.y, scale: tall, turn: turned(p.yaw, p.pitch), bob: p.bob, size: Math.max(1.9, tall / 400) };
