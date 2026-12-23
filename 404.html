@@ -16,5 +16,15 @@
 <p>The page you asked for does not exist, or it has moved.</p>
 <p><a href="/">Go back to Athena</a></p>
 </main>
+<script type="module">
+// "/whitepaper/" is the page "/whitepaper". Look for the page first: "/assets" is a folder and would send us straight back here.
+const name = location.pathname.match(/^\/[\w-]+(?=\/+$)/)?.[0], words = document.querySelector("main");
+if (name) {
+  words.style.visibility = "hidden";
+  const found = await fetch(`${name}.html`, { method: "HEAD", signal: AbortSignal.timeout(4000) }).then(answer => answer.ok, () => false);
+  if (found) location.replace(name + location.search + location.hash);
+  else words.style.visibility = "";
+}
+</script>
 </body>
 </html>
