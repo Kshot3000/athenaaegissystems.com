@@ -77,7 +77,7 @@ export const FACE = Object.freeze({ middle: [.505, .110], reach: [.050, .046], e
 const at2 = pair => `vec2(${pair.map(value => value.toFixed(5)).join(",")})`;
 // Her head turns on her neck. The crown goes with it; the owl does not.
 const SKULL = `
-float skull(vec2 uv){return (1.-smoothstep(.138,.182,uv.y))*(1.-(1.-smoothstep(.405,.432,uv.x))*smoothstep(.108,.132,uv.y));}`;
+float skull(vec2 uv){return (1.-smoothstep(.138,.182,uv.y))*(1.-(1.-smoothstep(.424,.430,uv.x))*smoothstep(.114,.120,uv.y));}`;
 // Her forearms lift from the elbow, her gown sways more the lower it hangs,
 // and she breathes. Which part a point belongs to is read off the painting.
 const CLOTH = `
@@ -158,7 +158,7 @@ void main(){
  n.z=sqrt(max(.04,1.-dot(n,n)));
  // The folds catch the light as they move. A lifted arm lets go of the gown.
  float hang=cloth(uv);n.x+=hang*(.34*cos(uv.x*17.+uv.y*9.-time*1.3)+.20*cos(uv.x*31.-uv.y*7.+time*1.7));
- if(abs(side)>.02&&abs(side)<.98&&uv.y>.38&&lifted>.01)discard;
+ if(abs(side)>.02&&abs(side)<.98&&uv.y>.38&&lifted>.12)discard;
  n=normalize(turn*n);
  float metal=smoothstep(.10,.34,art.r-art.b)*(1.-smoothstep(1.4,.9,length((uv-${at2(FACE.mouth)})/vec2(.017,.011))));
  // The painting already holds soft light. Shade around it, never over it.
