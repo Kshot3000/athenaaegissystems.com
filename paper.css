@@ -69,7 +69,7 @@ article figcaption{min-height:0;padding-top:.8em;font-size:.9em;line-height:1.5;
  :root{color-scheme:light;--u:10.5pt;--ink:#0b1424;--ink-2:#1d2a3d;--ink-3:#4c5b70;--light:#0b4f86;--gold:#8a6410;--line:#c9d3df;--line-strong:#b4c0cf;--rail:#f5f8fb;--night:#fff}
  html{background:#fff}body::before,body::after,.rail,.read,.skip,.end,.paper footer,.title .acts,#stand,#night,#space,#orb,#caption{display:none!important}
  body{font-size:10.5pt;overflow:visible}.railed main{margin:0!important}.paper main{padding:0}.paper main>*{max-width:none}
- #top.cover{height:auto}.cover{display:block;min-height:0}.title{padding:52mm 0 12mm;gap:5mm;border-bottom:1px solid var(--line)}.title h1{font-size:30pt}.title .lead{font-size:14pt;max-width:none}
+ #top.cover{height:auto}.cover{display:block;min-height:0}.title{padding:22mm 0 10mm;gap:5mm;border-bottom:1px solid var(--line)}.title h1{font-size:30pt}.title .lead{font-size:14pt;max-width:none}
  .contents{display:block;border:0;padding-top:6mm;break-after:page}.contents::details-content{content-visibility:visible;display:block}.contents summary{list-style:none;padding:0 0 3mm;font-size:13pt}.contents summary::-webkit-details-marker{display:none}
  .contents nav{display:grid;padding:0}.contents nav a{padding:1.2mm 0;color:var(--ink-2)}
  article .stars{margin:1.6em 0 -.4em;break-after:avoid}.stars .gold-star{fill:#b98a1f}.film .poster{display:block}
