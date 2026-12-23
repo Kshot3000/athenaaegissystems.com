@@ -238,9 +238,10 @@ void document.fonts.ready.then(() => measure());   // the letters move the tabs 
 
 async function begin() {
   measure(); locate();
+  home.dawn.seen(where < .05 && !still.matches && !narrow.matches);
   const count = small ? 26000 : 60000, space = await createSpace($("space"), { count, detail: small ? .7 : 1 });
   const night = space && createNight($("night"), { lunar: roomy.matches }), ball = $("orb"), orb = space && createOrb(ball.firstElementChild), strong = strongCard(orb?.card);
-  if (!space || !night || !orb) { root.classList.add("flat"); return; }
+  if (!space || !night || !orb) { root.classList.add("flat"); home.dawn.end(); return; }
   const her = herself(space.stars, STATUE), shapes = { drift: space.shape(drift(count)), halo: space.shape(halo(count)), her: space.shape(her) }, maps = {};
   let started = performance.now(), last = started, seconds = 0, formed = still.matches ? 1 : 0, quality = 1, slow = 0, quick = 0, wasHere = "", loud = 0, heat = 0, talk = 0, turn_ = 0, painted = "";
   let hour = PLAIN, hourNow = PLAIN, hours = 0;   // the sky over Olympus, and the one outside that it moves towards
@@ -316,7 +317,7 @@ async function begin() {
     let from = Math.min(scenes.length - 1, Math.floor(where + 1e-4)), t = clamp(where - from); const next = Math.min(scenes.length - 1, from + 1);
     if (calm) t = Math.round(t);
     const id = scenes[Math.round(where)].id;
-    if (id !== wasHere) { wasHere = id; root.dataset.scene = id; for (const link of links) { if (link.hash === `#${scenes[Math.round(where)].node.id}`) link.setAttribute("aria-current", "true"); else link.removeAttribute("aria-current"); } voice.arrive(LINES[id]); }
+    if (id !== wasHere) { if (wasHere) home.dawn.end(); wasHere = id; root.dataset.scene = id; for (const link of links) { if (link.hash === `#${scenes[Math.round(where)].node.id}`) link.setAttribute("aria-current", "true"); else link.removeAttribute("aria-current"); } voice.arrive(LINES[id]); }
     const show_ = i => i === from ? 1 - t : i === next ? t : 0;
 
     // Earth turns slowly by itself until it is asked for something.
@@ -437,7 +438,7 @@ async function begin() {
   }
   await Promise.all([night.ready, orb.ready]);
   if (night.lost || orb.lost) { root.classList.add("flat"); return; }
-  requestAnimationFrame(now => { started = last = now; root.classList.add("alive"); draw(now); });
+  requestAnimationFrame(now => { started = last = now; root.classList.add("alive"); home.dawn.lit(); draw(now); });
 
   // The sky over Olympus follows the visitor's own day, worked out here from the time zone. Without it, it stays night.
   void readSky({ place: () => null }).then(read => {

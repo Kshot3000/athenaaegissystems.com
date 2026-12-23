@@ -85,7 +85,7 @@ header .name{font-size:1.5rem;font-weight:600;letter-spacing:.09em;color:var(--i
 /* Her home screen: the orb, the stars round it, the words under it and her at the right. */
 #top .hold{grid-template-columns:minmax(0,1fr) 0;padding:0;column-gap:0}
 .home{position:relative;grid-row:1;grid-column:1}
-.home svg{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}.home line{stroke:#8fd0ff;stroke-width:1.2;opacity:.28}
+.home svg{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}.home line{stroke:#8fd0ff;stroke-width:1.2;opacity:.28}.home .ray{opacity:0}
 #touch{position:absolute;translate:-50% -50%;padding:0;border:0;border-radius:50%;background:none}
 :is(html:not(.alive),.flat) #touch::before{content:"";position:absolute;inset:-30.65%;background:url(./assets/olympus/orb.webp) center/100%;pointer-events:none}
 .under{position:absolute;left:50%;translate:-50% 0;width:min(calc(var(--u)*30),var(--wide,100%),calc(100% - 40px));display:grid;justify-items:center;gap:calc(var(--u)*.8);text-align:center}
@@ -106,6 +106,17 @@ header .name{font-size:1.5rem;font-weight:600;letter-spacing:.09em;color:var(--i
 @keyframes twinkle{from{scale:.94;opacity:.86}to{scale:1.05;opacity:1}}
 @keyframes glint{from{scale:.42;opacity:.45}to{scale:.56;opacity:.9}}
 .star:is(:hover,:focus-visible) i{scale:1.22}
+/* The first picture, as in the app: the orb lights the stars, the upper two first. */
+.home[data-dawn]{--step:.15s}.home[data-dawn=dark] :is(.star,line){opacity:0}
+.home[data-dawn=light] .star i{animation:dawn-star .95s ease-out calc(var(--rank)*var(--step) + .42s) backwards}
+.home[data-dawn=light] .star span{animation:dawn-name .6s ease-out calc(var(--rank)*var(--step) + .62s) backwards}
+.home[data-dawn=light] .little i{animation-delay:calc(var(--rank)*var(--step) + 1.1s)}.home[data-dawn=light] .little span{animation-delay:calc(var(--rank)*var(--step) + 1.25s)}
+.home[data-dawn=light] .wire{stroke-dasharray:var(--long);animation:dawn-thread .45s ease-out calc(var(--rank)*var(--step) + .75s) backwards}
+.home[data-dawn=light] .ray{stroke:#cfeaff;stroke-width:1.5;stroke-linecap:round;stroke-dasharray:.1px 11px .1px 8px 1px 6px 3px 5px 24px 3000px;filter:drop-shadow(0 0 4px #8fd4ff);animation:dawn-ray .5s ease-in calc(var(--rank)*var(--step)) backwards}
+@keyframes dawn-ray{from{opacity:0;stroke-dashoffset:58px}30%{opacity:.85}75%{opacity:.85}to{opacity:0;stroke-dashoffset:calc(var(--long)*-1)}}
+@keyframes dawn-star{from{opacity:0;scale:.15}35%{opacity:1;scale:1.6;filter:brightness(1.5)}to{scale:1}}
+@keyframes dawn-name{from{opacity:0}}
+@keyframes dawn-thread{from{stroke-dashoffset:var(--long)}}
 @media(min-width:1120px) and (min-height:541px){#top .hold{grid-template-columns:minmax(0,1fr) clamp(calc(var(--u)*13),17vw,calc(var(--u)*19))}}
 
 /* What she can do. */

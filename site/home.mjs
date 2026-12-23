@@ -4,6 +4,7 @@
  * `placeHome`, from the app (ui/olympus.mjs, Apache-2.0).
  */
 import { GROUPS, STARS } from "./abilities.mjs";
+import { createFirstLight } from "./first-light.mjs";
 
 const SKY = [
   { big: [.72, .13], small: [[.22, .03], [.20, .25]] },
@@ -30,16 +31,24 @@ export function createHome({ box, under, touch, open }) {
     node.type = "button"; node.className = small ? "star little" : "star"; label.textContent = name; node.append(light, label); node.addEventListener("click", run); box.append(node);
     return node;
   };
-  const big = [], little = [];
+  const big = [], rays = [], little = [];
+  const line = (kind, turn) => { const wire = document.createElementNS(wires.namespaceURI, "line"); wire.setAttribute("class", kind); wire.style.setProperty("--rank", turn); wires.append(wire); return wire; };
   GROUPS.forEach((group, from) => {
-    big.push(star(group.name, false, () => open(group.id)));
+    const turn = from % 3, first = star(group.name, false, () => open(group.id));   // the upper two light up first
+    first.style.setProperty("--rank", turn); big.push(first); rays.push(line("ray", turn));
     for (const id of STARS[group.id]) {
-      const wire = document.createElementNS(wires.namespaceURI, "line"); wires.append(wire);
-      little.push({ from, wire, node: star(group.all.find(one => one.id === id).name, true, () => open(group.id, id)) });
+      const node = star(group.all.find(one => one.id === id).name, true, () => open(group.id, id)); node.style.setProperty("--rank", turn);
+      little.push({ from, wire: line("wire", turn), node });
     }
   });
+  const draw = (wire, a, way, start, end) => {
+    for (const [name, value] of Object.entries({ x1: a.x + way[0] * start, y1: a.y + way[1] * start, x2: a.x + way[0] * end, y2: a.y + way[1] * end })) wire.setAttribute(name, value.toFixed(1));
+    wire.style.setProperty("--long", `${Math.max(0, end - start).toFixed(1)}px`);
+  };
   const put = (node, at) => { node.hidden = !at; if (at) { node.style.left = `${at.x}px`; node.style.top = `${at.y}px`; } };
   return {
+    /** The first picture: the orb lights the stars, once. */
+    dawn: createFirstLight(box),
     /** Runs when something changed size. Returns the orb's place inside the box. */
     arrange() {
       const u = parseFloat(getComputedStyle(box).fontSize), phone = innerWidth <= 760;
@@ -47,12 +56,15 @@ export function createHome({ box, under, touch, open }) {
       touch.style.cssText = `left:${home.x}px;top:${home.y}px;width:${home.across}px;height:${home.across}px`;
       under.style.top = `${home.y + home.across / 2 + u * 1.7}px`;
       under.style.setProperty("--wide", home.small.length ? `${Math.max(u * 17, 2 * (home.x - home.ring[2].x - u * 4))}px` : "100%");
-      big.forEach((node, i) => put(node, home.ring[i]));
+      big.forEach((node, i) => {
+        const at = home.ring[i]; put(node, at); rays[i].style.display = at ? "" : "none"; if (!at) return;
+        const far = Math.hypot(at.x - home.x, at.y - home.y); draw(rays[i], home, [(at.x - home.x) / far, (at.y - home.y) / far], home.across / 2 + u * 1.3, far - u * 3.1);
+      });
       little.forEach(({ from, node, wire }, i) => {
         const at = home.small[i], a = home.ring[from]; put(node, at); wire.style.display = at ? "" : "none"; if (!at) return;
         // The line leaves room for each star's rays, and for the name under the upper one.
         const far = Math.hypot(at.x - a.x, at.y - a.y), away = [(at.x - a.x) / far, (at.y - a.y) / far], start = away[1] > .2 ? u * 4 : u * 2.6, end = far - (away[1] < -.2 ? u * 3.4 : u * 1.7);
-        for (const [name, value] of Object.entries({ x1: a.x + away[0] * start, y1: a.y + away[1] * start, x2: a.x + away[0] * end, y2: a.y + away[1] * end })) wire.setAttribute(name, value.toFixed(1));
+        draw(wire, a, away, start, end);
       });
       return home;
     },
