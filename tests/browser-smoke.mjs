@@ -12,9 +12,9 @@ try { ({ chromium } = require("playwright")); } catch { ({ chromium } = require(
 const root = new URL("..", import.meta.url).pathname;
 const types = { ".html": "text/html", ".css": "text/css", ".mjs": "text/javascript", ".js": "text/javascript", ".json": "application/json", ".svg": "image/svg+xml", ".webp": "image/webp", ".jpg": "image/jpeg", ".png": "image/png", ".mp3": "audio/mpeg", ".woff2": "font/woff2" };
 const server = createServer(async (ask, reply) => {
-  let path = normalize(decodeURIComponent(new URL(ask.url, "http://x").pathname)).replace(/\/$/, "/index.html");
+  let path = normalize(decodeURIComponent(new URL("http://x" + ask.url).pathname)).replace(/\/$/, "/index.html");
   if (!extname(path)) path += ".html";   // as GitHub Pages does
-  try { const data = await readFile(join(root, path)); reply.writeHead(200, { "content-type": types[extname(path)] ?? "application/octet-stream" }); reply.end(data); } catch { reply.writeHead(404); reply.end(); }
+  try { const data = await readFile(join(root, path)); reply.writeHead(200, { "content-type": types[extname(path)] ?? "application/octet-stream" }); reply.end(data); } catch { reply.writeHead(404, { "content-type": "text/html" }); reply.end(await readFile(join(root, "404.html"))); }
 });
 await new Promise(done => server.listen(0, done));
 const home = `http://localhost:${server.address().port}/`;
@@ -78,6 +78,15 @@ const checks = {
     assert.ok(under[0] <= 0 && under[1] > 180 && under[2] <= 0, `the orb and the words fit: ${under}`);
     await go(page, "world"); await page.click("#happening"); await page.locator("#world-note").getByText("saved on").waitFor();
     assert.deepEqual(wrong, []); await context.close();
+  },
+  async slash() {
+    const { context, page } = await visit({ viewport: { width: 1396, height: 889 }, reducedMotion: "reduce" }, { path: "whitepaper/?from=chat#abstract" });
+    await page.waitForURL(home + "whitepaper?from=chat#abstract"); assert.match(await page.title(), /open-source AI/);
+    for (const lost of ["assets/", "nothing/", "/example.com/"]) {
+      await page.goto(home + lost); await page.waitForFunction(() => document.querySelector("main").style.visibility !== "hidden"); await page.waitForTimeout(300);
+      assert.equal(page.url(), home + lost); assert.ok(await page.getByText("There is nothing here but stars").isVisible());
+    }
+    await context.close();
   },
   async paper() {
     const { context, page, wrong } = await visit({ viewport: { width: 1396, height: 889 } }, { path: "whitepaper" });
