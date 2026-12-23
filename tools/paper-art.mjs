@@ -38,8 +38,6 @@ for (const name of wanted.filter(name => ART[name])) {
   const { from = "whitepaper.html", width, height, sharp, file, css, clear } = ART[name], page = await (await browser.newContext({ viewport: { width, height }, deviceScaleFactor: sharp })).newPage();
   page.setDefaultTimeout(150000); page.on("pageerror", error => { throw error; });
   await page.addInitScript(() => {
-    // Every layer, as a strong graphics card draws it.
-    const tell = WebGL2RenderingContext.prototype.getParameter; WebGL2RenderingContext.prototype.getParameter = function (what) { return what === 37446 ? "NVIDIA GeForce RTX 3090" : tell.call(this, what); };
     let queue = [], time = 0; window.ratio = .3;
     Object.defineProperty(window, "devicePixelRatio", { get: () => window.ratio, set() {} });
     window.requestAnimationFrame = task => queue.push(task); window.cancelAnimationFrame = () => {};
@@ -67,7 +65,7 @@ if (wanted.includes("figures")) {
     await Promise.all(['500 20px Cinzel', '400 20px "DM Sans"', '600 20px "DM Sans"'].map(font => document.fonts.load(font)));
     for (const [name, film] of Object.entries(FILMS)) {
       if (film.earth) continue;
-      const canvas = document.createElement("canvas"); canvas.width = 2000; canvas.height = 1250;
+      const canvas = document.createElement("canvas"); canvas.width = 1600; canvas.height = 1000;
       drawFilm(canvas.getContext("2d"), name, film.still, { art }); made[name] = canvas.toDataURL("image/jpeg", .86).split(",")[1];
     }
     return made;

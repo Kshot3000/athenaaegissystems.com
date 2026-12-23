@@ -223,8 +223,6 @@ async function begin() {
   measure(); locate();
   const count = small ? 26000 : 60000, space = await createSpace($("space"), { count, detail: small ? .7 : 1 });
   const night = space && createNight($("night")), ball = $("orb"), orb = space && createOrb(ball.firstElementChild), strong = strongCard(orb?.card);
-  // The orb you can see into is for any computer with a real graphics chip, and the first thing to go when frames come late.
-  let fine = strong || !small && !/swiftshader|llvmpipe|software|basic render|intel|^$/i.test(orb?.card ?? "");
   if (!space || !night || !orb) { root.classList.add("flat"); return; }
   const her = herself(space.stars, STATUE), shapes = { drift: space.shape(drift(count)), halo: space.shape(halo(count)), her: space.shape(her) }, maps = {};
   let started = performance.now(), last = started, seconds = 0, formed = still.matches ? 1 : 0, quality = 1, slow = 0, quick = 0, wasHere = "", loud = 0, heat = 0, talk = 0, turn_ = 0, painted = "";
@@ -301,9 +299,10 @@ async function begin() {
       const lamp = where < 1 ? { x: mix(rest.x, focus.x, ride), y: mix(rest.y, focus.y, ride), across: rest.across * (1 - ride) } : { ...focus, across: 0 };
       if (night.draw({ width, height, seconds, level: where < 1 ? level : 0, tint, look: calm ? { x: 0, y: 0 } : swing, sharpness: ultra ? 1 : .72 * quality, shown: Math.min(1, hill), orb: lamp })) painted = scenery;
     }
-    { // Its clock starts where white, gold and blue all show.
+    { // The owner chose the orb's standard drawing by a picture, so no computer gets the deep one, which turns out more golden.
+      // It opens on its goldest minutes, so its clock starts at 100.
       const size = orbNow.across / ORB.share; ball.style.width = ball.style.height = `${size.toFixed(1)}px`; ball.style.transform = `translate3d(${(orbNow.x - size / 2).toFixed(2)}px,${(orbNow.y - size / 2).toFixed(2)}px,0)`;
-      orb.draw({ size, seconds: seconds + 62, level, color: TINT, sharpness: strong ? quality : quality * .8, deep: fine && size > 300, phone: small, heat: heat + 2, sound: loud, ward: 0, ripple: talk, swirl: 0, fault: 0 }); }
+      orb.draw({ size, seconds: seconds + 100, level, color: TINT, sharpness: strong ? quality : quality * .8, phone: small, heat: heat + 2, sound: loud, ward: 0, ripple: talk, swirl: 0, fault: 0 }); }
     $("home").style.opacity = clamp(1 - where * 2.4).toFixed(2);
     space.begin({ width, height, sharpness });
 
@@ -366,7 +365,7 @@ async function begin() {
     if (board) $("board").style.opacity = soft(clamp(show_(at("chess")) * 1.4 - .4)).toFixed(2);
 
     // A slow machine gets fewer pixels, never a slideshow.
-    if (now - started > 3000 && !document.hidden) { passed > .03 ? (slow++, quick = 0) : (quick++, slow = Math.max(0, slow - .5)); if (slow > 24 && (fine || quality > .4)) { if (fine) fine = false; else quality *= .8; slow = 0; } }
+    if (now - started > 3000 && !document.hidden) { passed > .03 ? (slow++, quick = 0) : (quick++, slow = Math.max(0, slow - .5)); if (slow > 24 && quality > .4) { quality *= .8; slow = 0; } }
     if (!space.lost && !night.lost && !orb.lost) requestAnimationFrame(draw); else root.classList.add("flat");
   }
   await Promise.all([night.ready, orb.ready]);
