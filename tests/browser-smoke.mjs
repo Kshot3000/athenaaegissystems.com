@@ -12,8 +12,9 @@ try { ({ chromium } = require("playwright")); } catch { ({ chromium } = require(
 const root = new URL("..", import.meta.url).pathname;
 const types = { ".html": "text/html", ".css": "text/css", ".mjs": "text/javascript", ".js": "text/javascript", ".json": "application/json", ".svg": "image/svg+xml", ".webp": "image/webp", ".jpg": "image/jpeg", ".png": "image/png", ".mp3": "audio/mpeg", ".woff2": "font/woff2" };
 const server = createServer(async (ask, reply) => {
-  const path = normalize(decodeURIComponent(new URL(ask.url, "http://x").pathname)).replace(/\/$/, "/index.html");
-  try { const data = await readFile(join(root, extname(path) ? path : `${path}.html`)); reply.writeHead(200, { "content-type": types[extname(path)] ?? "application/octet-stream" }); reply.end(data); } catch { reply.writeHead(404); reply.end(); }
+  let path = normalize(decodeURIComponent(new URL(ask.url, "http://x").pathname)).replace(/\/$/, "/index.html");
+  if (!extname(path)) path += ".html";   // as GitHub Pages does
+  try { const data = await readFile(join(root, path)); reply.writeHead(200, { "content-type": types[extname(path)] ?? "application/octet-stream" }); reply.end(data); } catch { reply.writeHead(404); reply.end(); }
 });
 await new Promise(done => server.listen(0, done));
 const home = `http://localhost:${server.address().port}/`;

@@ -102,7 +102,7 @@ You can tell Athena "remember that my sister Maya flies to Lisbon on the 14th of
 
 So she compares meaning. A small model turns each note into 384 numbers, arranged so that sentences with similar meanings get similar numbers. Your question becomes numbers in the same way, and the closest notes come to mind first. Up to eight that fit well enough are handed to the language model along with your question.
 
-![A question appears in the middle of a night sky full of stars, each one a note. The stars drift until those with a similar meaning are near the centre. The nearest lights up in gold and shows its words. Then a new question arrives and the whole sky rearranges.](video/memory.mp4 "Figure 3. Remembering by meaning. Each star is one of 60 invented notes. Its distance from the centre is its real distance in meaning from the question, worked out with the model Athena uses.")
+![A question appears in the middle of a night sky full of stars, each one a note. The stars drift until those with a similar meaning are near the centre. The nearest lights up in gold and shows its words. Then a new question arrives and the whole sky rearranges.](video/memory.mp4 "Figure 3. Remembering by meaning. Each star is one of 60 invented notes. The nearer a star is to the centre, the closer its note is in meaning to the question, as measured with the model Athena uses.")
 
 This was measured on invented facts, with questions written to avoid their words. The settings were chosen on one half of the questions, and the other half was scored once [8].
 
@@ -251,7 +251,7 @@ Athena is released under the Apache License 2.0. You may use, study, change and 
 
 You can help in several ways.
 
-- **Read and question.** Every claim in this paper points to a file, a test or a number. If one does not hold, open an issue.
+- **Read and question.** The claims in this paper point to a file, a test or a measured number. If one does not hold, open an issue.
 - **Make an add-on.** A small screen or a skill is a single file. It runs in the same closed box as the code Athena writes, and it must say what it wants to use.
 - **Correct a translation.** Each language is one file of plain sentences.
 - **Try to break her.** An attack that gets through becomes a test that every later version has to pass.

@@ -167,7 +167,7 @@ def page(markdown):
 </nav></details>
 <article>
 {text}</article>
-<aside class="end"><img src="./assets/olympus/orb.webp" alt="" width="800" height="800" loading="lazy"><p class="lead">Everything in this paper can be checked in the code.</p><div class="acts"><a class="line" href="https://github.com/Kshot3000/Athena-Open-Source-">Read the code</a><a class="line" href="./">Meet Athena</a></div></aside>
+<aside class="end"><img src="./assets/olympus/orb.webp" alt="" width="800" height="800" loading="lazy"><p class="lead">Read the code. Run the tests. Tell us what is wrong.</p><div class="acts"><a class="line" href="https://github.com/Kshot3000/Athena-Open-Source-">Read the code</a><a class="line" href="./">Meet Athena</a></div></aside>
 </main>
 <footer>
   <p class="name">Athena</p>
