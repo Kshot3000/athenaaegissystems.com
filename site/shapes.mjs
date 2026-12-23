@@ -6,14 +6,6 @@
 import { HORSE, curve } from "./chess-pieces.mjs";
 
 export const CYAN = [.384, .898, 1], GOLD = [.94, .76, .43], MARBLE = [.863, .91, .941];
-/** The orbits around her: radius, roll. A star on one has brightness above 2. */
-export const HOOPS = [[1, .2], [.8, -.32], [.62, .06]], HOOP_TILT = .3;
-export function hoopSpot([radius, roll], phase) {
-  const x = Math.cos(phase) * radius, z = Math.sin(phase) * radius;
-  const y = -z * Math.sin(HOOP_TILT), near = z * Math.cos(HOOP_TILT);
-  return [x * Math.cos(roll) - y * Math.sin(roll), x * Math.sin(roll) + y * Math.cos(roll), near];
-}
-
 function chance(seed) { let n = seed; return () => (n = n * 48271 % 2147483647) / 2147483647; }
 function make(count, seed, each) {
   const at = new Float32Array(count * 4), hue = new Float32Array(count * 3), next = chance(seed);
@@ -24,6 +16,12 @@ function make(count, seed, each) {
   return { at, hue };
 }
 const around = next => { const y = next() * 2 - 1, a = next() * 6.2832, r = Math.sqrt(1 - y * y); return [r * Math.cos(a), y, r * Math.sin(a)]; };
+
+/** Gold and white sparkle that has drifted out of the orb, thinner the further it is. */
+export const halo = count => make(count, 17, next => {
+  const [x, y, z] = around(next), far = 1.04 + 1.1 * next() ** 3.2, tint = next();
+  return [x * far, y * far, z * far * .5, (.10 + .5 * next() ** 5) * (2.2 - far), tint > .42 ? GOLD : tint > .2 ? CYAN : MARBLE];
+});
 
 /** Loose in space, before they are anything. */
 export const drift = count => make(count, 11, next => {
@@ -37,19 +35,6 @@ export function herself({ home, hue }, { aspect, relief }) {
   for (let i = 0; i < home.length; i += 4) at.set([(home[i] - .5) * aspect, .5 - home[i + 1], (home[i + 2] - .5) * relief, home[i + 3]], i);
   return { at, hue };
 }
-/** Herself again, with some of her stars gone to the orbits. */
-export function withHoops(her) {
-  const at = her.at.slice(), hue = her.hue.slice(), next = chance(23);
-  for (let i = 0; i < at.length / 4; i++) {
-    if (next() > .16) continue;
-    const pick = next(), hoop = HOOPS[pick < .42 ? 0 : pick < .75 ? 1 : 2], phase = next() * 6.2832, loose = next() ** 6 * .03;
-    const [x, y, z] = hoopSpot(hoop, phase);
-    at.set([x + (next() - .5) * loose, y + (next() - .5) * loose, z + (next() - .5) * loose, 2.25 + .5 * next()], i * 4);
-    hue.set(next() > .3 ? GOLD : CYAN, i * 3);
-  }
-  return { at, hue };
-}
-
 /** Earth: stars on the land, golden and thicker where cities shine at night. */
 export function earth(count, land, night, width, height) {
   return make(count, 31, next => {
@@ -112,17 +97,6 @@ export function knight(count) {
   });
 }
 const clamp = v => Math.max(0, Math.min(1, v));
-
-/** Two strands wound around each other, joined by their letters. */
-export const helix = count => make(count, 61, next => {
-  const y = next() * 1.7 - .85, turn = y * 7.4, side = next() > .5 ? 1 : -1, letters = next() < .42;
-  if (letters) {
-    const rung = Math.round(y * 17) / 17, a = rung * 7.4, s = next() * 2 - 1;
-    return [Math.cos(a) * s * .23, rung + (next() - .5) * .008, Math.sin(a) * s * .23, .42, s > 0 ? GOLD : MARBLE];
-  }
-  const a = turn + (side > 0 ? 0 : Math.PI), fat = .018 * next();
-  return [Math.cos(a) * .24 + (next() - .5) * fat, y, Math.sin(a) * .24 + (next() - .5) * fat, .5, CYAN];
-});
 
 /** Aegis: a round shield, bowed toward you, built of cells of light, with the Spartan lambda. */
 export const shield = count => make(count, 71, next => {

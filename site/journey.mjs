@@ -1,21 +1,26 @@
 /**
- * The page's one long shot. Her stars gather into Athena, and as you scroll
- * the same stars become everything she shows you, then her again. Each
- * section holds still while you read; its `.stage` box says where its shape
- * belongs, so the drawing always follows the layout.
+ * The page's one long shot. It opens on her home screen from the app: the orb,
+ * the stars round it and Athena beside it, over Olympus at night. As you
+ * scroll, the orb goes to its seat among the tabs and her stars become
+ * everything she shows you, then her again. Each section holds still while
+ * you read; its `.stage` box says where its shape belongs, so the drawing
+ * always follows the layout.
  */
-import { SPREAD, createWorlds, worldOf } from "./worlds.mjs";
+import { GROUPS } from "./abilities.mjs";
+import { createHome } from "./home.mjs";
+import { ORB, createOrb } from "./light-orb.mjs";
+import { createNight } from "./night.mjs";
+import { strongCard } from "./card.mjs";
 import { STATUE, gestureOf, headPose, statuePlace, statuePose } from "./statue.mjs";
-import { HOOPS, drift, earth, helix, herself, hoopSpot, knight, orbits, shield, withHoops } from "./shapes.mjs";
+import { drift, earth, halo, herself, knight, orbits, shield } from "./shapes.mjs";
 import { createSpace, picture, pixels } from "./stars.mjs";
-import { mood } from "./sky.mjs";
 import { ago, countryAt, dayAt, happening, readCountries, spotOf, sunOver } from "./earth-now.mjs";
 import { createVoice } from "./voice.mjs";
 
 const $ = id => document.getElementById(id), root = document.documentElement;
-const still = matchMedia("(prefers-reduced-motion: reduce)"), narrow = matchMedia("(max-width: 760px)");
+const still = matchMedia("(prefers-reduced-motion: reduce)"), narrow = matchMedia("(max-width: 760px)"), roomy = matchMedia("(min-width: 1120px) and (min-height: 541px)");
 const coarse = matchMedia("(pointer: coarse)").matches, small = coarse || Math.min(screen.width, screen.height) < 700;
-const TINT = [.384, .898, 1], GATHER = 5.5;   // seconds for her stars to form her
+const TINT = [.384, .898, 1], AMBER = [.773, .651, .42], GATHER = 5.5;   // seconds for her stars to form her
 const clamp = (v, a = 0, b = 1) => Math.max(a, Math.min(b, v)), mix = (a, b, t) => a + (b - a) * t, soft = t => t * t * (3 - 2 * t);
 const make = (tag, text = "", kind = "") => { const node = document.createElement(tag); if (text) node.textContent = text; if (kind) node.className = kind; return node; };
 
@@ -27,34 +32,18 @@ const LINES = {
   aegis: { id: "aegis", words: "Before I change anything that matters, I stop, and I ask you." },
   home: { id: "again", words: "Everything you have seen is made of the same stars. When you are ready, bring me home." },
 };
-const ORBS = [
-  ["world", "World", "The whole planet, live. Ask what is going on and she flies to each place and tells you about it."],
-  ["memory", "Memory", "She remembers what you ask her to, and finds it later even when you use other words."],
-  ["photos", "Photos", "Show her a picture and ask about it. The photo never leaves your device."],
-  ["read", "Documents", "Give her a PDF or a Word file and ask your question. She shows you the page she read."],
-  ["pc", "Your PC", "She finds files, tidies folders and opens apps. She asks first, and a tidy can be undone."],
-  ["jobs", "Long jobs", "Give her something to research. She works through it and tells you when the report is ready."],
-  ["studio", "Studio", "She makes slides, documents and spreadsheets, and saves real PowerPoint, Word and Excel files."],
-  ["voice", "Voice", "She speaks in her own voice, made on your device."],
-  ["sky", "Night sky", "The stars over you tonight, with the Greek story behind each constellation."],
-  ["molecules", "Molecules", "Hold caffeine, aspirin or DNA in 3D and see how it is built."],
-  ["music", "Music", "Your songs, drawn in light across the whole screen."],
-  ["graphs", "Graphs", "Type a formula and turn the shape around."],
-  ["chess", "Chess", "A marble and obsidian board, and an opponent who talks about the game."],
-  ["privacy", "Privacy", "See what she remembers and what went online, and switch the internet off."],
-];
-
-const scenes = [...document.querySelectorAll(".scene")].map(node => ({ node, id: node.dataset.scene, hold: node.querySelector(".hold"), stage: node.querySelector(".stage"), box: null }));
+const links = [...document.querySelectorAll("header nav a")], scenes = [...document.querySelectorAll(".scene")].map(node => ({ node, id: node.dataset.scene, hold: node.querySelector(".hold"), stage: node.querySelector(".stage"), box: null }));
 const at = id => scenes.findIndex(s => s.id === id);
 
 // --- The page's ordinary parts, which work without any drawing ---------------
 const caption = text => { $("caption").textContent = text; };
 const voice = createVoice({ caption, changed(on) {
   $("voice").setAttribute("aria-pressed", String(on)); $("voice").querySelector("span").textContent = on ? "Voice on" : "Hear her";
-  $("voice").setAttribute("aria-label", on ? "Turn her voice off" : "Hear her"); $("hear").textContent = on ? "Stop her voice" : "Hear her speak";
+  $("voice").setAttribute("aria-label", on ? "Turn her voice off" : "Hear her"); $("hear").textContent = on ? "Stop her voice" : "Hear her speak"; $("touch").setAttribute("aria-label", on ? "Stop her voice" : "Hear Athena speak");
 } });
 const here = () => scenes[Math.round(where)]?.id;
-for (const id of ["voice", "hear"]) $(id).addEventListener("click", () => void voice.toggle(LINES[here()] ?? LINES.arrive));
+let pulse = 0;   // the orb answers a press
+for (const id of ["voice", "hear", "touch"]) $(id).addEventListener("click", () => { pulse = 1; void voice.toggle(LINES[here()] ?? LINES.arrive); });
 
 for (const [id, { url, size }] of Object.entries(JSON.parse($("release").textContent))) {
   if (!/^https:\/\//.test(url)) continue;
@@ -64,38 +53,33 @@ for (const [id, { url, size }] of Object.entries(JSON.parse($("release").textCon
 for (const node of $("ask").querySelectorAll("button")) node.addEventListener("click", () => {
   $("ask-words").textContent = node.dataset.answer === "yes" ? "You allowed it once, so she would open Boiler letter.txt now. Next time she asks again." : "You said no, so nothing was opened.";
 });
-const rooms = $("room-list"), step = way => rooms.scrollBy({ left: way * (rooms.firstElementChild.offsetWidth + 22), behavior: still.matches ? "auto" : "smooth" });
-$("rooms-back").addEventListener("click", () => step(-1)); $("rooms-next").addEventListener("click", () => step(1));
-rooms.addEventListener("keydown", e => { const way = { ArrowLeft: -1, ArrowRight: 1 }[e.key]; if (way) { e.preventDefault(); step(way); } });
 
-// --- Constellation -----------------------------------------------------------
-/** Which kind of world each orb is comes from the app; this is the light around it. */
-const AIRS = { world: "#62e5ff", memory: "#f18fb7", photos: "#8ab6ff", read: "#62e5ff", pc: "#67e6ae", jobs: "#b398ff", studio: "#e9b36b", voice: "#62e5ff", sky: "#b398ff", molecules: "#67e6ae", music: "#e9b36b", graphs: "#8ab6ff", chess: "#f2f7ff", privacy: "#62e5ff" };
-const worlds = createWorlds();
-let orbTurn = 0;
-const orbs = ORBS.map(([mark, name, words], i) => {
-  const hoop = i < 6 ? 0 : i < 11 ? 1 : 2, first = [0, 6, 11][hoop], seats = [6, 5, 3][hoop];
-  const node = make("button"), icon = make("img"); node.type = "button"; node.tabIndex = -1; node.setAttribute("aria-label", name); node.title = name; icon.src = `./assets/marks/${mark}.svg`; icon.alt = ""; node.append(icon, make("span", name));
-  const ball = make("canvas"); ball.width = ball.height = 160; if (worlds) { node.prepend(ball); node.classList.add("world"); }
-  const chip = make("button", name); chip.type = "button";
-  const orb = { id: mark, ...worldOf("app", mark, mark), color: AIRS[mark], page: ball.getContext("2d"), name, words, hoop, phase: (i - first) / seats * Math.PI * 2 + hoop * .8, node, chip };
-  for (const n of [node, chip]) n.addEventListener("click", () => chooseOrb(orb));
-  $("orbs").append(node); $("orb-list").append(chip);
-  return orb;
-});
-let picked = null;   // she lifts a hand to the orb you chose
-function chooseOrb(orb) {
-  const card = $("orb-card"); card.querySelector("h3").textContent = orb.name; card.querySelector("p").textContent = orb.words;
-  for (const o of orbs) for (const n of [o.node, o.chip]) n.setAttribute("aria-pressed", String(o === orb));
-  for (const o of orbs) o.lit = o === orb;
-  picked = { orb, until: performance.now() + 3500 };
+// --- What she can do: six groups, one picture at a time ----------------------
+const mark = id => { const icon = make("i", "", "mark-icon"); icon.style.setProperty("--icon", `url(${new URL(`./assets/marks/${id}.svg`, document.baseURI)})`); return icon; };
+let shownNow = "";
+function showAbility(one) {
+  const figure = $("ability"), image = figure.querySelector("img"), icon = mark(one.id); shownNow = one.id;
+  for (const b of $("ability-list").children) b.setAttribute("aria-pressed", String(b.dataset.id === one.id));
+  figure.querySelector(".mark-icon").replaceWith(icon); figure.querySelector("strong").textContent = `“${one.say}”`; figure.querySelector("p").textContent = one.words;
+  if (!one.shown) { figure.dataset.bare = "true"; return; }
+  // The old picture stays until the new one is ready, so nothing flashes.
+  const next = new Image(); next.src = `./assets/app/${one.shown}.webp`;
+  next.decode().then(() => { if (shownNow !== one.id) return; image.src = next.src; image.alt = `${one.name} in the app`; delete figure.dataset.bare; }, () => { if (shownNow === one.id) figure.dataset.bare = "true"; });
 }
-chooseOrb(orbs[0]);
+function showGroup(id, ability) {
+  const group = GROUPS.find(g => g.id === id);
+  for (const b of $("group-list").children) b.setAttribute("aria-pressed", String(b.dataset.id === id));
+  $("ability-list").replaceChildren(...group.all.map(one => { const b = make("button"); b.type = "button"; b.dataset.id = one.id; b.append(mark(one.id), make("span", one.name)); b.addEventListener("click", () => showAbility(one)); return b; }));
+  showAbility(group.all.find(one => one.id === ability) ?? group.all[0]);
+}
+for (const { id, name } of GROUPS) { const b = make("button", name); b.type = "button"; b.dataset.id = id; b.addEventListener("click", () => showGroup(id)); $("group-list").append(b); }
+showGroup("world");
+const home = createHome({ box: $("home"), under: document.querySelector(".under"), touch: $("touch"), open(group, ability) { showGroup(group, ability); $("explore").scrollIntoView({ behavior: still.matches ? "auto" : "smooth" }); } });
 
 // --- Earth -------------------------------------------------------------------
 const globe = { lat: 18, lon: 0, toLat: null, toLon: null, spin: 0, held: false }, card = $("world-card");
 let stops = [], stop = 0, countries = null, saved = null;
-{ const sun = sunOver(new Date()); globe.lon = sun.lon + 38; }
+{ const sun = sunOver(new Date()); globe.lon = sun.lon - 34; }
 const turnTo = (lat, lon) => { globe.toLat = clamp(lat, -60, 60); globe.toLon = lon; globe.spin = 0; };
 function showCard(title, words, note, link) {
   card.hidden = false; card.querySelector("h3").textContent = title; const [p, q] = card.querySelectorAll("p"); p.textContent = words; q.textContent = note;
@@ -194,10 +178,14 @@ $("chess-start").addEventListener("click", async () => {
 });
 
 // --- Where the page is -------------------------------------------------------
-let where = 0, width = 1, height = 1, globeSpot = { x: 0, y: 0, scale: 1 };
+let where = 0, width = 1, height = 1, unit = 16, globeSpot = { x: 0, y: 0, scale: 1 };
+const rest = { x: 0, y: 0, across: 100 }, seat = { x: 0, y: 0, across: 40 };   // the orb: on her home screen, and among the tabs
 function measure() {
-  width = innerWidth; height = innerHeight;
-  for (const s of scenes) { const a = s.hold.getBoundingClientRect(), b = s.stage.getBoundingClientRect(); s.box = { x: b.left - a.left, y: b.top - a.top, width: b.width, height: b.height }; }
+  width = innerWidth; height = innerHeight; unit = parseFloat(getComputedStyle(document.body).fontSize);
+  for (const s of scenes) { const a = s.hold.getBoundingClientRect(), b = s.stage.getBoundingClientRect(); s.box = { x: b.left, y: b.top - a.top, width: b.width, height: b.height }; }
+  const middle = $("home").getBoundingClientRect(), hold = scenes[0].hold.getBoundingClientRect(), at = home.arrange(), dock = document.querySelector(".seat").getBoundingClientRect();
+  Object.assign(rest, { x: middle.left + at.x, y: middle.top - hold.top + at.y, across: at.across });
+  Object.assign(seat, { x: dock.left + dock.width / 2, y: dock.top + dock.height / 2, across: dock.width * .86 });
 }
 function locate() {
   let sum = 0;
@@ -205,14 +193,19 @@ function locate() {
   where = sum;
 }
 addEventListener("scroll", locate, { passive: true });
-new ResizeObserver(() => { measure(); locate(); }).observe(root); addEventListener("resize", () => { measure(); locate(); });
+const again = () => { measure(); locate(); }, watch = new ResizeObserver(again);
+watch.observe(root); watch.observe(document.querySelector(".rail")); addEventListener("resize", again);   // the bar too: a phone settles its width late, and says nothing
+void document.fonts.ready.then(measure);   // the letters move the tabs a little
 
 async function begin() {
   measure(); locate();
   const count = small ? 26000 : 60000, space = await createSpace($("space"), { count, detail: small ? .7 : 1 });
-  if (!space) { root.classList.add("flat"); return; }
-  const her = herself(space.stars, STATUE), shapes = { drift: space.shape(drift(count)), her: space.shape(her) }, maps = {};
-  let started = performance.now(), last = started, seconds = 0, formed = still.matches ? 1 : 0, quality = 1, slow = 0, quick = 0, wasHere = "", loud = 0, lastScroll = scrollY, rush = 0;
+  const night = space && createNight($("night")), ball = $("orb"), orb = space && createOrb(ball.firstElementChild), strong = strongCard(orb?.card);
+  // The orb you can see into is for any computer with a real graphics chip, and the first thing to go when frames come late.
+  let fine = strong || !small && !/swiftshader|llvmpipe|software|basic render|intel|^$/i.test(orb?.card ?? "");
+  if (!space || !night || !orb) { root.classList.add("flat"); return; }
+  const her = herself(space.stars, STATUE), shapes = { drift: space.shape(drift(count)), halo: space.shape(halo(count)), her: space.shape(her) }, maps = {};
+  let started = performance.now(), last = started, seconds = 0, formed = still.matches ? 1 : 0, quality = 1, slow = 0, quick = 0, wasHere = "", loud = 0, heat = 0, talk = 0, turn_ = 0, painted = "";
   const arms = [0, 0], face = headPose({}), glance = { x: 0, y: 0, until: 0 };   // where she looks: at your pointer for a while, else about
   const swing = { x: 0, y: 0, toX: 0, toY: 0 };
   addEventListener("pointermove", e => { if (e.pointerType === "mouse") { swing.toX = e.clientX / width * 2 - 1; swing.toY = e.clientY / height * 2 - 1; glance.x = e.clientX; glance.y = e.clientY; glance.until = performance.now() + 5000; } }, { passive: true });
@@ -223,22 +216,26 @@ async function begin() {
     const hers = extra => {
       const zoom = extra.zoom ?? 1, place = statuePlace({ x: box.x, y: extra.top ?? 24, width: box.width, height: height - (extra.top ?? 24) - (extra.foot ?? 0), zoom });
       const p = statuePose({ seconds: t, turn: swing.x * .2, lift: swing.y * .05 });
-      return { shape: extra.shape ?? shapes.her, her: true, x: place.middle.x, y: place.middle.y, scale: place.tall, turn: turned(p.yaw, p.pitch), bob: p.bob, fade: place.fade, hoops: extra.hoops ?? 0, size: Math.max(1.9, place.tall / 400) };
+      return { shape: shapes.her, her: true, x: place.middle.x, y: place.middle.y, scale: place.tall, turn: turned(p.yaw, p.pitch), bob: p.bob, fade: place.fade, size: Math.max(1.9, place.tall / 400) };
     };
     const thing = (shape, scale, yaw, pitch, extra) => ({ shape: shape ?? shapes.drift, x, y, scale: shape ? scale : Math.max(width, height) * .5, turn: turned(yaw, pitch), size: 2.3, ...extra });
     const phone = narrow.matches;
     switch (id) {
-      case "arrive": return hers({ top: phone ? 62 : 62, foot: phone ? height - box.y - box.height - 40 : 0 });
-      case "constellation": { const spot = hers({ shape: shapes.hoops, zoom: phone ? .92 : .82, top: phone ? 66 : 74, foot: phone ? height - box.y - box.height : 0 }); spot.hoops = Math.min(box.width * (phone ? .47 : .5), spot.scale * .42) / spot.scale; return spot; }
+      case "arrive": {   // small, in her own column at the right, as in the app
+        if (!roomy.matches) return { shape: shapes.halo, x: rest.x, y: rest.y, scale: rest.across / 2, turn: turned(t * .05, .2), size: 1.5, shown: .8 };
+        const tall = Math.min(height * .62, box.width * 1.5), p = statuePose({ seconds: t, turn: -.10 + swing.x * .06, lift: 0 });
+        return { shape: shapes.her, her: true, x: box.x + box.width / 2, y: height - unit * 2.6 - tall * .485, scale: tall, turn: turned(p.yaw, p.pitch), bob: p.bob, fade: [1.2, 1.3], size: 1.25 };
+      }
+      case "meet": return hers({ top: phone ? 62 : 30, foot: phone ? height - box.y - box.height - 40 : 0 });
+      case "explore": return { ...thing(null, 0, 0, 0), shown: .2 };   // there are words here, so her stars only rest
       case "world": return thing(shapes.earth, least * (phone ? .47 : .46), 0, 0, { turn: globeTurn(), solid: 1, deep: 0, size: 1.9 });
       case "planets": { const scale = Math.min(box.width * .52, box.height * .78) * sky.zoom, turn = turned(sky.yaw, sky.pitch); return thing(shapes.orbits, scale, 0, 0, { turn, focus: sky.focus, deep: .12 / Math.max(1, sky.zoom), size: 1.9 }); }
       case "chess": return thing(board ? null : shapes.knight, least * .82, .5 * Math.sin(t * .35) - .35, .06, {});
-      case "rooms": { // lying on its side in the space above the pictures, turning about its length
-        const long = phone ? width * .62 : Math.min(width * .3, height * .56), tip = phone ? .1 : .16, lie = [Math.sin(tip), -Math.cos(tip), 0, Math.cos(tip), Math.sin(tip), 0, 0, 0, 1];
-        return { ...thing(shapes.helix, long, 0, 0, { size: 2.1 }), turn: join(lie, turned(t * .3, 0)), x: phone ? width * .5 : width * .72, y: phone ? 132 : height * .235 };
-      }
       case "aegis": return thing(shapes.shield, least * .92, .32 * Math.sin(t * .4), .1, { size: 2.4 });
-      default: return hers({ zoom: 1, top: phone ? 58 : 62, foot: phone ? height - box.y - box.height - 60 : 0 });
+      default: {   // the whole of her, standing before Olympus
+        if (phone) return hers({ top: 58, foot: height - box.y - box.height - 60 });
+        const tall = Math.min((height - unit * 4) * .98, box.width * 1.45), spot = hers({}); return { ...spot, x: box.x + box.width * .5, y: height - unit * 2.4 - tall * .485, scale: tall, fade: [1.2, 1.3], size: Math.max(1.5, tall / 420) };
+      }
     }
   }
   const project = (spot, point) => {
@@ -258,7 +255,7 @@ async function begin() {
     let from = Math.min(scenes.length - 1, Math.floor(where + 1e-4)), t = clamp(where - from); const next = Math.min(scenes.length - 1, from + 1);
     if (calm) t = Math.round(t);
     const id = scenes[Math.round(where)].id;
-    if (id !== wasHere) { wasHere = id; root.dataset.scene = id; voice.arrive(LINES[id]); }
+    if (id !== wasHere) { wasHere = id; root.dataset.scene = id; for (const link of links) { if (link.hash === `#${scenes[Math.round(where)].node.id}`) link.setAttribute("aria-current", "true"); else link.removeAttribute("aria-current"); } voice.arrive(LINES[id]); }
     const show_ = i => i === from ? 1 - t : i === next ? t : 0;
 
     // Earth turns slowly by itself until it is asked for something.
@@ -267,10 +264,22 @@ async function begin() {
     { const target = sky.bodies.find(b => b.id === sky.chosen), ease = calm ? 1 : 1 - Math.exp(-passed * 2.4); sky.zoom = Math.exp(mix(Math.log(sky.zoom), Math.log(sky.toZoom), ease)); sky.focus = sky.focus.map((n, k) => mix(n, target?.at[k] ?? 0, calm ? 1 : 1 - Math.exp(-passed * 4))); if (!target) sky.yaw += moved * .012; }
 
     const a = pose(from), b = next === from ? a : pose(next), sharpness = Math.min(small ? 1.75 : 1.6, devicePixelRatio || 1) * quality;
-    const pace = calm ? 0 : clamp((scrollY - lastScroll) / height / Math.max(.008, passed), -4, 4); lastScroll = scrollY; rush = mix(rush, pace, 1 - Math.exp(-passed * 7));
-    const k = soft(t), focus = { x: mix(a.x, b.x, k), y: mix(a.y, b.y, k) };
-    space.begin({ width, height, sharpness, seconds, rise: scrollY / height, speed: rush, center: focus, colors: mood(scenes[from].id, scenes[next].id, k), tint: TINT, sound: loud,
-      galaxy: (a.her ? (next === from ? 1 : 1 - k) : 0) + (next !== from && b.her ? k : 0), reach: Math.max(Math.min(width * .5, height * .85), 330) });
+    const k = soft(t);
+    // Olympus stands behind her home screen and behind the end. In between there are words, so the night holds still.
+    const hill = clamp(1 - where * 1.25) + show_(scenes.length - 1), focus = { x: mix(a.x, b.x, k), y: mix(a.y, b.y, k) }, ultra = strong && quality === 1;
+    const ride = soft(clamp(where * 1.15)), orbNow = { x: mix(rest.x, seat.x, ride), y: mix(rest.y, seat.y, ride), across: Math.exp(mix(Math.log(rest.across), Math.log(seat.across), ride)) };
+    talk = mix(talk, loud > .015 ? 1 : 0, 1 - Math.exp(-passed * 5)); pulse *= Math.exp(-passed / .32); heat += moved * mix(.02, .1, talk);
+    const level = talk * .22 + loud * 1.1 + pulse * .4, tint = TINT.map((n, i) => mix(n, AMBER[i], show_(at("aegis"))));
+    const scenery = `${width} ${height} ${from} ${t.toFixed(3)} ${quality}`;
+    if (scenery !== painted || !calm && hill > .02 && (ultra || turn_++ % 2 === 0)) {
+      const lamp = where < 1 ? { x: mix(rest.x, focus.x, ride), y: mix(rest.y, focus.y, ride), across: rest.across * (1 - ride) } : { ...focus, across: 0 };
+      if (night.draw({ width, height, seconds, level: where < 1 ? level : 0, tint, look: calm ? { x: 0, y: 0 } : swing, sharpness: ultra ? 1 : .72 * quality, shown: Math.min(1, hill), orb: lamp })) painted = scenery;
+    }
+    { // It opens on its goldest minutes, so its clock starts at 100.
+      const size = orbNow.across / ORB.share; ball.style.width = ball.style.height = `${size.toFixed(1)}px`; ball.style.transform = `translate3d(${(orbNow.x - size / 2).toFixed(2)}px,${(orbNow.y - size / 2).toFixed(2)}px,0)`;
+      orb.draw({ size, seconds: seconds + 100, level, color: TINT, sharpness: strong ? quality : quality * .8, deep: fine && size > 300, phone: small, heat: heat + 2, sound: loud, ward: 0, ripple: talk, swirl: 0, fault: 0 }); }
+    $("home").style.opacity = clamp(1 - where * 2.4).toFixed(2);
+    space.begin({ width, height, sharpness });
 
     // Globes come first, so her stars shine over them.
     const iw = at("world"), ip = at("planets"), seeWorld = show_(iw), seeSky = show_(ip), world = seeWorld || seeSky ? pose(iw) : null;
@@ -294,45 +303,29 @@ async function begin() {
       }
     }
 
-    let mood_ = loud > .02 ? "speaking" : "standby", sign = 0;
     { // Her eyes arrive first, then her head.
-      const seer = a.her ? a : b, hold = n => clamp(n, -1, 1), pointing = !calm && picked && now < picked.until && scenes[Math.round(where)].id === "constellation" && picked.orb.x !== undefined,
-        toward = pointing ? { x: hold((picked.orb.x - seer.x) / (width * .2)), y: hold((seer.y - seer.scale * .39 - picked.orb.y) / (height * .6)) } : !calm && now < glance.until && seer.her ? { x: hold((glance.x - seer.x) / (width * .4)), y: hold((seer.y - seer.scale * .39 - glance.y) / (height * .6)) } : null;
-      if (pointing) { mood_ = "tool"; sign = toward.x; }
+      const seer = a.her ? a : b, hold = n => clamp(n, -1, 1),
+        toward = !calm && where < .5 && talk > .3 ? { x: -.55, y: .1 } : !calm && now < glance.until && seer.her ? { x: hold((glance.x - seer.x) / (width * .4)), y: hold((seer.y - seer.scale * .39 - glance.y) / (height * .6)) } : null;
       const aim = headPose({ seconds, toward }), share = 1 - Math.exp(-passed / .33), quick_ = 1 - Math.exp(-passed / .09);
       for (const way of ["yaw", "pitch", "roll"]) face[way] += (aim[way] - face[way]) * share;
       for (const axis of ["x", "y"]) face.gaze[axis] += (aim.gaze[axis] - face.gaze[axis]) * quick_;
       face.lids = calm ? 0 : aim.lids;
-      const raised = gestureOf({ seconds, voice: loud, state: mood_, toward: sign }), slowly = 1 - Math.exp(-passed / .52);
+      const raised = gestureOf({ seconds, voice: loud, state: loud > .02 ? "speaking" : "standby", toward: 0 }), slowly = 1 - Math.exp(-passed / .52);
       arms.forEach((n, i) => { arms[i] = n + (raised[i] - n) * slowly; });
     }
     // Her body, waking once her stars are in place.
     const hers = [a, b].map((s, i) => ({ s, much: s.her ? (a.her && b.her ? 1 : i ? t : 1 - t) : 0 })).sort((p, q) => q.much - p.much)[0];
-    const stand = a.her && b.her && a !== b ? { ...a, x: mix(a.x, b.x, soft(t)), y: mix(a.y, b.y, soft(t)), scale: mix(a.scale, b.scale, soft(t)), fade: a.fade.map((n, i) => mix(n, b.fade[i], t)) } : hers.s;
+    const stand = a.her && b.her && a !== b ? { ...a, x: mix(a.x, b.x, k), y: mix(a.y, b.y, k), scale: Math.exp(mix(Math.log(a.scale), Math.log(b.scale), k)), fade: a.fade.map((n, i) => mix(n, b.fade[i], t)) } : hers.s;
     const wake = hers.much ? clamp((Math.min(formed, hers.much) - .5) / .5) : 0, energy = .06 + loud * .9;
     const heart = { x: stand.x, y: stand.y - stand.scale * (.5 - .385) }, fade = stand.her ? stand.fade : [1.2, 1.3];
     if (wake > 0) space.body({ middle: stand, tall: stand.scale, fade, turn: stand.turn, bob: stand.bob, wake, star: heart, energy, tint: TINT, seconds, face, arms, voice: loud });
     if (a.her && b.her) for (const s of [a, b]) Object.assign(s, { x: stand.x, y: stand.y, scale: stand.scale });
     const lit = formed < 1 ? { from: { ...pose(at("chess")), shape: shapes.drift, x: width / 2, y: height / 2, scale: Math.max(width, height) * .62, turn: turned(seconds * .06, .1), solid: 0, her: false }, to: t < .5 ? a : b, mixed: formed } : { from: a, to: b, mixed: a === b ? 0 : t };
-    if (wake > 0) space.core({ x: heart.x, y: heart.y, size: stand.scale * .135 * soft(wake), seconds, energy: loud * .8, sound: loud, tint: TINT });
     space.dust({ ...lit, seconds, energy, tint: TINT, fade, share: quality < .6 ? .55 : 1, size: mix(lit.from.size ?? 2.2, lit.to.size ?? 2.2, lit.mixed), power: mix(1.5, 1.05, seeWorld), face, arms, wake });
 
     if (quality > .55) space.finish(.9 + loud * .8);
 
-    // Words and buttons that ride on the drawing.
-    const ic = at("constellation"), seeOrbs = formed < 1 ? 0 : show_(ic); show($("orbs"), seeOrbs > .02);
-    if (seeOrbs > .02) {
-      orbTurn += moved * .06; const spot = from === ic ? a : b, open = soft(clamp(seeOrbs * 1.5 - .5));
-      for (const orb of orbs) {
-        const v = hoopSpot(HOOPS[orb.hoop], orb.phase + orbTurn * (1 + orb.hoop * .25)), p = project(spot, [v[0] * spot.hoops * open, .1 + v[1] * spot.hoops * open, v[2] * spot.hoops * open]), front = v[2] > 0;
-        orb.node.style.transform = `translate3d(${p.x.toFixed(1)}px,${p.y.toFixed(1)}px,0) scale(${(p.near ** 2.2 * .94).toFixed(3)})`; orb.node.style.opacity = (open * (front ? 1 : .55)).toFixed(2); orb.node.style.zIndex = front ? "2" : "-1"; orb.node.classList.toggle("near", front);
-        orb.x = p.x; orb.y = p.y; orb.front = front;
-      }
-      if (worlds && !worlds.lost) {
-        worlds.paint(orbs, { heart, seconds, slow: quality < .8 });
-        orbs.forEach((orb, i) => { orb.page.clearRect(0, 0, 160, 160); worlds.lay(orb.page, i, 80, 80, 160 / SPREAD, 1); });
-      }
-    }
+    // Buttons that ride on the drawing.
     for (const s of stops) { const v = project(world ?? globeSpot, spotOf(s.lat, s.lon)), on = seeWorld > .97 && v.z > .1; show(s.pin, on); if (on) s.pin.style.transform = `translate3d(${v.x.toFixed(1)}px,${v.y.toFixed(1)}px,0)`; }
     const named = [];
     for (const body of sky.bodies.slice().reverse()) {   // a name that would cover another stays off
@@ -344,16 +337,16 @@ async function begin() {
     if (board) $("board").style.opacity = soft(clamp(show_(at("chess")) * 1.4 - .4)).toFixed(2);
 
     // A slow machine gets fewer pixels, never a slideshow.
-    if (now - started > 3000 && !document.hidden) { passed > .03 ? (slow++, quick = 0) : (quick++, slow = Math.max(0, slow - .5)); if (slow > 24 && quality > .4) { quality *= .8; slow = 0; } }
-    if (!space.lost) requestAnimationFrame(draw); else root.classList.add("flat");
+    if (now - started > 3000 && !document.hidden) { passed > .03 ? (slow++, quick = 0) : (quick++, slow = Math.max(0, slow - .5)); if (slow > 24 && (fine || quality > .4)) { if (fine) fine = false; else quality *= .8; slow = 0; } }
+    if (!space.lost && !night.lost && !orb.lost) requestAnimationFrame(draw); else root.classList.add("flat");
   }
+  await Promise.all([night.ready, orb.ready]);
+  if (night.lost || orb.lost) { root.classList.add("flat"); return; }
   requestAnimationFrame(now => { started = last = now; root.classList.add("alive"); draw(now); });
 
   // The other shapes, one at a time so the opening stays smooth.
   const pause = () => new Promise(done => setTimeout(done, 60)), size = small ? "-small" : "";
-  shapes.hoops = space.shape(withHoops(her)); await pause();
   shapes.knight = space.shape(knight(count)); await pause();
-  shapes.helix = space.shape(helix(count)); await pause();
   shapes.shield = space.shape(shield(count)); await pause();
   await Promise.allSettled([
     (async () => {

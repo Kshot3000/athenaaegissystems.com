@@ -14,23 +14,33 @@ python3 -m http.server 8000   # then open http://localhost:8000
 
 ## How it works
 
-About 60,000 stars (26,000 on a phone) form Athena. As you scroll, the same
-stars become Earth, the planets' paths, a chess knight, a strand of DNA and her
-shield, then Athena again.
+The page opens on her home screen from the app: the orb, the stars that open
+what she can do, and Athena beside it over Olympus at night. As you scroll, the
+orb goes to its seat among the tabs, where it is the voice button, and about
+60,000 stars (26,000 on a phone) turn from Athena into Earth, the planets'
+paths, a chess knight and her shield, then into Athena again.
+
+The look is the app's (`docs/GUI_BASE_DESIGN.md` there): calm, one gold thing to
+press on a screen, stars instead of floating orbs, Athena at the right and never
+in the middle, no Greek-key rings, and nothing moving behind words.
 
 | File | What it does |
 | --- | --- |
 | `index.html`, `site.css` | The words and layout. Each `.stage` box says where a shape is drawn. |
 | `site/journey.mjs` | The scenes, scrolling and everything you can press |
-| `site/stars.mjs` | All WebGL 2 drawing except the chess board |
-| `site/sky.mjs` | The living galaxy behind every scene, each scene's colours, and the glow |
-| `site/shapes.mjs` | The shapes the stars take |
-| `site/statue.mjs`, `site/core.mjs`, `site/worlds.mjs` | Her body of light and her blue light face, her core and the little worlds, from the app |
+| `site/home.mjs`, `site/abilities.mjs` | Where the stars stand round the orb, and what she can do, by group |
+| `site/light-orb.mjs`, `site/night.mjs`, `site/kindle.mjs`, `site/card.mjs` | The orb and the living Olympus, from the app |
+| `site/stars.mjs` | Everything made of stars, her body and the globes, in WebGL 2 |
+| `site/shapes.mjs`, `site/glow.mjs` | The shapes the stars take, and the glow round bright things |
+| `site/statue.mjs` | Her body of light and her blue light face, from the app |
 | `site/earth-now.mjs` | Sun position, countries, and the live USGS and NASA feeds |
 | `site/voice.mjs` | Her recorded lines, off until asked for |
 | `site/board.mjs`, `site/chess-*.mjs`, `site/solar-source.mjs` | Chess and planet positions, from the app |
 
-Without WebGL 2 the page shows a picture of her and reads as an ordinary page.
+`assets/app` holds real captures of the app, 1440 by 860. To change one, replace
+the file; to add one, name it in `site/abilities.mjs`.
+
+Without WebGL 2 the page shows still pictures and reads as an ordinary page.
 With reduced motion turned on, nothing flies.
 
 ## Release a download

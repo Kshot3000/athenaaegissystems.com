@@ -40,10 +40,15 @@ const fits = async (page, name) => {
 
 const checks = {
   async desktop() {
-    const { context, page, wrong } = await visit({ viewport: { width: 1280, height: 760 } }); await ready(page);
+    const { context, page, wrong } = await visit({ viewport: { width: 1396, height: 889 } }); await ready(page);
     assert.equal(await page.evaluate(() => document.documentElement.className), "alive");
-    await go(page, "constellation"); await page.getByRole("group", { name: "What she can do" }).waitFor({ state: "attached" });
-    await page.locator("#orb-list").getByText("Night sky").click(); assert.match(await page.locator("#orb-card p").textContent(), /constellation/);
+    assert.equal(await page.evaluate(() => document.querySelectorAll(".star:not([hidden])").length), 18);
+    const over = await page.evaluate(() => { const at = [...document.querySelectorAll(".star:not([hidden]),.under,#touch")].map(n => [n.textContent, n.getBoundingClientRect()]), hits = []; at.forEach(([a, p], i) => at.slice(i + 1).forEach(([b, q]) => { if (p.left < q.right && q.left < p.right && p.top < q.bottom && q.top < p.bottom) hits.push(`${a} on ${b}`); })); return hits; });
+    assert.deepEqual(over, [], "nothing lies on anything");
+    await page.locator(".star", { hasText: "Night sky" }).click(); await page.waitForFunction(() => document.documentElement.dataset.scene === "explore", null, { polling: 100 });
+    assert.equal(await page.locator("#group-list [aria-pressed=true]").textContent(), "World"); assert.match(await page.locator("#ability p").textContent(), /constellation/);
+    for (const group of await page.locator("#group-list button").all()) { await group.click(); for (const one of await page.locator("#ability-list button").all()) { await one.click(); await page.waitForFunction(id => document.querySelector("#ability img").src.endsWith(`/${id}.webp`), await one.getAttribute("data-id"), { polling: 50 }); } }
+    assert.equal(await page.locator('header nav [aria-current]').textContent(), "Explore");
     await go(page, "world"); await page.click("#happening"); await page.locator("#world-card h3").getByText("Magnitude 6.1").waitFor();
     assert.equal(await page.locator("#world-card p").first().textContent(), "<b>test</b> sea", "feed text stays text");
     assert.equal(await page.locator("#world-card a").count(), 0, "only https links");
@@ -63,11 +68,13 @@ const checks = {
   },
   async phone() {
     const { context, page, wrong } = await visit({ viewport: { width: 360, height: 740 }, isMobile: true, hasTouch: true }, { feeds: "down" }); await ready(page);
-    for (const id of ["constellation", "world", "planets", "chess", "aegis", "download"]) {
+    for (const id of ["meet", "explore", "world", "planets", "chess", "aegis", "download"]) {
       await go(page, id); await fits(page, id);
       const cut = await page.evaluate(id => { const c = document.querySelector(`#${id} .copy`).getBoundingClientRect(); return Math.round(Math.max(c.bottom - innerHeight, 60 - c.top)); }, id);
       assert.ok(cut <= 0, `${id}: words are cut off by ${cut}px`);
     }
+    await go(page, "top"); const under = await page.evaluate(() => { const b = document.querySelector(".under").getBoundingClientRect(), o = document.getElementById("touch").getBoundingClientRect(); return [b.bottom - innerHeight, o.width, o.bottom - b.top]; });
+    assert.ok(under[0] <= 0 && under[1] > 180 && under[2] <= 0, `the orb and the words fit: ${under}`);
     await go(page, "world"); await page.click("#happening"); await page.locator("#world-note").getByText("saved on").waitFor();
     assert.deepEqual(wrong, []); await context.close();
   },

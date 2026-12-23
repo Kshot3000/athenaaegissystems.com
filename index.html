@@ -2,10 +2,10 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1, minimum-scale=1">
 <title>Athena</title>
 <meta name="description" content="Athena is a free, open-source AI who lives on your own device. She talks, sees, remembers and gets things done, on Windows and Android.">
-<meta name="theme-color" content="#04070d">
+<meta name="theme-color" content="#050b18">
 <link rel="canonical" href="https://athenaaegissystems.com/">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="Athena Aegis Systems">
@@ -14,53 +14,73 @@
 <meta property="og:description" content="Free and open source. Step into her world.">
 <meta property="og:image" content="https://athenaaegissystems.com/assets/share.jpg">
 <meta property="og:image:width" content="1200"><meta property="og:image:height" content="630">
-<meta property="og:image:alt" content="Athena, a goddess made of blue and gold light, with her owl on her shoulder">
+<meta property="og:image:alt" content="Athena’s home screen: a glowing orb of blue waves and gold sparkle, with Athena beside it">
 <meta name="twitter:card" content="summary_large_image">
 <link rel="icon" type="image/png" href="./assets/emblem.png">
 <link rel="preload" href="./assets/fonts/cinzel-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="./assets/fonts/dm-sans-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="./site.css">
 </head>
-<body>
+<body class="railed">
 <a class="skip" href="#main">Skip to content</a>
-<div id="nebula" aria-hidden="true"></div>
+<canvas id="night" aria-hidden="true"></canvas>
 <canvas id="space" aria-hidden="true"></canvas>
-<div id="orbs" role="group" aria-label="What she can do"></div>
+<div id="orb" aria-hidden="true"><canvas></canvas></div>
 
-<header>
+<header class="rail">
   <a class="name" href="#top">Athena</a>
+  <a class="get" href="#download">Get Athena</a>
   <nav aria-label="Main">
-    <a href="#world">Earth now</a>
-    <a href="#planets">Planets</a>
-    <a href="#chess">Chess</a>
-    <a href="#questions">Questions</a>
+    <a href="#top"><i class="mark-icon" style="--icon:url(./assets/marks/home.svg)" aria-hidden="true"></i><span>Home</span></a>
+    <a href="#meet"><i class="mark-icon" style="--icon:url(./assets/marks/profiles.svg)" aria-hidden="true"></i><span>Meet her</span></a>
+    <a href="#explore"><i class="mark-icon" style="--icon:url(./assets/marks/explore.svg)" aria-hidden="true"></i><span>Explore</span></a>
+    <a href="#world"><i class="mark-icon" style="--icon:url(./assets/marks/world.svg)" aria-hidden="true"></i><span>Earth now</span></a>
+    <a href="#planets"><i class="mark-icon" style="--icon:url(./assets/marks/solar.svg)" aria-hidden="true"></i><span>Planets</span></a>
+    <a href="#chess"><i class="mark-icon" style="--icon:url(./assets/marks/chess.svg)" aria-hidden="true"></i><span>Chess</span></a>
+    <a href="#aegis"><i class="mark-icon" style="--icon:url(./assets/marks/privacy.svg)" aria-hidden="true"></i><span>She asks first</span></a>
+    <a href="#questions"><i class="mark-icon" style="--icon:url(./assets/marks/memory.svg)" aria-hidden="true"></i><span>Questions</span></a>
   </nav>
-  <button id="voice" type="button" aria-pressed="false"><img src="./assets/marks/voice.svg" alt="" width="20" height="20"><span>Hear her</span></button>
-  <a class="gold" href="#download">Get Athena</a>
+  <button id="voice" type="button" aria-pressed="false"><i class="seat" style="--icon:url(./assets/marks/voice.svg)"></i><span>Hear her</span></button>
 </header>
 
 <main id="main">
 
 <section class="scene" id="top" data-scene="arrive">
   <div class="hold">
+    <div class="home" id="home">
+      <button id="touch" type="button" aria-label="Hear Athena speak"></button>
+      <div class="under">
+        <h1>Athena</h1>
+        <p class="lead">An AI who lives on your own device.</p>
+        <div class="acts"><a class="gold" href="#download">Get Athena</a><button class="line" id="hear" type="button">Hear her speak</button></div>
+      </div>
+    </div>
+    <div class="stage"></div>
+  </div>
+</section>
+
+<section class="scene" id="meet" data-scene="meet">
+  <div class="hold">
     <div class="copy">
-      <h1>Athena</h1>
-      <p class="lead">An AI who lives on your own device.</p>
-      <p>She talks, sees, remembers and gets things done. She is free, and her code is open.</p>
-      <div class="acts"><a class="gold" href="#download">Get Athena</a><button class="line" id="hear" type="button">Hear her speak</button></div>
-      <p class="hint">Scroll to enter her world</p>
+      <h2>She is made of starlight</h2>
+      <p class="lead">She listens, answers in her own voice, and remembers what you ask her to.</p>
+      <p>She thinks on your device, so your conversations stay with you. She is free, and her code is open.</p>
     </div>
     <div class="stage"><img class="still" loading="lazy" src="./assets/goddess/athena-light.webp" width="1216" height="1600" alt="Athena, a goddess made of blue and gold light, with her owl on her shoulder"></div>
   </div>
 </section>
 
-<section class="scene" id="constellation" data-scene="constellation">
+<section class="scene" id="explore" data-scene="explore">
   <div class="hold">
     <div class="copy">
-      <h2>Everything she can do circles her</h2>
-      <p>This is her home screen in the app. Each light is a part of her that you can open. Choose one.</p>
-      <div class="card" id="orb-card" aria-live="polite"><h3></h3><p></p></div>
-      <div class="chips" id="orb-list"></div>
+      <h2>Say it, and it opens</h2>
+      <div class="tabs" id="group-list" role="group" aria-label="What she can do"></div>
+      <div class="show">
+        <figure id="ability"><div class="frame"><img src="./assets/app/now.webp" width="1440" height="860" alt=""><i class="mark-icon" aria-hidden="true"></i></div>
+          <figcaption aria-live="polite"><strong></strong><p></p></figcaption></figure>
+        <div class="list" id="ability-list" role="group" aria-label="In this group"></div>
+      </div>
+      <p class="small">Pictures of the app as it is being built, with sample content.</p>
     </div>
     <div class="stage"></div>
   </div>
@@ -104,28 +124,6 @@
       </div>
     </div>
     <div class="stage"><canvas id="board" hidden aria-label="Chess board"></canvas></div>
-  </div>
-</section>
-
-<section class="scene" id="rooms" data-scene="rooms">
-  <div class="hold wide">
-    <div class="copy">
-      <h2>Say it, and the room opens</h2>
-      <p>These are pictures of the app as it is being built, with sample content.</p>
-      <div class="acts"><button class="line" id="rooms-back" type="button" aria-label="Previous picture">Back</button><button class="line" id="rooms-next" type="button" aria-label="Next picture">Next</button></div>
-    </div>
-    <div class="stage"></div>
-    <div class="rooms" id="room-list" tabindex="0" role="region" aria-label="Pictures of the app">
-      <figure><img src="./assets/rooms/night.webp" width="1440" height="860" alt="Night sky view with Orion drawn in gold and a panel telling its story"><figcaption>“Show me Orion”</figcaption></figure>
-      <figure><img loading="lazy" src="./assets/rooms/molecules.webp" width="1440" height="860" alt="Molecules view with a short piece of DNA in 3D"><figcaption>“Show me DNA”</figcaption></figure>
-      <figure><img loading="lazy" src="./assets/rooms/pc.webp" width="1440" height="900" alt="Athena waiting for approval before opening a letter she found on the PC"><figcaption>“Find the letter I wrote about the boiler”</figcaption></figure>
-      <figure><img loading="lazy" src="./assets/rooms/music.webp" width="1440" height="860" alt="Music view, a ring of gold and blue light moving with a song"><figcaption>“Play some music”</figcaption></figure>
-      <figure><img loading="lazy" src="./assets/rooms/jobs.webp" width="1440" height="900" alt="A finished research report about electric bikes with numbered sources"><figcaption>“Research e-bikes for steep hills and have it ready tonight”</figcaption></figure>
-      <figure><img loading="lazy" src="./assets/rooms/photos.webp" width="1440" height="900" alt="Athena reading the total from a photo of a receipt"><figcaption>“What is this?”</figcaption></figure>
-      <figure><img loading="lazy" src="./assets/rooms/graphs.webp" width="1440" height="860" alt="Graphs view with a blue 3D wave surface"><figcaption>“Plot sin x times cos y”</figcaption></figure>
-      <figure><img loading="lazy" src="./assets/rooms/studio.webp" width="1440" height="860" alt="Studio view with a finished slide titled The Birth of Black Holes"><figcaption>“Make slides about black holes”</figcaption></figure>
-      <figure><img loading="lazy" src="./assets/rooms/memory.webp" width="1440" height="900" alt="Athena answering a question from an earlier conversation"><figcaption>“When is my sister’s trip?”</figcaption></figure>
-    </div>
   </div>
 </section>
 
