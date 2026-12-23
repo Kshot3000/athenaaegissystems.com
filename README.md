@@ -41,6 +41,7 @@ in the middle, no Greek-key rings, and nothing moving behind words.
 | `site/voice.mjs` | Her recorded lines, off until asked for |
 | `whitepaper.html`, `paper.css`, `site/cover.mjs`, `site/paper.mjs`, `site/figures.mjs` | The white paper at `/whitepaper`: its look, its opening, and its moving figures |
 | `site/board.mjs`, `site/chess-*.mjs`, `site/solar-source.mjs` | Chess and planet positions, from the app |
+| `site/stage-kit.mjs`, `site/light.mjs`, `site/pace.mjs`, `site/planet-maps.mjs` | What the chess board is lit and carved with, the app's own files unchanged |
 
 `assets/app` holds real captures of the app, 1440 by 860. To change one, replace
 the file; to add one, name it in `site/abilities.mjs`.
