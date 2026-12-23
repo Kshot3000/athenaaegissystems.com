@@ -142,7 +142,8 @@ def page(markdown):
 <meta property="og:url" content="{SITE}/whitepaper">
 <meta property="og:image" content="{SITE}/assets/paper/share.jpg">
 <meta name="twitter:card" content="summary_large_image">
-<link rel="icon" type="image/png" href="./assets/emblem.png">
+<link rel="icon" type="image/png" sizes="32x32" href="./assets/icon-32.png">
+<link rel="icon" type="image/png" sizes="192x192" href="./assets/icon-192.png">
 <link rel="stylesheet" href="./site.css">
 <link rel="stylesheet" href="./paper.css">
 <script type="module" src="./site/paper.mjs"></script>
