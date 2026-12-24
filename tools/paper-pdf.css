@@ -19,9 +19,9 @@ html,body{background:none!important}body{font-size:10.6pt}body::before,body::aft
 .contents nav{display:grid!important;padding:0!important}.contents nav a{display:flex;gap:4mm;align-items:baseline;padding:2.4mm 0!important;border-top:1px solid var(--line);font-size:12pt;color:var(--ink)!important;text-decoration:none}.contents nav a::after{content:attr(data-page);margin-left:auto;color:var(--gold);font-weight:600}
 article{padding:0!important;font-size:10.6pt!important;line-height:1.62!important}
 article h2{font-size:21pt!important;margin:0 0 5mm!important;break-after:avoid}article h3{font-size:12.6pt!important;break-after:avoid}
-article .stars{margin:13mm 0 3mm -2mm!important;break-after:avoid;break-inside:avoid}
+article .stars{margin:11mm 0 3mm -2mm!important;break-after:avoid;break-inside:avoid}
 article>:first-child,article .stars.starts{margin-top:0!important}
-article p,article li{orphans:3;widows:3}figure,tr,article blockquote,article pre{break-inside:avoid}
+article p,article li{orphans:3;widows:3}article li{margin:.22em 0!important}figure,tr,article blockquote,article pre{break-inside:avoid}
 article figure{margin:6mm auto 7mm!important;width:132mm}#sources{break-before:page}article .sources{padding-left:2em}.wide{break-inside:avoid}article p:has(+figure,+.wide){break-after:avoid}article figure img{display:block!important}
 .wide{overflow:visible!important}article table{font-size:9.2pt!important}article :is(th,td){min-width:0!important;padding:.6em .85em!important}article pre{white-space:pre-wrap}
 .end{page:full;break-before:page;width:210mm;height:297mm;padding:0 30mm!important;align-content:center;background:url(../assets/paper/pdf-page.jpg) center/100% 100% no-repeat}.end img{width:86mm!important;margin:0!important}.end .lead{font-size:16pt!important}.end .acts{display:none}
