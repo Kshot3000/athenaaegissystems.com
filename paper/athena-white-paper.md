@@ -2,7 +2,7 @@
 
 How she thinks, remembers and acts without sending your life to someone else's server
 
-Version 1.8, December 2026
+Version 1.9, December 2026
 
 ## Abstract
 
@@ -49,12 +49,12 @@ Athena's home screen shows a glowing orb with stars around it, and each star ope
 
 | Group | Examples |
 | --- | --- |
-| Files | Answers questions about PDF and Word files and photos, finds a file from a description, tidies a folder and can undo it |
-| World | God's Eye, a live globe with news, weather, earthquakes and aircraft; Last 30 days; the night sky, the solar system, offline maps |
-| Create | Slides, documents and spreadsheets as real Office files, pictures, diagrams, graphs, small apps and scripts |
-| Learn | Lessons that come back for review on later days, offline Wikipedia, a translator for two people, the human body, molecules, physics |
-| Play | Chess on a 3D board, music, instruments |
-| My day | Calendar, email, reminders and routines, meeting notes, long research jobs, websites, the smart home |
+| Files | Answers questions about PDF and Word files and photos, joins and signs PDFs, finds a file from a description, tidies a folder and can undo it |
+| World | God's Eye, a live globe with news, weather, earthquakes and aircraft; Last 30 days; the night sky, the universe from the planets to other galaxies, markets, sports, offline maps |
+| Create | Slides, documents and spreadsheets as real Office files, pictures, diagrams, graphs, QR codes, small apps and scripts |
+| Learn | Lessons that come back for review on later days, 80,000 free books, laws of the United States with their sources, a page for children, offline Wikipedia, a dictionary, a translator for two people, the human body, molecules, physics |
+| Play | Chess on a 3D board, sudoku, music, instruments and a tuner |
+| My day | Calendar, email, reminders and routines, workouts, meeting notes, long research jobs, websites, the smart home |
 
 The app itself recognises most everyday requests by fixed rules and opens the right thing at once, without asking the model. This is quick, it cannot be argued with, and it works before a model is loaded. On one list of 265 everyday requests, the app handled 183 this way [5]. The model gets the rest.
 

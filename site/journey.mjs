@@ -61,9 +61,12 @@ for (const node of $("ask").querySelectorAll("button")) node.addEventListener("c
 // --- What she can do: six groups, one picture at a time ----------------------
 const mark = id => { const icon = make("i", "", "mark-icon"); icon.style.setProperty("--icon", `url(${new URL(`./assets/marks/${id}.svg`, document.baseURI)})`); return icon; };
 let shownNow = "";
+/** On a phone the names stand in a strip that scrolls sideways: the chosen one moves to its middle. */
+const toMiddle = strip => { const on = strip.querySelector('[aria-pressed="true"]'); if (on && strip.scrollWidth > strip.clientWidth) strip.scrollTo({ left: strip.scrollLeft + on.getBoundingClientRect().left - strip.getBoundingClientRect().left - (strip.clientWidth - on.offsetWidth) / 2, behavior: still.matches ? "auto" : "smooth" }); };
 function showAbility(one) {
   const figure = $("ability"), image = figure.querySelector("img"), icon = mark(one.id); shownNow = one.id;
   for (const b of $("ability-list").children) b.setAttribute("aria-pressed", String(b.dataset.id === one.id));
+  toMiddle($("ability-list"));
   figure.querySelector(".mark-icon").replaceWith(icon); figure.querySelector("strong").textContent = `“${one.say}”`; figure.querySelector("p").textContent = one.words;
   if (!one.shown) { figure.dataset.bare = "true"; return; }
   // The old picture stays until the new one is ready, so nothing flashes.
@@ -73,6 +76,7 @@ function showAbility(one) {
 function showGroup(id, ability) {
   const group = GROUPS.find(g => g.id === id);
   for (const b of $("group-list").children) b.setAttribute("aria-pressed", String(b.dataset.id === id));
+  toMiddle($("group-list"));
   $("ability-list").replaceChildren(...group.all.map(one => { const b = make("button"); b.type = "button"; b.dataset.id = one.id; b.append(mark(one.id), make("span", one.name)); b.addEventListener("click", () => showAbility(one)); return b; }));
   showAbility(group.all.find(one => one.id === ability) ?? group.all[0]);
 }
@@ -171,9 +175,11 @@ function choosePlanet(id) {
   sky.chosen = id; const made = $("planet-card"), body = sky.bodies.find(b => b.id === id);
   for (const b of $("planet-list").children) b.setAttribute("aria-pressed", String((b.dataset.id || null) === id));
   sky.toZoom = body ? .34 / body.size : 1;
-  const date = new Date();
-  made.querySelector("h3").textContent = body ? body.name : "The solar system"; made.querySelector("p").textContent = id ? sky.facts.tellOf(id, date) : sky.facts.overview(date).replace("Here is the solar system as it stands now. ", "");
-  made.querySelector(".small").textContent = id ? `Picture: ${sky.facts.bodyById(id).map}` : "Choose a planet to fly to it.";
+  // With no planet chosen, the way out to the rest of the universe stands there instead of a card.
+  const date = new Date(); made.hidden = !body; $("planet-near").hidden = !!body;
+  if (!body) { $("planet-near").textContent = sky.facts.overview(date).replace("Here is the solar system as it stands now. ", ""); return; }
+  made.querySelector("h3").textContent = body.name; made.querySelector("p").textContent = sky.facts.tellOf(id, date);
+  made.querySelector(".small").textContent = `Picture: ${sky.facts.bodyById(id).map}`;
 }
 async function openSky(space) {
   const facts = sky.facts = await import("./solar-source.mjs"), date = new Date(), reach = 14 * Math.sqrt(30.5);
