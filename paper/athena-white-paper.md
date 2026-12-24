@@ -2,13 +2,13 @@
 
 How she thinks, remembers and acts without sending your life to someone else's server
 
-Version 1.3, December 2026
+Version 1.4, December 2026
 
 ## Abstract
 
 Athena is a free, open-source AI assistant that runs on the computer of the person she works for. Her language model, her hearing, her voice and her memory are files on that computer, so a conversation with her does not have to leave the room. She goes online only for things that live there, such as news, weather and web searches. Each request her app sends to the internet passes through one place, which writes it down for the owner to read and can refuse it.
 
-This paper explains how she is built and why. It covers how she shows you the world, what happens between a question and an answer, how she remembers by meaning, why she asks before she acts, and how the project decides that something is true. Numbers are given only where someone measured them, with the machine they came from. Section 15 lists what is not proven yet, and it matters as much as the rest: Athena is still being finished and tested. A first test build for Windows has been public since 23 December 2026 [25].
+This paper explains how she is built and why. It covers how she shows you the world, what happens between a question and an answer, how she remembers by meaning, why she asks before she acts, and how the project decides that something is true. Numbers are given only where someone measured them, with the machine they came from. Section 15 lists what is not proven yet, and it matters as much as the rest: Athena is still being finished and tested. Early test builds for Windows [25] and Android [26] have been public since December 2026.
 
 ## 1. Why she exists
 
@@ -276,8 +276,8 @@ A token is a piece of a word. "The right place" means that a request went to the
 
 ## 15. What is not proven yet
 
-- **The first public build is an early test.** Version 0.1.0 for Windows came out on 23 December 2026 [25], and 0.1.1 for Android followed [26]. Until then the project had installed her on one Windows 11 PC. The installer has no publisher's certificate, so Windows warns about it and Smart App Control blocks it.
-- **Updates.** The app installs only versions signed with the project's own key. An update passed with a stand-in app, and none between two public versions has happened yet.
+- **The first public builds are early tests.** Version 0.1.0 for Windows [25] and 0.1.1 for Android [26] came out in December 2026. Until then the project had installed her on one Windows 11 PC and one phone. The Windows installer has no publisher's certificate, so Windows warns about it and Smart App Control blocks it.
+- **Updates.** Only versions signed with the project's own key can replace her. On Windows an update passed with a stand-in app. None between two public versions has happened yet.
 - **Other computers.** The Windows app has not been tried on Windows 10, on laptops, without a graphics card or with other makers' cards.
 - **Phones.** The app has been tried on one recent phone, a Galaxy Z Fold7. It has not been through the same testing as the PC.
 - **Real rooms.** Her hearing was measured with recordings. Distance, accents, children and a television in the background are untested.
