@@ -11,6 +11,12 @@ const SHOTS = {
     ["month-story", "Step inside a story", "Press a story and you fly into the tunnel to it. Every post about it stands beside it with its source, its date and its link."],
     ["month-tour", "Talk me through it", "She flies you to the strongest stories and tells you each one."],
   ],
+  universe: [
+    ["milky-way", "Show me the Milky Way", "Our galaxy from outside, with the Sun marked. Nobody has seen it from there, so it is drawn from what has been measured: its size, its bar and its arms."],
+    ["solar", "Take me to a black hole", "The one at the heart of the Milky Way, 26,700 light years from home. It is drawn from the way gravity bends light around it."],
+    ["orion-nebula", "Fly to the Orion Nebula", "A cloud where new stars are born. It is drawn, not a photo, but it stands in its real place, at its real size and distance."],
+    ["andromeda", "Fly to Andromeda", "The nearest large galaxy. The light you would see tonight left it 2.5 million years ago."],
+  ],
 };
 
 export function createShots() {
