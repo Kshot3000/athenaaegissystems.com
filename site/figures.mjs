@@ -476,7 +476,13 @@ void main() {
   vec3 ground = at(day, uv, dx, dy).rgb, lights = at(night, uv, dx, dy).rgb; vec2 air = at(sky, uv, dx, dy).rg;
   float up = dot(n, s), lit = smoothstep(-.12, .2, up), cloud = smoothstep(.12, .8, air.r);
   vec3 sunny = pow(ground, vec3(.88)) * (.42 + 1.2 * max(up, 0.)); sunny += vec3(1., .92, .78) * pow(max(dot(reflect(-s, n), vec3(0., 0., 1.)), 0.), 26.) * .4 * air.g * (1. - cloud);
-  sunny = mix(sunny, vec3(.96, .98, 1.) * (.34 + .8 * max(up, 0.)), cloud * .9);
+  // Clouds stand above the ground, as the app draws them: a look at the clouds a little toward the sun says which
+  // side of one is lit, and a look further on whether this ground lies in its shadow.
+  vec2 lean = vec2(cos(sun.y) * sin(sun.x - lon) / (max(cos(lat), .12) * 2. * PI), (cos(sun.y) * sin(lat) * cos(sun.x - lon) - sin(sun.y) * cos(lat)) / PI) / max(up, .3);
+  vec2 wx = vec2(max(abs(dx.x) + abs(dy.x), .002), 0.), wy = vec2(0., max(abs(dx.y) + abs(dy.y), .004));   // read softly, so the map's own points do not show
+  float body = clamp(.95 + .62 * (at(sky, uv, wx, wy).r - at(sky, uv + lean * .0045, wx, wy).r), .5, 1.08), shade = smoothstep(.2, .85, at(sky, uv + lean * .0085, wx, wy).r) * (1. - cloud) * .42;
+  sunny *= 1. - shade;
+  sunny = mix(sunny, vec3(.96, .98, 1.) * (.34 + .8 * max(up, 0.)) * body, cloud * .9);
   float town = smoothstep(.03, .26, lights.r - .6 * lights.b); vec3 dark = lights * 1.25 + vec3(1., .76, .42) * town * 1.7; dark = mix(dark, vec3(.03, .06, .12), cloud * .65);
   vec3 c = mix(dark, sunny, lit); float rim = pow(1. - n.z, 2.6); c += mix(vec3(.05, .12, .3), vec3(.3, .62, 1.), smoothstep(-.3, .5, up)) * rim * .95;
   float inside = 1. - smoothstep(1. - 1.5 / radius, 1., r), above = max(r, 1.) - 1., halo = exp(-above * 18.) * (.2 + .46 * smoothstep(-.6, .6, dot(normalize(vec3(p, .02)), s)));
@@ -566,10 +572,10 @@ function world(g) {
 
 // ---------------------------------------------------------------- 9. month
 // Real results for "the James Webb telescope" on 23 December 2026, asked, limited
-// to 40 from each place and ranked the way the app does it: 97 public posts, each as source, days ago and the
+// to 40 from each place and ranked the way the app does it: 94 public posts, each as source, days ago and the
 // attention it got from 0 to 100 (-1 where the source counts none).
 
-const POSTS = [[2,6,81],[2,5,36],[2,14,25],[5,12,27],[2,13,31],[0,11,-1],[0,12,-1],[0,14,-1],[1,2,33],[0,4,-1],[1,12,33],[1,6,19],[1,20,17],[1,14,26],[0,2,-1],[0,3,-1],[0,7,-1],[2,2,12],[0,2,-1],[0,14,-1],[2,2,8],[1,6,32],[1,22,35],[1,29,10],[1,7,33],[1,12,35],[1,15,25],[1,21,22],[1,26,21],[0,2,-1],[0,2,-1],[0,2,-1],[0,2,-1],[0,2,-1],[0,17,-1],[2,17,15],[4,6,-1],[0,5,-1],[0,5,-1],[0,5,-1],[0,5,-1],[1,8,29],[4,7,-1],[4,7,-1],[0,6,-1],[1,6,25],[1,8,20],[1,16,27],[4,11,-1],[1,3,16],[1,21,12],[1,8,22],[1,29,17],[2,19,15],[0,20,-1],[1,5,16],[1,9,21],[1,29,12],[0,13,-1],[0,13,-1],[0,14,-1],[0,14,-1],[0,15,-1],[1,17,23],[1,27,16],[1,18,22],[1,14,16],[1,10,10],[1,23,26],[1,12,10],[1,28,20],[1,21,25],[1,23,17],[0,21,-1],[2,18,18],[1,13,10],[1,6,-1],[1,16,-1],[3,8,-1],[0,26,-1],[1,23,20],[2,20,8],[2,20,8],[3,25,8],[2,25,8],[2,26,8],[2,26,8],[2,22,-1],[1,25,-1],[1,26,-1],[0,2,-1],[0,2,-1],[3,7,15],[0,14,-1],[0,14,-1],[0,15,-1],[0,26,-1]];
+const POSTS = [[2,6,81],[2,5,36],[2,14,25],[0,14,-1],[5,12,27],[2,13,31],[0,11,-1],[0,12,-1],[1,2,33],[0,4,-1],[1,12,33],[1,6,19],[1,20,17],[1,14,26],[0,2,-1],[0,3,-1],[0,7,-1],[2,2,8],[1,6,32],[1,22,35],[1,29,10],[1,7,33],[1,12,35],[1,15,25],[1,21,22],[1,26,21],[0,2,-1],[0,2,-1],[0,2,-1],[0,2,-1],[0,2,-1],[0,17,-1],[2,17,15],[4,6,-1],[0,2,-1],[0,21,-1],[1,26,-1],[0,5,-1],[0,5,-1],[0,5,-1],[0,5,-1],[1,8,29],[4,7,-1],[0,6,-1],[1,6,25],[1,8,20],[1,16,27],[1,3,16],[1,21,12],[1,8,22],[1,29,17],[2,2,12],[0,2,-1],[0,26,-1],[2,26,8],[1,5,16],[1,9,21],[1,29,12],[0,13,-1],[0,13,-1],[0,14,-1],[0,14,-1],[0,14,-1],[0,15,-1],[1,17,23],[1,27,16],[1,18,22],[1,14,16],[1,10,10],[1,23,26],[1,12,10],[1,28,20],[1,21,25],[1,23,17],[2,18,18],[4,11,-1],[1,13,10],[1,6,-1],[1,16,-1],[2,19,15],[0,20,-1],[1,23,20],[2,20,8],[1,25,-1],[4,7,-1],[0,2,-1],[2,20,8],[0,15,-1],[0,14,-1],[0,14,-1],[0,26,-1],[2,25,8],[2,26,8],[2,22,-1]];
 const PLACES = [["Google News", "#dce8f0"], ["Dailymotion", "#c5e86b"], ["Lemmy", "#7ff0b2"], ["GitHub", "#62e5ff"], ["Podcasts", "#ffb3c7"], ["Hacker News", "#ff9d5c"]];
 const STOPS = [
   [5.2, 2, 0, "A cosmic pair of eyes", "The telescope’s photo of the month", "Google News, 21 December"],
@@ -684,7 +690,7 @@ function month(g) {
   if (today >= 0) { const stop = STOPS[now][0], x = left + (29 - today) * each + (each - 5) / 2, high = Math.max(...perDay.slice(Math.max(0, today - 2), today + 3)); write(c, `${dayName(today, true)} · ${perDay[today]}`, clamp(x, left + 44, left + wide - 44), base - 6 - high * (tall ? 2.6 : 2.1) - 10, { size: 20, weight: 500, align: "center", color: "#ffe3a0", a: during(t, stop - .4, stop + HOLD - .8, .3) }); }
   const start = during(t, .4, 4.5, .5) + during(t, 16.4, 18.4, .5), caption = "Each orb is one post. The gold ring is today.";
   if (tall) { write(c, "James Webb telescope", 360, 672, { size: 34, font: SERIF, weight: 500, align: "center", a: start }); write(c, `${POSTS.length} public posts in 30 days`, 360, 716, { size: 26, align: "center", color: INK2, a: start }); write(c, caption, 360, 758, { size: 23, align: "center", color: INK3, a: start }); }
-  else { write(c, "James Webb telescope", 50, 84, { size: 34, font: SERIF, weight: 500, a: 1 }); write(c, `${POSTS.length} public posts in 30 days`, 50, 122, { size: 24, color: INK2 }); PLACES.forEach(([name, color], i) => { const y = 196 + i * 42; glow(c, 62, y - 8, 17, color, 1); write(c, name, 86, y, { size: 23, color: INK2 }); write(c, String(POSTS.filter(post => post[0] === i).length), 270, y, { size: 23, weight: 600, align: "right" }); }); write(c, caption, 50, 486, { size: 23, color: INK3, width: 240 }); }
+  else { write(c, "James Webb telescope", 50, 84, { size: 34, font: SERIF, weight: 500, a: 1 }); write(c, `${POSTS.length} public posts in 30 days`, 50, 122, { size: 24, color: INK2 }); PLACES.map(([name, color], i) => [name, color, POSTS.filter(post => post[0] === i).length]).filter(row => row[2]).forEach(([name, color, found], i) => { const y = 196 + i * 42; glow(c, 62, y - 8, 17, color, 1); write(c, name, 86, y, { size: 23, color: INK2 }); write(c, String(found), 270, y, { size: 23, weight: 600, align: "right" }); }); write(c, caption, 50, 486, { size: 23, color: INK3, width: 240 }); }
   STOPS.forEach(([from, , , head, detail, where]) => {
     const a = during(t, from, from + HOLD - .5, .4); if (a <= 0) return; const [x, y, w, h] = tall ? [40, 622, 640, 172] : [772, 430, 396, 226]; panel(c, x, y, w, h, { r: 24, a, fill: "rgba(10,23,48,.94)", line: "rgba(241,204,116,.6)" });
     const tallHead = write(c, head, x + 28, y + 52, { size: tall ? 29 : 28, weight: 600, width: w - 56, a, lead: 1.2 }); write(c, detail, x + 28, y + 56 + tallHead, { size: 23, color: INK2, width: w - 56, a, lead: 1.25 }); write(c, where, x + 28, y + h - 24, { size: tall ? 21 : 20, color: GOLD, a });

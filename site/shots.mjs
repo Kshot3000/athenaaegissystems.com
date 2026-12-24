@@ -7,7 +7,7 @@ const SHOTS = {
     ["god-night", "Night vision", "One press changes how the Earth looks. It is only a look and measures nothing."],
   ],
   month: [
-    ["pulse", "What are people saying about the James Webb telescope?", "97 public posts from the last 30 days, sorted into 58 stories. The whole month lies among the stars as a tunnel of light, and the gold ring is today."],
+    ["pulse", "What are people saying about the James Webb telescope?", "94 public posts from the last 30 days, sorted into 52 stories. The whole month lies among the stars as a tunnel of light, and the gold ring is today."],
     ["month-story", "Step inside a story", "Press a story and you fly into the tunnel to it. Every post about it stands beside it with its source, its date and its link."],
     ["month-tour", "Talk me through it", "She flies you to the strongest stories and tells you each one."],
   ],
