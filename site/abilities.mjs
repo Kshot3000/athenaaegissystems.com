@@ -5,8 +5,8 @@
 const can = (id, name, words, say, shown = "") => ({ id, name, words, say, shown });
 export const GROUPS = [
   { id: "files", name: "Files", all: [
-    can("pc", "Your PC", "She finds files, tidies folders and opens apps. She asks first, and a tidy can be undone.", "Find the letter I wrote about the boiler", "pc"),
-    can("photos", "Photos", "Show her a picture and ask about it. The photo stays on your device.", "What is this?", "photos"),
+    can("pc", "Your PC", "On a PC she finds files, tidies folders and opens apps. She asks first, and a tidy can be undone.", "Find the letter I wrote about the boiler", "pc"),
+    can("photos", "Photos", "On a PC, show her a picture and ask about it. The photo stays on your device.", "What is this?", "photos"),
     can("files", "Documents", "Give her a PDF or a Word file and ask your question. She shows you the page she read.", "Can I have a dog?", "files"),
   ] },
   { id: "world", name: "World", all: [
@@ -34,16 +34,17 @@ export const GROUPS = [
   ] },
   { id: "play", name: "Play", all: [
     can("chess", "Chess", "A marble and lapis board, and an opponent who talks about the game.", "Let’s play chess", "chess"),
-    can("music", "Music", "Your songs, drawn in light across the whole screen.", "Play some music", "music"),
+    can("music", "Music", "Your songs and her own pieces, drawn in light across the whole screen. Or rain and waves, until the time you choose.", "Play some music", "music"),
     can("water", "Living water", "Touch the water, slow down and breathe with her.", "Breathe with me", "water"),
     can("physics", "Physics playground", "Drop, push and swing things, and see why they move.", "Open the physics playground", "physics"),
   ] },
   { id: "day", name: "My day", all: [
     can("calendar", "Calendar", "See your week and plan it by asking.", "What’s on my calendar tomorrow?", "calendar"),
+    can("reminders", "Reminders", "Timers, alarms and reminders, set in your own words. A running timer stays in sight, and you can pause it.", "Set a pasta timer for 10 minutes", "reminders"),
     can("mail", "Email", "She reads and sums up your mail, and writes answers. You press send.", "Summarize my unread emails", "mail"),
     can("jobs", "Long jobs", "Give her something to research. She works through it and tells you when the report is ready.", "Research e-bikes for steep hills", "jobs"),
     can("meeting", "Meeting notes", "She listens, writes the notes and finds who promised what.", "Take notes of this meeting", "meeting"),
-    can("sites", "Websites", "She compares prices and fills in forms, and stops before anything is sent.", "Compare prices for a cast iron pan", "sites"),
+    can("sites", "Websites", "On a PC she compares prices and fills in forms, and stops before anything is sent.", "Compare prices for a cast iron pan", "sites"),
   ] },
 ];
 /** The big stars are the groups in this order; each has two small ones. */

@@ -86,7 +86,7 @@ createShots();
 // `out` is 1 while the whole month is seen from outside, and 0 inside it, at a story. A phone is always inside.
 const tunnel = { yaw: 0, pitch: 0, zoom: 1, focus: [0, 0, 0], chosen: -1, out: 0, pins: [], days: [], names: [], seats: new Map(), laid: "" }, told = $("month-card");
 const OUT = { yaw: .82, pitch: .48, deep: .32 };   // from where the whole month is seen
-$("month-key").append(...SOURCES.map(([name, color], i) => { const row = make("li", `${name} `), n = make("b", String(POSTS.filter(post => post[0] === i).length)); row.style.setProperty("--dot", color); row.append(n); return row; }));
+$("month-key").append(...SOURCES.flatMap(([name, color], i) => { const found = POSTS.filter(post => post[0] === i).length; if (!found) return []; const row = make("li", `${name} `); row.style.setProperty("--dot", color); row.append(make("b", String(found))); return row; }));
 function tellStory(index) {
   tunnel.chosen = index < 0 ? -1 : index % STORIES.length; const story = STORIES[tunnel.chosen]; told.hidden = !story; $("month-start").hidden = Boolean(story);
   tunnel.pins.forEach((pin, i) => pin.classList.toggle("lit", i === tunnel.chosen)); if (!story) { $("month-start").firstElementChild.focus({ preventScroll: true }); return; }
