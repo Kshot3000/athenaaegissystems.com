@@ -136,13 +136,14 @@ Athena is not a language model. She is what surrounds one, and the owner chooses
 
 | Model | Download | Meant for |
 | --- | --- | --- |
-| Qwen3.5 4B | 2.7 GB | Everyone. It is the default on a PC and on recent phones |
+| Qwen3.5 4B | 2.7 GB | Everyone. It is the default on a PC |
+| Qwen3.5 2B | 1.3 GB | Phones. It is the default there, because the 4B answers too slowly |
 | Qwen3.5 0.8B | 0.5 GB | Slower phones. It gets more facts wrong, and the app says so |
 | Muse Glimmer 1.5 30B | 15.7 GB | A PC whose graphics card has 24 GB of memory |
 | Qwen3.8 27B | 16.6 GB | An alternative for a strong graphics card |
 | Qwen4 35B-A3B | 35.2 GB | A PC with 64 GB of memory and a graphics card with 12 GB |
 
-All five are published by their makers under the Apache 2.0 licence. On first start she looks at the computer, suggests a model that fits, and downloads what is missing after one press of a button. The usual set, with her everyday model, voice, hearing, memory and eyes for photos, is about 4 GB. Every file has a fixed address and a fingerprint inside the app. A file whose fingerprint does not match is deleted and never used.
+All six are published by their makers under the Apache 2.0 licence. On first start she looks at the computer, suggests a model that fits, and downloads what is missing after one press of a button. The usual set, with her everyday model, voice, hearing, memory and eyes for photos, is about 4 GB. Every file has a fixed address and a fingerprint inside the app. A file whose fingerprint does not match is deleted and never used.
 
 Bigger is not always quicker, and quick matters. On a four-core processor without a graphics card, "What is the capital of Peru?" took 23.4 seconds to begin when the model was left to think silently first. It took 0.6 seconds once the app learned to recognise simple questions and skip that step [12]. The gain came from the code around the model, not from a smaller one. Two smaller models were tried for these quick answers and rejected, because they got plain facts wrong.
 
@@ -275,10 +276,10 @@ A token is a piece of a word. "The right place" means that a request went to the
 
 ## 15. What is not proven yet
 
-- **The first public build is an early test.** Version 0.1.0 for Windows came out on 23 December 2026 [25]. Until then the project had installed her on one Windows 11 PC. The installer has no publisher's certificate, so Windows warns about it and Smart App Control blocks it.
+- **The first public build is an early test.** Version 0.1.0 for Windows came out on 23 December 2026 [25], and 0.1.1 for Android followed [26]. Until then the project had installed her on one Windows 11 PC. The installer has no publisher's certificate, so Windows warns about it and Smart App Control blocks it.
 - **Updates.** The app installs only versions signed with the project's own key. An update passed with a stand-in app, and none between two public versions has happened yet.
 - **Other computers.** The Windows app has not been tried on Windows 10, on laptops, without a graphics card or with other makers' cards.
-- **Phones.** The language model has run well on one recent phone, in a test build. The current phone app has not been through the same testing as the PC.
+- **Phones.** The app has been tried on one recent phone, a Galaxy Z Fold7. It has not been through the same testing as the PC.
 - **Real rooms.** Her hearing was measured with recordings. Distance, accents, children and a television in the background are untested.
 - **Real accounts and homes.** Smart home control was checked with a real Home Assistant and its make-believe devices. Real locks and lamps have not been tried.
 - **Websites.** The rules for asking first are tested. How reliably she finishes a task on real shops is not.
@@ -310,7 +311,7 @@ You can help in several ways.
 - **Correct a translation.** Each language is one file of plain sentences.
 - **Try to break her.** An attack that gets through becomes a test that every later version has to pass.
 
-What comes next is the unglamorous part: learn from other people's PCs, finish the phone app, then publish a finished version. There is no date, because the list in section 15 decides.
+What comes next is the unglamorous part: learn from other people's PCs and phones, then publish a finished version. There is no date, because the list in section 15 decides.
 
 The code is at [github.com/Kshot3000/Athena-Open-Source-](https://github.com/Kshot3000/Athena-Open-Source-).
 
@@ -341,3 +342,4 @@ The code is at [github.com/Kshot3000/Athena-Open-Source-](https://github.com/Ksh
 23. Athena, [The test on a real PC and phone](https://github.com/Kshot3000/Athena-Open-Source-/blob/3227656/docs/PC_TEST.md).
 24. Athena, [Third-party notices](https://github.com/Kshot3000/Athena-Open-Source-/blob/3227656/THIRD_PARTY_NOTICES.md).
 25. Athena, [version 0.1.0 for Windows](https://github.com/Kshot3000/Athena-Open-Source-/releases/tag/v0.1.0), an early test build, with what to know before installing it.
+26. Athena, [version 0.1.1 for Android](https://github.com/Kshot3000/Athena-Open-Source-/releases/tag/v0.1.1), an early test build, with what to know before installing it.
