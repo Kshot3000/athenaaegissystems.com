@@ -2,7 +2,7 @@
 
 How she thinks, remembers and acts without sending your life to someone else's server
 
-Version 1.4, December 2026
+Version 1.5, December 2026
 
 ## Abstract
 
@@ -276,8 +276,8 @@ A token is a piece of a word. "The right place" means that a request went to the
 
 ## 15. What is not proven yet
 
-- **The first public builds are early tests.** Version 0.1.0 for Windows [25] and 0.1.1 for Android [26] came out in December 2026. Until then the project had installed her on one Windows 11 PC and one phone. The Windows installer has no publisher's certificate, so Windows warns about it and Smart App Control blocks it.
-- **Updates.** Only versions signed with the project's own key can replace her. On Windows an update passed with a stand-in app. None between two public versions has happened yet.
+- **The first public builds are early tests.** Version 0.1.0 for Windows [25] and 0.1.1 for Android [26] came out in December 2026, then 0.1.2 for both [27]. Until then the project had installed her on one Windows 11 PC and one phone. The Windows installer has no publisher's certificate, so Windows warns about it and Smart App Control blocks it.
+- **Updates.** Only versions signed with the project's own key can replace her. On one Windows PC the installer of 0.1.2 went over 0.1.0, and every chat and model stayed.
 - **Other computers.** The Windows app has not been tried on Windows 10, on laptops, without a graphics card or with other makers' cards.
 - **Phones.** The app has been tried on one recent phone, a Galaxy Z Fold7. It has not been through the same testing as the PC.
 - **Real rooms.** Her hearing was measured with recordings. Distance, accents, children and a television in the background are untested.
@@ -343,3 +343,4 @@ The code is at [github.com/Kshot3000/Athena-Open-Source-](https://github.com/Ksh
 24. Athena, [Third-party notices](https://github.com/Kshot3000/Athena-Open-Source-/blob/3227656/THIRD_PARTY_NOTICES.md).
 25. Athena, [version 0.1.0 for Windows](https://github.com/Kshot3000/Athena-Open-Source-/releases/tag/v0.1.0), an early test build, with what to know before installing it.
 26. Athena, [version 0.1.1 for Android](https://github.com/Kshot3000/Athena-Open-Source-/releases/tag/v0.1.1), an early test build, with what to know before installing it.
+27. Athena, [version 0.1.2 for Windows and Android](https://github.com/Kshot3000/Athena-Open-Source-/releases/tag/v0.1.2), an early test build, with what is new.
