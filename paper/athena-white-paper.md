@@ -2,7 +2,7 @@
 
 How she thinks, remembers and acts without sending your life to someone else's server
 
-Version 1.6, December 2026
+Version 1.7, December 2026
 
 ## Abstract
 
@@ -143,9 +143,9 @@ Athena is not a language model. She is what surrounds one, and the owner chooses
 | Qwen3.8 27B | 16.6 GB | An alternative for a strong graphics card |
 | Qwen4 35B-A3B | 35.2 GB | A PC with 64 GB of memory and a graphics card with 12 GB |
 
-All six are published by their makers under the Apache 2.0 licence. On first start she looks at the computer, suggests a model that fits, and downloads what is missing after one press of a button. The usual set, with her everyday model, voice, hearing, memory and eyes for photos, is about 4 GB. Every file has a fixed address and a fingerprint inside the app. A file whose fingerprint does not match is deleted and never used.
+Version 0.1.2 also offers Qwen3.5 9B, Gemma 4 12B and gpt-oss 20B. All nine are published under the Apache 2.0 licence. On first start she looks at the computer, suggests a model that fits, and downloads what is missing after one press of a button. With voice, hearing, memory and eyes for photos that is about 4 GB. Each of these files has a fixed address and a fingerprint inside the app, and one that does not match is deleted.
 
-Bigger is not always quicker, and quick matters. On a four-core processor without a graphics card, "What is the capital of Peru?" took 23.4 seconds to begin when the model was left to think silently first. It took 0.6 seconds once the app learned to recognise simple questions and skip that step [12]. The gain came from the code around the model, not from a smaller one. Two smaller models were tried for these quick answers and rejected, because they got plain facts wrong.
+Bigger is not always quicker, and quick matters. On a four-core processor without a graphics card, "What is the capital of Peru?" took 23.4 seconds to begin when the model was left to think silently first. It took 0.6 seconds once the app learned to recognise simple questions and skip that step [12]. The gain came from the code around the model, not from a smaller one. The 2B and the 0.8B were tried for these quick answers and rejected, because they got plain facts wrong. A phone uses the 2B all the same, because the 4B was too slow there.
 
 ## 8. Memory by meaning
 
@@ -277,12 +277,12 @@ A token is a piece of a word. "The right place" means that a request went to the
 ## 15. What is not proven yet
 
 - **The first public builds are early tests.** Version 0.1.0 for Windows [25] and 0.1.1 for Android [26] came out in December 2026, then 0.1.2 for both [27]. Until then the project had installed her on one Windows 11 PC and one phone. The Windows installer has no publisher's certificate, so Windows warns about it and Smart App Control blocks it.
-- **Updates.** Only versions signed with the project's own key can replace her. On one Windows PC the installer of 0.1.2 went over 0.1.0, and every chat and model stayed.
+- **Updates.** Only versions signed with the project's own key can replace her. Installed by hand on one PC, 0.1.2 kept every chat and model of 0.1.0. Updating by herself has only passed with a stand-in app.
 - **Other computers.** The Windows app has not been tried on Windows 10, on laptops, without a graphics card or with other makers' cards.
 - **Phones.** The app has been tried on one recent phone, a Galaxy Z Fold7. It has not been through the same testing as the PC.
 - **Real rooms.** Her hearing was measured with recordings. Distance, accents, children and a television in the background are untested.
 - **Real accounts and homes.** Smart home control was checked with a real Home Assistant and its make-believe devices. Real locks and lamps have not been tried.
-- **Websites.** The rules for asking first are tested. How reliably she finishes a task on real shops is not.
+- **Websites.** The rules for asking first are tested. How well she does in real shops is not.
 - **Live sources.** God's Eye and Last 30 days depend on public services. Any of them can change, slow down or turn a request away. A source that fails is named, and nothing is shown in its place.
 - **Facts.** A small model gets facts wrong. Sources, checks and plain warnings help, and they do not cure it.
 - **Languages.** The five translations were made by an AI, and no native speaker has read them.
