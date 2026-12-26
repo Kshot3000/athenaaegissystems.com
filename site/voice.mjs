@@ -1,4 +1,10 @@
 /** Her voice on the page: recorded lines (Kokoro, bf_isabella), and how loud they are right now. */
+/** Light meets a voice slowly and lets it go more slowly still, eased twice as in the app, or the orb would flicker with every syllable. Seconds. */
+export function settle(murmur, hum, loud, passed) {
+  const to = (from, goal) => from + (goal - from) * (1 - Math.exp(-passed / (goal > from ? .3 : .6)));
+  murmur = to(murmur, loud); return [murmur, to(hum, murmur)];
+}
+
 export function createVoice({ caption, changed }) {
   let sound = null, meter = null, heard = null, playing = null, on = false, turn = 0;
   const kept = new Map(), said = new Set();
