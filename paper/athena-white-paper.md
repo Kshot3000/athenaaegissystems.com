@@ -2,7 +2,7 @@
 
 How she thinks, remembers and acts without sending your life to someone else's server
 
-Version 2.0, December 2026
+Version 2.1, December 2026
 
 ## Abstract
 
@@ -45,15 +45,15 @@ Statements about how the code behaves describe the public repository at commit `
 
 ## 4. What she can do
 
-Athena's home screen shows a glowing orb with stars around it, and each star opens something she can do. Most of it also opens by asking in plain words. The table shows the main groups, as of version 0.1.3 [27].
+Athena's home screen shows a glowing orb with stars around it, and each star opens something she can do. Most of it also opens by asking in plain words. The table shows the main groups, as of version 0.1.4 [27].
 
 | Group | Examples |
 | --- | --- |
 | Files | Answers questions about PDF and Word files and photos, joins and signs PDFs, finds a file from a description, tidies a folder and can undo it |
 | World | God's Eye, a live globe with news, weather, earthquakes and aircraft; Last 30 days; the night sky, the universe from the planets to other galaxies, markets, sports, offline maps |
-| Create | Slides, documents and spreadsheets as real Office files, pictures, short silent videos, diagrams, graphs, QR codes, small apps and scripts |
+| Create | Slides, documents and spreadsheets as real Office files, pictures, short silent videos, diagrams, resumes, invoices, small apps and scripts |
 | Learn | Lessons that come back for review on later days, 80,000 free books, laws of the United States with their sources, a page for children, offline Wikipedia, a dictionary, a translator for two people, the human body, molecules, physics |
-| Play | Chess on a 3D board, sudoku, music, instruments and a tuner |
+| Play | Chess on a 3D board, crosswords, solitaire, jigsaws of your own photos, music and instruments |
 | My day | Calendar, email, reminders and routines, workouts, meeting notes, long research jobs, websites, the smart home |
 
 The app itself recognises most everyday requests by fixed rules and opens the right thing at once, without asking the model. This is quick, it cannot be argued with, and it works before a model is loaded. On one list of 265 everyday requests, the app handled 183 this way [5]. The model gets the rest.
@@ -278,10 +278,10 @@ A token is a piece of a word. "The right place" means that a request went to the
 
 ## 15. What is not proven yet
 
-- **The first public builds are early tests.** Version 0.1.0 for Windows [25] and 0.1.1 for Android [26] came out in December 2026, then 0.1.2 and 0.1.3 for both [27]. Until then the project had installed her on one Windows 11 PC and one phone. The Windows installer has no publisher's certificate, so Windows warns about it and Smart App Control blocks it.
+- **The first public builds are early tests.** Version 0.1.0 for Windows [25] and 0.1.1 for Android [26] came out in December 2026, then 0.1.2 to 0.1.4 for both [27]. Until then the project had installed her on one Windows 11 PC and one phone. The Windows installer has no publisher's certificate, so Windows warns about it and Smart App Control blocks it.
 - **Updates.** Only versions signed with the project's own key can replace her. Installed by hand on one PC, 0.1.2 kept every chat and model of 0.1.0. Updating by herself has only passed with a stand-in app.
 - **Other computers.** The Windows app has not been tried on Windows 10, on laptops, without a graphics card or with other makers' cards.
-- **Phones.** Earlier versions were tried on one recent phone, a Galaxy Z Fold7. Version 0.1.3 has not been tried on any phone.
+- **Phones.** Earlier versions were tried on one recent phone, a Galaxy Z Fold7. Version 0.1.4 has not been tried on any phone.
 - **Real rooms.** Her hearing was measured with recordings. Distance, accents, children and a television in the background are untested.
 - **Real accounts and homes.** Smart home control was checked with a real Home Assistant and its make-believe devices. Real locks and lamps have not been tried.
 - **Websites.** The rules for asking first are tested. How well she does in real shops is not.
@@ -345,5 +345,5 @@ The code is at [github.com/Kshot3000/Athena-Open-Source-](https://github.com/Ksh
 24. Athena, [Third-party notices](https://github.com/Kshot3000/Athena-Open-Source-/blob/3227656/THIRD_PARTY_NOTICES.md).
 25. Athena, [version 0.1.0 for Windows](https://github.com/Kshot3000/Athena-Open-Source-/releases/tag/v0.1.0), an early test build, with what to know before installing it.
 26. Athena, [version 0.1.1 for Android](https://github.com/Kshot3000/Athena-Open-Source-/releases/tag/v0.1.1), an early test build, with what to know before installing it.
-27. Athena, [version 0.1.3 for Windows and Android](https://github.com/Kshot3000/Athena-Open-Source-/releases/tag/v0.1.3), an early test build, with what is new.
+27. Athena, [version 0.1.4 for Windows and Android](https://github.com/Kshot3000/Athena-Open-Source-/releases/tag/v0.1.4), an early test build, with what is new.
 28. Athena, [Law](https://github.com/Kshot3000/Athena-Open-Source-/blob/f52cc9a2/docs/LAW.md), "How she is kept from making law up".
