@@ -10,7 +10,7 @@ import { strongCard } from "./card.mjs";
 import { STATUE, gestureOf, headPose, statuePose } from "./statue.mjs";
 import { drift, herself } from "./shapes.mjs";
 import { createSpace } from "./stars.mjs";
-import { createVoice } from "./voice.mjs";
+import { createVoice, settle } from "./voice.mjs";
 
 const $ = id => document.getElementById(id), root = document.documentElement;
 const TINT = [.384, .898, 1], GATHER = 4.2;
@@ -31,7 +31,7 @@ async function begin() {
   await Promise.all([night.ready, orb.ready]);
   if (night.lost || orb.lost) return;
   const strong = strongCard(orb.card), her = space.shape(herself(space.stars, STATUE)), cloud = space.shape(drift(count));
-  let started = 0, last = 0, seconds = 0, formed = 0, quality = 1, slow = 0, loud = 0, talk = 0, heat = 2, running = false, turn = 0, broken = false;
+  let started = 0, last = 0, seconds = 0, formed = 0, quality = 1, slow = 0, loud = 0, murmur = 0, hum = 0, talk = 0, heat = 2, running = false, turn = 0, broken = false;
   const arms = [0, 0], face = headPose({}), swing = { x: 0, y: 0, toX: 0, toY: 0 }, glance = { x: 0, y: 0, until: 0 };
   addEventListener("pointermove", e => { if (e.pointerType !== "mouse") return; swing.toX = e.clientX / innerWidth * 2 - 1; swing.toY = e.clientY / innerHeight * 2 - 1; Object.assign(glance, { x: e.clientX, y: e.clientY, until: performance.now() + 5000 }); }, { passive: true });
 
@@ -42,7 +42,7 @@ async function begin() {
     requestAnimationFrame(draw);
     const passed = Math.min(.05, (now - last) / 1000); last = now; seconds += passed; formed = clamp(formed + passed / GATHER);
     for (const [k, to] of [["x", "toX"], ["y", "toY"]]) swing[k] += (swing[to] - swing[k]) * (1 - Math.exp(-passed * 2.2));
-    const heard = voice.level(); loud += (heard - loud) * (1 - Math.exp(-passed / (heard > loud ? .035 : .12))); space.hear(loud, passed);
+    const heard = voice.level(); loud += (heard - loud) * (1 - Math.exp(-passed / (heard > loud ? .035 : .12))); [murmur, hum] = settle(murmur, hum, loud, passed); space.hear(loud, passed);
     talk += ((loud > .015 ? 1 : 0) - talk) * (1 - Math.exp(-passed * 5)); heat += passed * (.02 + .08 * talk);
 
     // She stands in her place on the page, and the orb rises behind her like a moon.
@@ -54,18 +54,18 @@ async function begin() {
     const fade = foot >= STATUE.feet + .1 ? [1.2, 1.3] : [foot - .24, foot - .02];
     const globe = { x: spot.x - tall * .02, y: top + tall * .225, across: Math.min(tall * .5, box.width * .9) };
 
-    const head = headPose({ seconds, toward: now < glance.until ? { x: clamp((glance.x - spot.x) / (width * .4), -1, 1), y: clamp((spot.y - tall * .39 - glance.y) / (height * .6), -1, 1) } : talk > .3 ? { x: 0, y: 0 } : null });
+    const head = headPose({ seconds, toward: now < glance.until ? { x: clamp((glance.x - spot.x) / (width * .4), -1, 1), y: clamp((spot.y - tall * .39 - glance.y) / (height * .6), -1, 1) } : talk > .3 ? { x: 0, y: 0 } : null, voice: hum });
     const share = 1 - Math.exp(-passed / .33), quick = 1 - Math.exp(-passed / .09), slowly = 1 - Math.exp(-passed / .52);
     for (const way of ["yaw", "pitch", "roll"]) face[way] += (head[way] - face[way]) * share;
     for (const axis of ["x", "y"]) face.gaze[axis] += (head.gaze[axis] - face.gaze[axis]) * quick;
     face.lids = head.lids;
     gestureOf({ seconds, voice: loud, state: loud > .02 ? "speaking" : "standby", toward: 0 }).forEach((n, i) => { arms[i] += (n - arms[i]) * slowly; });
 
-    const level = talk * .22 + loud * 1.1, energy = .06 + loud * .9, wake = clamp((formed - .5) / .5), sharpness = Math.min(small ? 1.75 : 1.6, devicePixelRatio || 1) * quality;
+    const level = talk * .06 + hum * .42, energy = .06 + loud * .9, wake = clamp((formed - .5) / .5), sharpness = Math.min(small ? 1.75 : 1.6, devicePixelRatio || 1) * quality;
     if (strong || turn++ % 2 === 0) night.draw({ width, height, seconds, level, tint: TINT, look: swing, sharpness: strong && quality === 1 ? 1 : .72 * quality, orb: globe });
     const size = globe.across / ORB.share; ball.style.width = ball.style.height = `${size.toFixed(1)}px`; ball.style.transform = `translate3d(${(globe.x - size / 2).toFixed(2)}px,${(globe.y - size / 2).toFixed(2)}px,0)`;
     // The owner chose the orb by a picture of this moment.
-    orb.draw({ size, seconds: seconds + 118, level, color: TINT, sharpness: strong ? quality : quality * .8, large: strong, phone: small, heat, sound: loud, ward: 0, ripple: talk, swirl: 0, fault: 0 });
+    orb.draw({ size, seconds: seconds + 118, level, color: TINT, sharpness: strong ? quality : quality * .8, large: strong, phone: small, heat, sound: hum * .7, stir: loud, ward: 0, ripple: talk, swirl: 0, fault: 0 });
 
     space.begin({ width, height, sharpness });
     const pose = { shape: her, her: true, x: spot.x, y: spot.y, scale: tall, turn: turned(p.yaw, p.pitch), bob: p.bob, size: Math.max(1.7, tall / 400) };

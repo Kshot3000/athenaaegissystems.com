@@ -18,7 +18,7 @@ import { MIDDLE, PLACES, POSTS, SOURCES, STORIES, dayName, orbSize, ringOf, seat
 import { createShots } from "./shots.mjs";
 import { createSpace, picture, pixels } from "./stars.mjs";
 import { ago, countryAt, dayAt, happening, readCountries, spotOf, starTime, sunOver } from "./earth-now.mjs";
-import { createVoice } from "./voice.mjs";
+import { createVoice, settle } from "./voice.mjs";
 
 const $ = id => document.getElementById(id), root = document.documentElement;
 const still = matchMedia("(prefers-reduced-motion: reduce)"), narrow = matchMedia("(max-width: 760px)"), roomy = matchMedia("(min-width: 1120px) and (min-height: 541px)");
@@ -249,7 +249,7 @@ async function begin() {
   const night = space && createNight($("night"), { lunar: roomy.matches }), ball = $("orb"), orb = space && createOrb(ball.firstElementChild), strong = strongCard(orb?.card);
   if (!space || !night || !orb) { root.classList.add("flat"); home.dawn.end(); return; }
   const her = herself(space.stars, STATUE), shapes = { drift: space.shape(drift(count)), halo: space.shape(halo(count)), her: space.shape(her) }, maps = {};
-  let started = performance.now(), last = started, seconds = 0, formed = still.matches ? 1 : 0, quality = 1, slow = 0, quick = 0, wasHere = "", loud = 0, heat = 0, talk = 0, turn_ = 0, painted = "";
+  let started = performance.now(), last = started, seconds = 0, formed = still.matches ? 1 : 0, quality = 1, slow = 0, quick = 0, wasHere = "", loud = 0, murmur = 0, hum = 0, heat = 0, talk = 0, turn_ = 0, painted = "";
   let hour = PLAIN, hourNow = PLAIN, hours = 0;   // the sky over Olympus, and the one outside that it moves towards
   const arms = [0, 0], face = headPose({}), glance = { x: 0, y: 0, until: 0 };   // where she looks: at your pointer for a while, else about
   const swing = { x: 0, y: 0, toX: 0, toY: 0 };
@@ -318,7 +318,7 @@ async function begin() {
     if (formed < 1) formed = Math.min(1, formed + Math.min(.05, passed) / GATHER * (where > .05 ? 5 : 1));
     for (const k of ["x", "y"]) swing[k] = mix(swing[k], calm ? 0 : swing[`to${k.toUpperCase()}`], 1 - Math.exp(-passed * 3));
     for (const s of scenes) for (const k in s.goal) s.box[k] = calm || Math.abs(s.box[k] - s.goal[k]) < .3 ? s.goal[k] : mix(s.box[k], s.goal[k], 1 - Math.exp(-passed * 4));
-    const heard = voice.level(); space.hear(heard, passed); loud = mix(loud, heard, 1 - Math.exp(-passed * 12));
+    const heard = voice.level(); space.hear(heard, passed); loud = mix(loud, heard, 1 - Math.exp(-passed * 12)); [murmur, hum] = settle(murmur, hum, loud, passed);
 
     let from = Math.min(scenes.length - 1, Math.floor(where + 1e-4)), t = clamp(where - from); const next = Math.min(scenes.length - 1, from + 1);
     if (calm) t = Math.round(t);
@@ -340,7 +340,7 @@ async function begin() {
     const hill = clamp(1 - where * 1.25) + show_(scenes.length - 1), focus = { x: mix(a.x, b.x, k), y: mix(a.y, b.y, k) }, ultra = strong && quality === 1;
     const ride = soft(clamp(where * 1.15)), orbNow = { x: mix(rest.x, seat.x, ride), y: mix(rest.y, seat.y, ride), across: Math.exp(mix(Math.log(rest.across), Math.log(seat.across), ride)) };
     talk = mix(talk, loud > .015 ? 1 : 0, 1 - Math.exp(-passed * 5)); pulse *= Math.exp(-passed / .32); heat += moved * mix(.02, .1, talk);
-    const level = talk * .22 + loud * 1.1 + pulse * .4, tint = TINT.map((n, i) => mix(n, AMBER[i], show_(at("aegis"))));
+    const level = talk * .06 + hum * .42 + pulse * .4, tint = TINT.map((n, i) => mix(n, AMBER[i], show_(at("aegis"))));
     const scenery = `${width} ${height} ${from} ${t.toFixed(3)} ${quality} ${hours}`;
     if (hour !== hourNow) hour = calm || Math.abs(hour.moon - hourNow.moon) + Math.abs(hour.stars - hourNow.stars) + Math.abs(hour.low[0] - hourNow.low[0]) < .002 ? hourNow : easeSky(hour, hourNow, 1 - Math.exp(-passed / 1.4));
     if (scenery !== painted || !calm && hill > .02 && (ultra || turn_++ % 2 === 0)) {
@@ -349,7 +349,7 @@ async function begin() {
     }
     { // It opens on its goldest minutes, so its clock starts at 100.
       const size = orbNow.across / ORB.share; ball.style.width = ball.style.height = `${size.toFixed(1)}px`; ball.style.transform = `translate3d(${(orbNow.x - size / 2).toFixed(2)}px,${(orbNow.y - size / 2).toFixed(2)}px,0)`;
-      orb.draw({ size, seconds: seconds + 100, level, color: TINT, sharpness: strong ? quality : quality * .8, large: strong, phone: small, heat: heat + 2, sound: loud, ward: 0, ripple: talk, swirl: 0, fault: 0 }); }
+      orb.draw({ size, seconds: seconds + 100, level, color: TINT, sharpness: strong ? quality : quality * .8, large: strong, phone: small, heat: heat + 2, sound: hum * .7, stir: loud, ward: 0, ripple: talk, swirl: 0, fault: 0 }); }
     $("home").style.opacity = clamp(1 - where * 2.4).toFixed(2);
     space.begin({ width, height, sharpness });
 
@@ -387,7 +387,7 @@ async function begin() {
     { // Her eyes arrive first, then her head.
       const seer = a.her ? a : b, hold = n => clamp(n, -1, 1),
         toward = !calm && where < .5 && talk > .3 ? { x: -.55, y: .1 } : !calm && now < glance.until && seer.her ? { x: hold((glance.x - seer.x) / (width * .4)), y: hold((seer.y - seer.scale * .39 - glance.y) / (height * .6)) } : null;
-      const aim = headPose({ seconds, toward }), share = 1 - Math.exp(-passed / .33), quick_ = 1 - Math.exp(-passed / .09);
+      const aim = headPose({ seconds, toward, voice: calm ? 0 : hum }), share = 1 - Math.exp(-passed / .33), quick_ = 1 - Math.exp(-passed / .09);
       for (const way of ["yaw", "pitch", "roll"]) face[way] += (aim[way] - face[way]) * share;
       for (const axis of ["x", "y"]) face.gaze[axis] += (aim.gaze[axis] - face.gaze[axis]) * quick_;
       face.lids = calm ? 0 : aim.lids;

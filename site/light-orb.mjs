@@ -5,7 +5,8 @@
 // 2026-12-23). A white-gold one and one in Athena's own colors were tried the same
 // night, and a more golden one with layers on strong graphics cards; "To be honest
 // I like the original orb the most", with a picture of this one. Don't change its
-// look without asking. It is drawn from the same state as the rest of her, so it rests,
+// look without asking. At rest it is exactly that one; the shapes for listening, thinking
+// and speaking came with ORB-STATES-1. It is drawn from the same state as the rest of her, so it rests,
 // gathers when she listens, churns when she thinks and moves with her voice.
 // One small canvas and no picture files, light enough for a phone.
 
@@ -18,7 +19,7 @@ const VERTEX = `#version 300 es
 in vec2 p;out vec2 q;void main(){q=p;gl_Position=vec4(p,0.,1.);}`;
 const fragment = inside => `#version 300 es
 precision highp float;
-in vec2 q;out vec4 paint;uniform sampler2D grain;uniform float time,energy,heat,sound,ward,ripple,swirl,fault;uniform vec3 tint;
+in vec2 q;out vec4 paint;uniform sampler2D grain;uniform float time,energy,heat,sound,stir,ward,ripple,swirl,fault;uniform vec3 tint;
 const float R=${ORB.share.toFixed(2)};
 const vec3 DEEP_=vec3(.006,.045,.20),BLUE=vec3(.05,.36,1.),SKY=vec3(.30,.78,1.),PALE=vec3(.90,.97,1.),GOLD=vec3(1.,.70,.25);
 float hash(vec2 p){p=fract(p*vec2(.1031,.1030));p+=dot(p,p.yx+33.33);return fract((p.x+p.y)*p.x);}
@@ -38,8 +39,17 @@ void main(){
   c*=.46+.62*smoothstep(0.,.72,z);
   float rim=pow(1.-z,2.6);c+=mix(SKY,tint,.30)*rim*(1.15+.6*energy);c+=PALE*pow(1.-z,8.)*.55;
   vec2 l=e-vec2(-.36,.52);l=mat2(.82,.57,-.57,.82)*l;c+=PALE*exp(-dot(l*vec2(3.2,7.5),l*vec2(3.2,7.5)))*.20;
-  // Her voice crosses it in rings from the middle.
-  c+=PALE*pow(.5+.5*sin(d*24.-sign(ripple)*time*7.),9.)*abs(ripple)*sound*.30*z;
+  // A quiet microphone still has a visible inward tide. Speech travels out
+  // from a warm source. The two shapes also read with the clock stopped.
+  float az=atan(e.y,e.x+1e-6);
+  float tide=.5+.5*cos(15.*d+time*3.6+.22*sin(az*3.));
+  c+=in_*SKY*(.36+sound*.38)*pow(tide,8.)*smoothstep(.12,.48,d)*z;
+  c+=in_*PALE*.38*exp(-abs(d-.69)*55.);
+  float wave=.5+.5*cos(19.*d-time*5.2);
+  c+=out_*(GOLD*.72*exp(-d*d*14.)+PALE*pow(wave,8.)*(.18+.42*sound))*z;
+  // Three amber threads curl into the current as she thinks.
+  float coil=.5+.5*cos(3.*az+13.*d-time*2.1);
+  c+=swirl*GOLD*pow(coil,12.)*smoothstep(.03,.19,d)*z*(.32+.52*d);
   c=mix(c,vec3(dot(c,vec3(.3,.5,.2)))*vec3(.55,.62,.75),fault*.75);
   // Light is squeezed at the top instead of cut off there, so a bright fold of
   // gold stays gold and keeps its shape.
@@ -63,8 +73,9 @@ void main(){
 const INSIDE = `
   // Seen through a ball, so it swells in the middle and closes at the edge.
   vec2 u=e*(.62+.38*(1.-z))/(.42+.58*z)*.62;
-  // Listening draws everything inward; her voice pushes it out in time.
-  u*=1.+in_*(.16+.22*sound)-out_*sound*.13*(1.-d);
+  // Listening draws everything inward; her voice pushes it out in time. Only this
+  // follows each sound (stir). Light takes the slow measure, or the orb flickers.
+  u*=1.+in_*(.16+.22*stir)-out_*stir*.13*(1.-d);
   float turn=t*.045+swirl*(1.-d)*1.1*sin(time*.6);u=mat2(cos(turn),sin(turn),-sin(turn),cos(turn))*u;
   // The waves: water folded over itself again and again, so nothing in it is ever sharp or still.
   vec2 s=u*2.5+vec2(1.7,-.6),m=u*2.1+vec2(-3.1,4.2);
@@ -137,7 +148,7 @@ export function createOrb(canvas) {
   gl.vertexAttribPointer(0, 2, gl.FLOAT, false, 0, 0);
   const learn = program => {
     const at = name => gl.getUniformLocation(program, name);
-    return { program, scalars: ["sound", "ward", "ripple", "swirl", "fault", "heat"].map(name => [name, at(name)]), time: at("time"), energy: at("energy"), tint: at("tint") };
+    return { program, scalars: ["sound", "stir", "ward", "ripple", "swirl", "fault", "heat"].map(name => [name, at(name)]), time: at("time"), energy: at("energy"), tint: at("tint") };
   };
   const ready = burning(gl, [program]).then(() => { tell = learn(program); }).catch(() => { lost = true; canvas.hidden = true; });
   return {
@@ -154,7 +165,7 @@ export function createOrb(canvas) {
       gl.useProgram(tell.program);
       gl.uniform1f(tell.time, seconds);
       gl.uniform1f(tell.energy, level);
-      for (const [name, slot] of tell.scalars) gl.uniform1f(slot, values[name]);
+      for (const [name, slot] of tell.scalars) gl.uniform1f(slot, values[name] ?? (name === "stir" ? values.sound : 0));
       gl.uniform3fv(tell.tint, color);
       gl.drawArrays(gl.TRIANGLES, 0, 3);
     },
