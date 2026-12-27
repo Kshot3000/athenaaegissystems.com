@@ -132,6 +132,7 @@ figure{margin:0}
 [data-bare] .frame img{visibility:hidden}[data-bare] .frame .mark-icon{display:block}
 figcaption{padding-top:calc(var(--u)*.9);min-height:calc(var(--u)*6.4)}figcaption strong{font-size:1.2rem;font-weight:600}figcaption p{color:var(--ink-2)}
 .list{display:grid;gap:4px;align-content:start}
+@media(min-width:1120px) and (max-height:760px){.list{gap:1px}#explore .small{margin-top:-14px}}
 .list button{justify-content:flex-start;gap:calc(var(--u)*.875);padding:0 calc(var(--u)*.875);border-color:transparent;background:none;border-radius:calc(var(--u)*.95);color:var(--ink-2)}
 .list button:hover{background:#ffffff0d;color:var(--ink)}.list button[aria-pressed=true]{background:var(--raised);color:#fff}.list [aria-pressed=true] .mark-icon{color:var(--gold)}
 
