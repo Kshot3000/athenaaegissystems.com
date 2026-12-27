@@ -2,7 +2,7 @@
 
 How she thinks, remembers and acts without sending your life to someone else's server
 
-Version 2.4, December 2026
+Version 2.5, December 2026
 
 ## Abstract
 
@@ -226,7 +226,7 @@ Some things deserve plain words.
 
 - **Web search is on from the start.** When a question needs fresh information, she may search with words from your question without asking first. You can change this to ask every time, or turn it off.
 - **The door covers Athena, not the whole computer.** Windows, Android and other programs make their own connections, and she cannot see or stop them. The same is true of a separate tool program that you choose to connect.
-- **Sharing notes between your own devices** stays on your own network, so it is not on the list.
+- **Sharing notes and files between your own devices** stays on your own network, so it is not on the list. Files that another device fetches with its browser are not encrypted.
 
 There are no accounts, no advertising and no usage reports sent to the project.
 
@@ -281,7 +281,7 @@ A token is a piece of a word. "The right place" means that a request went to the
 - **The first public builds are early tests.** Version 0.1.0 for Windows [25] and 0.1.1 for Android [26] came out in December 2026, then 0.1.2 to 0.1.6 for both [27]. Until then the project had installed her on one Windows 11 PC and one phone. The Windows installer has no publisher's certificate, so Windows warns about it and Smart App Control blocks it.
 - **Updates.** Only versions signed with the project's own key can replace her. Installed by hand on one PC, 0.1.2 kept every chat and model of 0.1.0. Updating by herself has only passed with a stand-in app.
 - **Other computers.** The Windows app has not been tried on Windows 10, on laptops, without a graphics card or with other makers' cards.
-- **Phones.** Earlier versions were tried on one recent phone, a Galaxy Z Fold7. Version 0.1.6 has not been tried on any phone.
+- **Phones.** Earlier versions were tried on one recent phone, a Galaxy Z Fold7. Version 0.1.6 has not been tried on any phone, and sending files on no real device.
 - **Real rooms.** Her hearing was measured with recordings. Distance, accents, children and a television in the background are untested.
 - **Real accounts and homes.** Smart home control was checked with a real Home Assistant and its make-believe devices. Real locks and lamps have not been tried.
 - **Websites.** The rules for asking first are tested. How well she does in real shops is not.
