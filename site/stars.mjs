@@ -3,6 +3,7 @@
  * the tens of thousands that become each shape, her body, and the globes.
  * Places and sizes are CSS pixels. This file knows nothing about the page.
  */
+import { expressionOf } from "./athena-head.mjs";
 import { AIR, BODY, BODY_VERTEX, ECHO, HEAD, STATUE, createEcho, drawRelief, gatherStars, groundOf, reliefMesh } from "./statue.mjs";
 import { BLUR, BRIGHT, GLOW, SCREEN_VERTEX } from "./glow.mjs";
 
@@ -351,14 +352,16 @@ export async function createSpace(canvas, { count, detail = 1 }) {
       pass(glow, null, null, kit => { bindMap(5, near.map); bindMap(6, wide.map); gl.uniform1i(kit.at("near1"), 5); gl.uniform1i(kit.at("wide"), 6); gl.uniform1f(kit.at("much"), much); });
       gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA);
     },
-    /** Her glass, marble and gold. `wake` spreads from her heart, 0 to 1. `dusk` is how dark the night is made right behind her. */
-    body({ middle, tall, fade, turn, bob, wake, star, energy, tint, seconds, face, arms, voice, dusk = .74 }) {
+    /** Her glass, marble and gold. `wake` spreads from her heart, 0 to 1. `dusk` is how dark the night is made right behind her,
+     *  `zoom` whether she is seen close up (1), with the gold ring behind her crown, `speech` how her lips move (advanceSpeech)
+     *  and `column` how wide her light may be, in her own heights, where words stand beside her. */
+    body({ middle, tall, fade, turn, bob, wake, star, energy, tint, seconds, face, arms, voice, speech, zoom = 0, column = COLUMN, dusk = .74 }) {
       { // The light she is projected in, with the plate under her. It is drawn in a column around her as wide as the app
         // gives her, because its dark veil and its light end at the sides of that column. Slow machines get it too: without the plate she would end in nothing.
-        const room = tall * COLUMN;
+        const room = tall * column;
         gl.viewport(Math.round((middle.x - room / 2) * ratio), 0, Math.round(room * ratio), canvas.height);
         gl.useProgram(air.program); gl.bindVertexArray(air.shape); gl.uniform4f(air.at("place"), 0, 1 - middle.y / height * 2, tall / room * 2, tall / height * 2); gl.uniform3fv(air.at("tint"), tint);
-        for (const [name, value] of Object.entries({ time: seconds, energy, fault: 0, wake: wake * wake, low: .5 - Math.min(1, groundOf(fade)), reach: Math.min(.318, COLUMN * .44), dusk })) gl.uniform1f(air.at(name), value);
+        for (const [name, value] of Object.entries({ time: seconds, energy, fault: 0, wake: wake * wake, low: .5 - Math.min(1, groundOf(fade)), reach: Math.min(.318, column * .44), swirl: 0, inward: 0, ward: 0, voice, closeup: zoom, dusk })) gl.uniform1f(air.at(name), value);
         gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4); gl.viewport(0, 0, canvas.width, canvas.height);
       }
       gl.useProgram(body.program); gl.bindVertexArray(body.shape); bindMap(0, skin); bindMap(1, surface); bindMap(8, finer); bindMap(2, sound);
@@ -368,11 +371,13 @@ export async function createSpace(canvas, { count, detail = 1 }) {
       gl.uniform3f(body.at("lens"), STATUE.eye, bob, 0); gl.uniform3fv(body.at("tint"), tint); gl.uniform2f(body.at("fade"), ...fade);
       gl.uniform3f(body.at("key"), -.24, .40, .885); gl.uniform3f(body.at("star"), (star.x - middle.x) / tall, (middle.y - star.y) / tall, .24);
       for (const [name, value] of Object.entries({ time: seconds, energy, swirl: 0, fault: 0, ward: 0, inward: 0, dots: ratio, wake, glow: .85 + 2.2 * energy, voice: Math.min(1, voice), lids: face.lids, lifted: Math.max(...arms) })) gl.uniform1f(body.at(name), value);
+      const mood = expressionOf({ seconds, voice: speech?.voice ?? 0, bright: speech?.bright, state: speech?.voice ? "speaking" : "standby", lids: face.lids });
+      gl.uniform4f(body.at("mood"), mood.smile, mood.lift, mood.frown, mood.care); gl.uniform3f(body.at("speech"), mood.open, mood.wide, mood.round);
       hold(body, { face, arms }, seconds); gl.uniform2f(body.at("gaze"), face.gaze.x, face.gaze.y);
       drawRelief(gl, mesh); gl.disable(gl.DEPTH_TEST);
     },
-    /** The stars, part of the way from one shape to another. `tall` is her height where one of the shapes is her. */
-    dust({ from, to, mixed, seconds, energy, tint, fade, share = 1, size, power = 1.5, face, arms, wake = 0, tall = 1000 }) {
+    /** The stars, part of the way from one shape to another. `tall` is her height where one of the shapes is her; close up fewer of them lie over her. */
+    dust({ from, to, mixed, seconds, energy, tint, fade, share = 1, size, power = 1.5, face, arms, wake = 0, zoom = 0, tall = 1000 }) {
       gl.useProgram(dust.program); gl.bindVertexArray(dust.shape); bindMap(2, sound);
       point(dust, "here", from.shape.at, 4); point(dust, "hueHere", from.shape.hue, 3); point(dust, "there", to.shape.at, 4); point(dust, "hueThere", to.shape.hue, 3); point(dust, "luck", luck, 4);
       gl.uniformMatrix3fv(dust.at("turn[0]"), false, [...from.turn, ...to.turn]);
@@ -380,7 +385,7 @@ export async function createSpace(canvas, { count, detail = 1 }) {
       gl.uniform4fv(dust.at("kind[0]"), [from, to].flatMap(s => [s.her ? 1 : 0, s.shown ?? 1, s.solid ?? 0, s.bob ?? 0]));
       gl.uniform3fv(dust.at("focus[0]"), [from, to].flatMap(s => s.focus ?? [0, 0, 0]));
       hold(dust, { face, arms }, seconds); gl.uniform3fv(dust.at("tint"), tint); gl.uniform2f(dust.at("screen"), width, height); gl.uniform2f(dust.at("fade"), ...fade); gl.uniform2f(dust.at("wall"), from.wall ?? -1e5, to.wall ?? -1e5);
-      for (const [name, value] of Object.entries({ mixed, time: seconds, size: size * ratio, energy, power, wake, kept: count * Math.max(.16, Math.min(1, (tall * ratio / 1000) ** 1.4) * .55) })) gl.uniform1f(dust.at(name), value);
+      for (const [name, value] of Object.entries({ mixed, time: seconds, size: size * ratio, energy, power: power - .5 * zoom, wake, kept: count * Math.max(.16, Math.min(1, (tall * ratio / 1000) ** 1.4) * (.55 - .19 * zoom)) })) gl.uniform1f(dust.at(name), value);
       gl.enable(gl.DEPTH_TEST); gl.depthMask(false); gl.drawArrays(gl.POINTS, 0, Math.round(count * share)); gl.depthMask(true); gl.disable(gl.DEPTH_TEST);
     },
     /**

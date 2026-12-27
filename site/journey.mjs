@@ -12,7 +12,8 @@ import { ORB, createOrb } from "./light-orb.mjs";
 import { createNight } from "./night.mjs";
 import { PLAIN, easeSky, moonSpot, readSky } from "./sky-hour.mjs";
 import { strongCard } from "./card.mjs";
-import { STATUE, gestureOf, headPose, statuePlace, statuePose } from "./statue.mjs";
+import { advanceSpeech } from "./athena-head.mjs";
+import { CLOSE, STATUE, gestureOf, groundOf, headPose, statuePlace, statuePose } from "./statue.mjs";
 import { drift, earth, halo, herself, knight, month, orbits, shield, tube } from "./shapes.mjs";
 import { MIDDLE, PLACES, POSTS, SOURCES, STORIES, dayName, orbSize, ringOf, seatNames } from "./month.mjs";
 import { createShots } from "./shots.mjs";
@@ -249,7 +250,7 @@ async function begin() {
   const night = space && createNight($("night"), { lunar: roomy.matches }), ball = $("orb"), orb = space && createOrb(ball.firstElementChild), strong = strongCard(orb?.card);
   if (!space || !night || !orb) { root.classList.add("flat"); home.dawn.end(); return; }
   const her = herself(space.stars, STATUE), shapes = { drift: space.shape(drift(count)), halo: space.shape(halo(count)), her: space.shape(her) }, maps = {};
-  let started = performance.now(), last = started, seconds = 0, formed = still.matches ? 1 : 0, quality = 1, slow = 0, quick = 0, wasHere = "", loud = 0, murmur = 0, hum = 0, heat = 0, talk = 0, turn_ = 0, painted = "";
+  let started = performance.now(), last = started, seconds = 0, formed = still.matches ? 1 : 0, quality = 1, slow = 0, quick = 0, wasHere = "", loud = 0, murmur = 0, hum = 0, speech = null, heat = 0, talk = 0, turn_ = 0, painted = "";
   let hour = PLAIN, hourNow = PLAIN, hours = 0;   // the sky over Olympus, and the one outside that it moves towards
   const arms = [0, 0], face = headPose({}), glance = { x: 0, y: 0, until: 0 };   // where she looks: at your pointer for a while, else about
   const swing = { x: 0, y: 0, toX: 0, toY: 0 };
@@ -263,15 +264,19 @@ async function begin() {
       const p = statuePose({ seconds: t, turn: swing.x * .2, lift: swing.y * .05 });
       return { shape: shapes.her, her: true, x: place.middle.x, y: place.middle.y, scale: place.tall, turn: turned(p.yaw, p.pitch), bob: p.bob, fade: place.fade, size: Math.max(1.7, place.tall / 400) };
     };
+    // Close up, as in the app: from her waist to the gold ring behind her crown, with her plate of light at `foot`.
+    const near = ({ foot, high, wide, turn, size, room = Infinity }) => {
+      const ground = groundOf(CLOSE), tall = Math.min(high / (ground + .06), box.width * wide), p = statuePose({ seconds: t, turn, lift: swing.y * .05 });
+      return { shape: shapes.her, her: true, x, y: foot + tall * (.5 - ground), scale: tall, turn: turned(p.yaw, p.pitch), bob: p.bob, fade: CLOSE, zoom: 1, column: Math.min(.8, room / tall), size: size ?? clamp(tall / 400, 1.7, 2.4) };
+    };
     const thing = (shape, scale, yaw, pitch, extra) => ({ shape: shape ?? shapes.drift, x, y, scale: shape ? scale : Math.max(width, height) * .5, turn: turned(yaw, pitch), size: 2.3, ...extra });
     const phone = narrow.matches;
     switch (id) {
       case "arrive": {   // small, in her own column at the right, as in the app
         if (!roomy.matches) return { shape: shapes.halo, x: rest.x, y: rest.y, scale: rest.across / 2, turn: turned(t * .05, .2), size: 1.5, shown: .8 };
-        const tall = Math.min(height * .62, box.width * 1.5), p = statuePose({ seconds: t, turn: -.10 + swing.x * .06, lift: 0 });
-        return { shape: shapes.her, her: true, x: box.x + box.width / 2, y: height - unit * 2.6 - tall * .485, scale: tall, turn: turned(p.yaw, p.pitch), bob: p.bob, fade: [1.2, 1.3], size: 1.25 };
+        return near({ foot: height - unit * 3.1, high: height * .66, wide: 3.2, turn: -.10 + swing.x * .06, size: 1.6, room: box.width * 1.2 });   // her light ends before the words beside her
       }
-      case "meet": return hers({ top: phone ? 62 : 30, foot: phone ? height - box.y - box.height - 40 : 0 });
+      case "meet": { const foot = phone ? box.y + box.height : height - unit * 1.5; return near({ foot, high: foot - (phone ? 74 : 40), wide: phone ? 2.75 : 3, turn: swing.x * .2 }); }
       case "explore": return { ...thing(null, 0, 0, 0), shown: .2 };   // there are words here, so her stars only rest
       case "month": {   // from outside it lies across its stage; inside, you look down it
         const o = tunnel.out, fit = monthFit(box), within = least * (phone ? .30 : .285) * tunnel.zoom;
@@ -295,8 +300,8 @@ async function begin() {
   };
   /** Tonight's Moon, in the free sky above her on her home screen. A narrow window has no room for it. */
   function placeMoon() {
-    const { box } = scenes[0], radius = unit * 1.7, tall = Math.min(height * .62, box.width * 1.5); if (!roomy.matches || !hour.face) return null;
-    const spot = moonSpot(hour, { left: box.x + unit, right: box.x + box.width - unit * 1.5, top: unit * 2.5, bottom: height - unit * 4.6 - tall * .97 }, radius);
+    const { box } = scenes[0], radius = unit * 1.7, her = Math.min(height * .66, box.width * 1.46); if (!roomy.matches || !hour.face) return null;
+    const spot = moonSpot(hour, { left: box.x + unit, right: box.x + box.width - unit * 1.5, top: unit * 2.5, bottom: height - unit * 4.6 - her }, radius);
     return { ...spot, radius, shown: clamp((Math.hypot(rest.x - spot.x, rest.y - spot.y) - rest.across / 2 - radius) / (unit * 4)) * clamp(1 - where * 1.6) };
   }
   /** Where the night sky of a scene may show: beside the words, or above them on a phone. */
@@ -318,7 +323,7 @@ async function begin() {
     if (formed < 1) formed = Math.min(1, formed + Math.min(.05, passed) / GATHER * (where > .05 ? 5 : 1));
     for (const k of ["x", "y"]) swing[k] = mix(swing[k], calm ? 0 : swing[`to${k.toUpperCase()}`], 1 - Math.exp(-passed * 3));
     for (const s of scenes) for (const k in s.goal) s.box[k] = calm || Math.abs(s.box[k] - s.goal[k]) < .3 ? s.goal[k] : mix(s.box[k], s.goal[k], 1 - Math.exp(-passed * 4));
-    const heard = voice.level(); space.hear(heard, passed); loud = mix(loud, heard, 1 - Math.exp(-passed * 12)); [murmur, hum] = settle(murmur, hum, loud, passed);
+    const heard = voice.level(); space.hear(heard, passed); loud = mix(loud, heard, 1 - Math.exp(-passed * 12)); [murmur, hum] = settle(murmur, hum, loud, passed); speech = advanceSpeech(speech, voice.mouth(), passed * 1000);
 
     let from = Math.min(scenes.length - 1, Math.floor(where + 1e-4)), t = clamp(where - from); const next = Math.min(scenes.length - 1, from + 1);
     if (calm) t = Math.round(t);
@@ -396,13 +401,13 @@ async function begin() {
     }
     // Her body, waking once her stars are in place.
     const hers = [a, b].map((s, i) => ({ s, much: s.her ? (a.her && b.her ? 1 : i ? t : 1 - t) : 0 })).sort((p, q) => q.much - p.much)[0];
-    const stand = a.her && b.her && a !== b ? { ...a, x: mix(a.x, b.x, k), y: mix(a.y, b.y, k), scale: Math.exp(mix(Math.log(a.scale), Math.log(b.scale), k)), fade: a.fade.map((n, i) => mix(n, b.fade[i], t)) } : hers.s;
+    const stand = a.her && b.her && a !== b ? { ...a, x: mix(a.x, b.x, k), y: mix(a.y, b.y, k), scale: Math.exp(mix(Math.log(a.scale), Math.log(b.scale), k)), fade: a.fade.map((n, i) => mix(n, b.fade[i], t)), column: mix(a.column, b.column, t) } : hers.s;
     const wake = hers.much ? clamp((Math.min(formed, hers.much) - .5) / .5) : 0, energy = .06 + loud * .9;
-    const heart = { x: stand.x, y: stand.y - stand.scale * (.5 - .385) }, fade = stand.her ? stand.fade : [1.2, 1.3];
-    if (wake > 0) space.body({ middle: stand, tall: stand.scale, fade, turn: stand.turn, bob: stand.bob, wake, star: heart, energy, tint: TINT, seconds, face, arms, voice: loud });
+    const heart = { x: stand.x, y: stand.y - stand.scale * (.5 - .385) }, fade = stand.her ? stand.fade : [1.2, 1.3], { zoom = 0, column } = stand;
+    if (wake > 0) space.body({ middle: stand, tall: stand.scale, fade, turn: stand.turn, bob: stand.bob, wake, star: heart, energy, tint: TINT, seconds, face, arms, voice: loud, speech, zoom, column });
     if (a.her && b.her) for (const s of [a, b]) Object.assign(s, { x: stand.x, y: stand.y, scale: stand.scale });
     const lit = formed < 1 ? { from: { ...pose(at("chess")), shape: shapes.drift, x: width / 2, y: height / 2, scale: Math.max(width, height) * .62, turn: turned(seconds * .06, .1), solid: 0, her: false }, to: t < .5 ? a : b, mixed: formed } : { from: a, to: b, mixed: a === b ? 0 : t };
-    space.dust({ ...lit, seconds, energy, tint: TINT, fade, tall: stand.her ? stand.scale : 1000, share: quality < .6 ? .55 : 1, size: mix(lit.from.size ?? 2.2, lit.to.size ?? 2.2, lit.mixed), power: mix(1.5, 1.05, seeWorld), face, arms, wake });
+    space.dust({ ...lit, seconds, energy, tint: TINT, fade, tall: stand.her ? stand.scale : 1000, share: quality < .6 ? .55 : 1, size: mix(lit.from.size ?? 2.2, lit.to.size ?? 2.2, lit.mixed), power: mix(1.5, 1.05, seeWorld), face, arms, wake, zoom });
 
     if (quality > .55) space.finish(.9 + loud * .8);
 

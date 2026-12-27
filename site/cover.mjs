@@ -7,6 +7,7 @@
 import { ORB, createOrb } from "./light-orb.mjs";
 import { createNight } from "./night.mjs";
 import { strongCard } from "./card.mjs";
+import { advanceSpeech } from "./athena-head.mjs";
 import { STATUE, gestureOf, headPose, statuePose } from "./statue.mjs";
 import { drift, herself } from "./shapes.mjs";
 import { createSpace } from "./stars.mjs";
@@ -31,7 +32,7 @@ async function begin() {
   await Promise.all([night.ready, orb.ready]);
   if (night.lost || orb.lost) return;
   const strong = strongCard(orb.card), her = space.shape(herself(space.stars, STATUE)), cloud = space.shape(drift(count));
-  let started = 0, last = 0, seconds = 0, formed = 0, quality = 1, slow = 0, loud = 0, murmur = 0, hum = 0, talk = 0, heat = 2, running = false, turn = 0, broken = false;
+  let started = 0, last = 0, seconds = 0, formed = 0, quality = 1, slow = 0, loud = 0, murmur = 0, hum = 0, speech = null, talk = 0, heat = 2, running = false, turn = 0, broken = false;
   const arms = [0, 0], face = headPose({}), swing = { x: 0, y: 0, toX: 0, toY: 0 }, glance = { x: 0, y: 0, until: 0 };
   addEventListener("pointermove", e => { if (e.pointerType !== "mouse") return; swing.toX = e.clientX / innerWidth * 2 - 1; swing.toY = e.clientY / innerHeight * 2 - 1; Object.assign(glance, { x: e.clientX, y: e.clientY, until: performance.now() + 5000 }); }, { passive: true });
 
@@ -42,7 +43,7 @@ async function begin() {
     requestAnimationFrame(draw);
     const passed = Math.min(.05, (now - last) / 1000); last = now; seconds += passed; formed = clamp(formed + passed / GATHER);
     for (const [k, to] of [["x", "toX"], ["y", "toY"]]) swing[k] += (swing[to] - swing[k]) * (1 - Math.exp(-passed * 2.2));
-    const heard = voice.level(); loud += (heard - loud) * (1 - Math.exp(-passed / (heard > loud ? .035 : .12))); [murmur, hum] = settle(murmur, hum, loud, passed); space.hear(loud, passed);
+    const heard = voice.level(); loud += (heard - loud) * (1 - Math.exp(-passed / (heard > loud ? .035 : .12))); [murmur, hum] = settle(murmur, hum, loud, passed); speech = advanceSpeech(speech, voice.mouth(), passed * 1000); space.hear(loud, passed);
     talk += ((loud > .015 ? 1 : 0) - talk) * (1 - Math.exp(-passed * 5)); heat += passed * (.02 + .08 * talk);
 
     // She stands in her place on the page, and the orb rises behind her like a moon.
@@ -69,7 +70,7 @@ async function begin() {
 
     space.begin({ width, height, sharpness });
     const pose = { shape: her, her: true, x: spot.x, y: spot.y, scale: tall, turn: turned(p.yaw, p.pitch), bob: p.bob, size: Math.max(1.7, tall / 400) };
-    if (wake > 0) space.body({ middle: pose, tall, fade, turn: pose.turn, bob: p.bob, wake, star: { x: spot.x, y: spot.y - tall * (.5 - .385) }, energy, tint: TINT, seconds, face, arms, voice: loud, dusk: .2 });   // the orb is right behind her here, and it must still shine
+    if (wake > 0) space.body({ middle: pose, tall, fade, turn: pose.turn, bob: p.bob, wake, star: { x: spot.x, y: spot.y - tall * (.5 - .385) }, energy, tint: TINT, seconds, face, arms, voice: loud, speech, dusk: .2 });   // the orb is right behind her here, and it must still shine
     const far = { shape: cloud, x: width / 2, y: height / 2, scale: Math.max(width, height) * .62, turn: turned(seconds * .06, .1), solid: 0, her: false };
     space.dust({ from: formed < 1 ? far : pose, to: pose, mixed: formed < 1 ? soft(formed) : 0, seconds, energy, tint: TINT, fade, tall, share: quality < .6 ? .55 : 1, size: pose.size, power: 1.5, face, arms, wake });
     if (quality > .55) space.finish(.9 + loud * .8);
