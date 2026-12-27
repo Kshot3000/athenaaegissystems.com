@@ -42,5 +42,13 @@ export function createVoice({ caption, changed }) {
       let sum = 0; for (const v of heard) sum += v * v;
       return Math.min(1, Math.sqrt(sum / heard.length) * 4.2);
     },
+    /** What her lips follow, measured as in the app (neural-voice.mjs and portrait-audio.mjs): how open, and how bright the sound is. */
+    mouth() {
+      if (!playing || !meter) return null;
+      meter.getFloatTimeDomainData(heard);
+      let sum = 0, change = 0; for (let i = 0; i < heard.length; i++) { sum += heard[i] ** 2; if (i) change += (heard[i] - heard[i - 1]) ** 2; }
+      const loud = Math.sqrt(sum / heard.length);
+      return { voice: loud <= .015 ? 0 : Math.min(1, ((loud - .015) / .17) ** .64), bright: sum ? Math.min(1, Math.sqrt(change / sum) * 2.4) : 0 };
+    },
   };
 }
