@@ -29,7 +29,7 @@ in the middle, no Greek-key rings, and nothing moving behind words.
 | `index.html`, `site.css` | The words and layout. Each `.stage` box says where a shape is drawn. |
 | `site/journey.mjs` | The scenes, scrolling and everything you can press |
 | `site/home.mjs`, `site/abilities.mjs` | Where the stars stand round the orb, and what she can do, by group |
-| `site/light-orb.mjs`, `site/night.mjs`, `site/kindle.mjs`, `site/card.mjs` | The orb and the living Olympus, from the app |
+| `site/light-orb.mjs`, `site/night.mjs`, `site/kindle.mjs`, `site/card.mjs` | The orb and the living Olympus, from the app. Its pictures in `assets/olympus` are layers of one 3D landscape; phones get the `-small` ones |
 | `site/stars.mjs` | Everything made of stars, her body and the globes, in WebGL 2 |
 | `site/shapes.mjs`, `site/glow.mjs` | The shapes the stars take, and the glow round bright things |
 | `site/statue.mjs` | Her body of deep blue with lines of light, her marble face, the gold ring behind her close up and the light she is projected in, from the app |

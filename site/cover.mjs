@@ -27,7 +27,7 @@ button.addEventListener("click", () => voice.toggle({ id: "paper", words: button
 
 async function begin() {
   const count = small ? 26000 : 60000, cover = $("top"), stand = $("stand"), ball = $("orb"), words = cover.querySelector(".title");
-  const space = await createSpace($("space"), { count, detail: small ? .7 : 1 }), night = space && createNight($("night")), orb = space && createOrb(ball.firstElementChild);
+  const space = await createSpace($("space"), { count, detail: small ? .7 : 1 }), night = space && createNight($("night"), { small }), orb = space && createOrb(ball.firstElementChild);
   if (!space || !night || !orb) return;
   await Promise.all([night.ready, orb.ready]);
   if (night.lost || orb.lost) return;
@@ -53,6 +53,8 @@ async function begin() {
     // On an upright screen the words rise over her place, and the plate of light she stands on stays above them.
     const ground = upright ? Math.min(box.bottom, words.getBoundingClientRect().top - tall * .04) : box.bottom, foot = (ground - top) / tall + STATUE.crown;
     const fade = foot >= STATUE.feet + .1 ? [1.2, 1.3] : [foot - .24, foot - .02];
+    // Olympus stands where there are no words: beside them, or on an upright screen above them.
+    const world = upright ? { high: width * .7, low: words.getBoundingClientRect().top + width * .1 } : { high: Math.max(height, width / 2), low: height, from: box.left };
     const globe = { x: spot.x - tall * .02, y: top + tall * .225, across: Math.min(tall * .5, box.width * .9) };
 
     const head = headPose({ seconds, toward: now < glance.until ? { x: clamp((glance.x - spot.x) / (width * .4), -1, 1), y: clamp((spot.y - tall * .39 - glance.y) / (height * .6), -1, 1) } : talk > .3 ? { x: 0, y: 0 } : null, voice: hum });
@@ -63,7 +65,7 @@ async function begin() {
     gestureOf({ seconds, voice: loud, state: loud > .02 ? "speaking" : "standby", toward: 0 }).forEach((n, i) => { arms[i] += (n - arms[i]) * slowly; });
 
     const level = talk * .06 + hum * .42, energy = .06 + loud * .9, wake = clamp((formed - .5) / .5), sharpness = Math.min(small ? 1.75 : 1.6, devicePixelRatio || 1) * quality;
-    if (strong || turn++ % 2 === 0) night.draw({ width, height, seconds, level, tint: TINT, look: swing, sharpness: strong && quality === 1 ? 1 : .72 * quality, orb: globe });
+    if (strong || turn++ % 2 === 0) night.draw({ width, height, seconds, level, tint: TINT, look: swing, sharpness: small ? 1.25 * quality : strong && quality === 1 ? 1 : .72 * quality, orb: globe, world });
     const size = globe.across / ORB.share; ball.style.width = ball.style.height = `${size.toFixed(1)}px`; ball.style.transform = `translate3d(${(globe.x - size / 2).toFixed(2)}px,${(globe.y - size / 2).toFixed(2)}px,0)`;
     // The owner chose the orb by a picture of this moment.
     orb.draw({ size, seconds: seconds + 118, level, color: TINT, sharpness: strong ? quality : quality * .8, large: strong, phone: small, heat, sound: hum * .7, stir: loud, ward: 0, ripple: talk, swirl: 0, fault: 0 });
