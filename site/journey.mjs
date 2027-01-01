@@ -9,7 +9,7 @@
 import { GROUPS } from "./abilities.mjs";
 import { createHome } from "./home.mjs";
 import { ORB, createOrb } from "./light-orb.mjs";
-import { createNight } from "./night.mjs";
+import { AWAKE, createNight, runOut } from "./night.mjs";
 import { PLAIN, easeSky, moonSpot, readSky } from "./sky-hour.mjs";
 import { strongCard } from "./card.mjs";
 import { advanceSpeech } from "./athena-head.mjs";
@@ -223,6 +223,7 @@ const MONTH_SKY = (() => {
 
 // --- Where the page is -------------------------------------------------------
 let where = 0, width = 1, height = 1, unit = 16, globeSpot = { x: 0, y: 0, scale: 1 };
+const olympus = {};   // how high Olympus is, and how far down its foot stands
 const rest = { x: 0, y: 0, across: 100 }, seat = { x: 0, y: 0, across: 40 };   // the orb: on her home screen, and among the tabs
 /** `glide`: a stage that only made room for a card moves its shape there gently. */
 function measure(glide = false) {
@@ -230,6 +231,10 @@ function measure(glide = false) {
   for (const s of scenes) { const a = s.hold.getBoundingClientRect(), b = s.stage.getBoundingClientRect(); s.goal = { x: b.left, y: b.top - a.top, width: b.width, height: b.height }; if (!glide || !s.box) s.box = { ...s.goal }; }
   const middle = $("home").getBoundingClientRect(), hold = scenes[0].hold.getBoundingClientRect(), at = home.arrange(), dock = document.querySelector(".seat").getBoundingClientRect();
   Object.assign(rest, { x: middle.left + at.x, y: middle.top - hold.top + at.y, across: at.across });
+  // On an upright screen all of Olympus stands under her words, and on the last one, which is full of them, above them.
+  const words = $("home").querySelector(".under").getBoundingClientRect().bottom - hold.top, end = scenes.at(-1).goal;
+  olympus.home = { high: height > width ? clamp((height - words - unit) / .64, height * .28, Math.min(height, width * 1.34)) : Math.max(height, width / 2), low: height };
+  olympus.end = narrow.matches ? { high: end.y + end.height, low: end.y + end.height + unit * 2, from: end.height < 90 ? width * 2 : undefined } : { ...olympus.home, from: end.x };
   Object.assign(seat, { x: dock.left + dock.width / 2, y: dock.top + dock.height / 2, across: dock.width * .86 });
 }
 function locate() {
@@ -247,10 +252,11 @@ async function begin() {
   measure(); locate();
   home.dawn.seen(where < .05 && !still.matches && !narrow.matches);
   const count = small ? 26000 : 60000, space = await createSpace($("space"), { count, detail: small ? .7 : 1 });
-  const night = space && createNight($("night"), { lunar: roomy.matches }), ball = $("orb"), orb = space && createOrb(ball.firstElementChild), strong = strongCard(orb?.card);
+  const night = space && createNight($("night"), { lunar: roomy.matches, small }), ball = $("orb"), orb = space && createOrb(ball.firstElementChild), strong = strongCard(orb?.card);
   if (!space || !night || !orb) { root.classList.add("flat"); home.dawn.end(); return; }
   const her = herself(space.stars, STATUE), shapes = { drift: space.shape(drift(count)), halo: space.shape(halo(count)), her: space.shape(her) }, maps = {};
   let started = performance.now(), last = started, seconds = 0, formed = still.matches ? 1 : 0, quality = 1, slow = 0, quick = 0, wasHere = "", loud = 0, murmur = 0, hum = 0, speech = null, heat = 0, talk = 0, turn_ = 0, painted = "";
+  let woken = where < .05 && !still.matches ? 0 : AWAKE;   // how far the light of the orb has run out over the world, which it wakes as the page opens
   let hour = PLAIN, hourNow = PLAIN, hours = 0;   // the sky over Olympus, and the one outside that it moves towards
   const arms = [0, 0], face = headPose({}), glance = { x: 0, y: 0, until: 0 };   // where she looks: at your pointer for a while, else about
   const swing = { x: 0, y: 0, toX: 0, toY: 0 };
@@ -346,11 +352,12 @@ async function begin() {
     const ride = soft(clamp(where * 1.15)), orbNow = { x: mix(rest.x, seat.x, ride), y: mix(rest.y, seat.y, ride), across: Math.exp(mix(Math.log(rest.across), Math.log(seat.across), ride)) };
     talk = mix(talk, loud > .015 ? 1 : 0, 1 - Math.exp(-passed * 5)); pulse *= Math.exp(-passed / .32); heat += moved * mix(.02, .1, talk);
     const level = talk * .06 + hum * .42 + pulse * .4, tint = TINT.map((n, i) => mix(n, AMBER[i], show_(at("aegis"))));
-    const scenery = `${width} ${height} ${from} ${t.toFixed(3)} ${quality} ${hours}`;
+    woken = calm ? AWAKE : runOut(woken, passed * (where < .05 ? 1 : 6));   // whoever scrolls on doesn't wait for it
+    const scenery = `${width} ${height} ${from} ${t.toFixed(3)} ${quality} ${hours} ${woken.toFixed(2)}`;
     if (hour !== hourNow) hour = calm || Math.abs(hour.moon - hourNow.moon) + Math.abs(hour.stars - hourNow.stars) + Math.abs(hour.low[0] - hourNow.low[0]) < .002 ? hourNow : easeSky(hour, hourNow, 1 - Math.exp(-passed / 1.4));
     if (scenery !== painted || !calm && hill > .02 && (ultra || turn_++ % 2 === 0)) {
       const lamp = where < 1 ? { x: mix(rest.x, focus.x, ride), y: mix(rest.y, focus.y, ride), across: rest.across * (1 - ride) } : { ...focus, across: 0 };
-      if (night.draw({ width, height, seconds, level: where < 1 ? level : 0, tint, look: calm ? { x: 0, y: 0 } : swing, sharpness: ultra ? 1 : .72 * quality, shown: Math.min(1, hill), orb: lamp, sky: hour === PLAIN ? PLAIN : easeSky(PLAIN, hour, Math.min(1, hill)), moon: placeMoon() })) painted = scenery;
+      if (night.draw({ width, height, seconds, level: where < 1 ? level : 0, tint, look: calm ? { x: 0, y: 0 } : swing, sharpness: small ? 1.25 * quality : ultra ? 1 : .72 * quality, shown: Math.min(1, hill), orb: lamp, sky: hour === PLAIN ? PLAIN : easeSky(PLAIN, hour, Math.min(1, hill)), moon: placeMoon(), moving: !calm && hill > .5, wake: woken, aside: roomy.matches || narrow.matches ? 0 : .2, world: where < 1 ? olympus.home : olympus.end })) painted = scenery;
     }
     { // It opens on its goldest minutes, so its clock starts at 100.
       const size = orbNow.across / ORB.share; ball.style.width = ball.style.height = `${size.toFixed(1)}px`; ball.style.transform = `translate3d(${(orbNow.x - size / 2).toFixed(2)}px,${(orbNow.y - size / 2).toFixed(2)}px,0)`;
