@@ -53,7 +53,14 @@ for (const id of ["voice", "hear", "touch"]) $(id).addEventListener("click", () 
 for (const [id, { url, size }] of Object.entries(JSON.parse($("release").textContent))) {
   if (!/^https:\/\//.test(url)) continue;
   const row = document.querySelector(`[data-package="${id}"]`), link = make("a", size ? `Download, ${size}` : "Download", "gold");
-  link.href = url; link.setAttribute("aria-label", `Download ${row.querySelector("h3").textContent}`); row.querySelector(".soon").replaceWith(link);
+  link.setAttribute("aria-label", `Download ${row.querySelector("h3").textContent}`); row.querySelector(".soon").replaceWith(link);
+  // Nobody downloads her before accepting the user agreement: until the box is ticked there is no address to follow.
+  const box = document.getElementById("agree"), first = document.getElementById("agree-first"), draw = () => {
+    if (box.checked) { link.href = url; link.removeAttribute("role"); link.removeAttribute("tabindex"); link.removeAttribute("aria-disabled"); first.textContent = ""; }
+    else { link.removeAttribute("href"); link.setAttribute("role", "link"); link.tabIndex = 0; link.setAttribute("aria-disabled", "true"); }
+  };
+  const ask = event => { if (box.checked || event.type === "keydown" && event.key !== "Enter") return; event.preventDefault(); first.textContent = "Tick the box first."; box.focus(); };
+  box.addEventListener("change", draw); link.addEventListener("click", ask); link.addEventListener("keydown", ask); draw();
 }
 for (const node of $("ask").querySelectorAll("button")) node.addEventListener("click", () => {
   $("ask-words").textContent = node.dataset.answer === "yes" ? "You allowed it once, so she would open Boiler letter.txt now. Next time she asks again." : "You said no, so nothing was opened.";

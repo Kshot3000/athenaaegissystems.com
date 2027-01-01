@@ -164,6 +164,8 @@ figcaption{padding-top:calc(var(--u)*.9);min-height:calc(var(--u)*6.4)}figcaptio
 #chess-form{display:grid;grid-template-columns:1fr auto;gap:8px}#chess-form label{grid-column:1/-1;font-size:.95rem;color:var(--ink-3)}
 input,select{padding:0 16px;width:100%}select{width:auto;padding:0 10px}.pick{display:flex;align-items:center;gap:8px;font-size:.95rem}
 
+.agree label{display:flex;gap:12px;align-items:center;min-height:44px;cursor:pointer}.agree input{flex:none;width:24px;height:24px;margin:0;accent-color:var(--gold)}.agree p{margin:0;color:var(--gold)}.agree p:empty{display:none}
+#packages [aria-disabled=true]{opacity:.55;cursor:pointer}
 #packages{list-style:none;margin:0;padding:0;display:grid;width:min(100%,32em);border-top:1px solid var(--line)}
 #packages li{display:grid;grid-template-columns:1fr auto;gap:2px 18px;align-items:center;padding:14px 0;border-bottom:1px solid var(--line)}
 #packages p{color:var(--ink-3);font-size:.98rem;grid-column:1}#packages li>:last-child{grid-column:2;grid-row:1/3}
@@ -198,7 +200,8 @@ footer .name{font-size:1.4rem}footer nav{display:flex;flex-wrap:wrap;gap:6px 26p
   #explore .hold{grid-template-rows:minmax(0,1fr)}#explore .copy{grid-row:1;align-self:center;gap:16px}#explore .copy::before{display:none}
   .show{grid-template-columns:minmax(0,1fr);gap:8px}.list{order:-1}.list button{padding:0 14px;gap:8px}.frame{aspect-ratio:1.25}.frame img{object-position:70% 0}figcaption{min-height:8.4em}
   header{gap:9px}#voice{padding:0 14px 0 7px;min-height:44px}
-  #packages li{padding:9px 0}#packages p{font-size:.92rem}
+  #packages li{padding:9px 0}#packages p{font-size:.88rem}
+  #download .copy{gap:10px}#download .agree{font-size:.92rem}#download .copy>.small{display:none}
   :is(#month,#world) .small,#planets .copy>p,#month .copy>p:not(.lead){font-size:.86rem}
   #month .lead,#world .lead{font-size:1.08rem}.key{gap:2px 14px;font-size:.84rem}.shots{gap:9px}
   #month .copy:has(.card:not([hidden])) :is(.shots,.key,.lead+p),.copy:has(.card:not([hidden])) .shots{display:none}.card .acts{gap:8px}.card .acts button{padding:0 1em}
