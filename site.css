@@ -164,6 +164,8 @@ figcaption{padding-top:calc(var(--u)*.9);min-height:calc(var(--u)*6.4)}figcaptio
 #chess-form{display:grid;grid-template-columns:1fr auto;gap:8px}#chess-form label{grid-column:1/-1;font-size:.95rem;color:var(--ink-3)}
 input,select{padding:0 16px;width:100%}select{width:auto;padding:0 10px}.pick{display:flex;align-items:center;gap:8px;font-size:.95rem}
 
+.agree label{display:flex;gap:12px;align-items:center;min-height:44px;cursor:pointer}.agree input{flex:none;width:24px;height:24px;margin:0;accent-color:var(--gold)}.agree p{margin:0;color:var(--gold)}.agree p:empty{display:none}
+#packages [aria-disabled=true]{opacity:.55;cursor:pointer}
 #packages{list-style:none;margin:0;padding:0;display:grid;width:min(100%,32em);border-top:1px solid var(--line)}
 #packages li{display:grid;grid-template-columns:1fr auto;gap:2px 18px;align-items:center;padding:14px 0;border-bottom:1px solid var(--line)}
 #packages p{color:var(--ink-3);font-size:.98rem;grid-column:1}#packages li>:last-child{grid-column:2;grid-row:1/3}

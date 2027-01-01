@@ -77,6 +77,10 @@ const checks = {
       const cut = await page.evaluate(id => { const c = document.querySelector(`#${id} .copy`).getBoundingClientRect(); return Math.round(Math.max(c.bottom - innerHeight, 60 - c.top)); }, id);
       assert.ok(cut <= 0, `${id}: words are cut off by ${cut}px`);
     }
+    // No download before the user agreement is accepted.
+    await go(page, "download"); const gets = page.locator("#packages a.gold"), address = () => gets.evaluateAll(all => all.map(one => one.getAttribute("href")));
+    assert.deepEqual(await address(), [null, null]); await gets.first().click({ force: true }); assert.match(await page.locator("#agree-first").textContent(), /Tick the box/); assert.ok(page.url().startsWith(home));
+    await page.check("#agree"); assert.ok((await address()).every(one => one?.startsWith("https://github.com/Kshot3000/Athena-Open-Source-/releases/download/"))); assert.equal(await page.locator("#agree-first").textContent(), "");
     await go(page, "top"); const under = await page.evaluate(() => { const b = document.querySelector(".under").getBoundingClientRect(), o = document.getElementById("touch").getBoundingClientRect(); return [b.bottom - innerHeight, o.width, o.bottom - b.top]; });
     assert.ok(under[0] <= 0 && under[1] > 180 && under[2] <= 0, `the orb and the words fit: ${under}`);
     await go(page, "world"); await page.click("#happening"); await page.locator("#world-note").getByText("saved on").waitFor();
