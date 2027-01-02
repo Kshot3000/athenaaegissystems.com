@@ -198,7 +198,7 @@ footer .name{font-size:1.4rem}footer nav{display:flex;flex-wrap:wrap;gap:6px 26p
   .card{padding:13px 15px;gap:4px;width:100%}
   :is(.chips,.tabs,.list){display:flex;flex-wrap:nowrap;overflow-x:auto;margin-inline:-20px;padding:2px 20px;width:calc(100% + 40px);scrollbar-width:none}:is(.chips,.tabs,.list) button{flex:none}
   #explore .hold{grid-template-rows:minmax(0,1fr)}#explore .copy{grid-row:1;align-self:center;gap:16px}#explore .copy::before{display:none}
-  .show{grid-template-columns:minmax(0,1fr);gap:8px}.list{order:-1}.list button{padding:0 14px;gap:8px}.frame{aspect-ratio:1.25}.frame img{object-position:70% 0}figcaption{min-height:8.4em}
+  .show{grid-template-columns:minmax(0,1fr);gap:8px}.list{order:-1}.list button{padding:0 14px;gap:8px}.frame{aspect-ratio:1.386}.frame img{object-position:100% 0}figcaption{min-height:8.4em}
   header{gap:9px}#voice{padding:0 14px 0 7px;min-height:44px}
   #packages li{padding:9px 0}#packages p{font-size:.88rem}
   #download .copy{gap:10px}#download .agree{font-size:.92rem}#download .copy>.small{display:none}
