@@ -268,6 +268,17 @@ async function begin() {
   const arms = [0, 0], face = headPose({}), glance = { x: 0, y: 0, until: 0 };   // where she looks: at your pointer for a while, else about
   const swing = { x: 0, y: 0, toX: 0, toY: 0 };
   addEventListener("pointermove", e => { if (e.pointerType === "mouse") { swing.toX = e.clientX / width * 2 - 1; swing.toY = e.clientY / height * 2 - 1; glance.x = e.clientX; glance.y = e.clientY; glance.until = performance.now() + 5000; } }, { passive: true });
+  // The orb feels a hand: its water leans toward a mouse or finger on it, and a press sends a wave out from there.
+  const hand = [0, 0, 0], poke = [0, 0, -1]; let near = null, ball_ = null;
+  const feel = (e, press) => {
+    near = null; if (!ball_ || where > .4 || still.matches) return;
+    const x = (e.clientX - ball_.x) / ball_.across * 2, y = (ball_.y - e.clientY) / ball_.across * 2, off = Math.hypot(x, y); if (off > 1.5) return;
+    near = [x, y, Math.min(1, (1.5 - off) * 2)]; if (hand[2] < .02) { hand[0] = x; hand[1] = y; }   // it comes in where the hand is, not from where it left
+    if (press && off < 1.05) poke.splice(0, 3, x, y, 0);
+  };
+  addEventListener("pointermove", e => feel(e), { passive: true }); addEventListener("pointerdown", e => feel(e, true), { passive: true });
+  for (const end of ["pointerup", "pointercancel"]) addEventListener(end, e => { if (e.pointerType !== "mouse") near = null; }, { passive: true });
+  document.addEventListener("pointerleave", () => { near = null; });
 
   /** Where a scene's shape is right now. */
   function pose(index) {
@@ -360,6 +371,8 @@ async function begin() {
     talk = mix(talk, loud > .015 ? 1 : 0, 1 - Math.exp(-passed * 5)); pulse *= Math.exp(-passed / .32); heat += moved * mix(.02, .1, talk);
     const level = talk * .06 + hum * .42 + pulse * .4, tint = TINT.map((n, i) => mix(n, AMBER[i], show_(at("aegis"))));
     woken = calm ? AWAKE : runOut(woken, passed * (where < .05 ? 1 : 6));   // whoever scrolls on doesn't wait for it
+    ball_ = orbNow; if (where > .4) near = null;
+    hand.forEach((n, i) => { hand[i] = mix(n, near?.[i] ?? (i < 2 ? n : 0), 1 - Math.exp(-passed / (i < 2 ? .13 : near ? .26 : .62))); }); if (poke[2] >= 0) poke[2] = poke[2] > 2.6 ? -1 : poke[2] + passed;
     const scenery = `${width} ${height} ${from} ${t.toFixed(3)} ${quality} ${hours} ${woken.toFixed(2)}`;
     if (hour !== hourNow) hour = calm || Math.abs(hour.moon - hourNow.moon) + Math.abs(hour.stars - hourNow.stars) + Math.abs(hour.low[0] - hourNow.low[0]) < .002 ? hourNow : easeSky(hour, hourNow, 1 - Math.exp(-passed / 1.4));
     if (scenery !== painted || !calm && hill > .02 && (ultra || turn_++ % 2 === 0)) {
@@ -368,7 +381,7 @@ async function begin() {
     }
     { // It opens on its goldest minutes, so its clock starts at 100.
       const size = orbNow.across / ORB.share; ball.style.width = ball.style.height = `${size.toFixed(1)}px`; ball.style.transform = `translate3d(${(orbNow.x - size / 2).toFixed(2)}px,${(orbNow.y - size / 2).toFixed(2)}px,0)`;
-      orb.draw({ size, seconds: seconds + 100, level, color: TINT, sharpness: strong ? quality : quality * .8, large: strong, phone: small, heat: heat + 2, sound: hum * .7, stir: loud, ward: 0, ripple: talk, swirl: 0, fault: 0 }); }
+      orb.draw({ size, seconds: seconds + 100, level, color: TINT, sharpness: strong ? quality : quality * .8, large: strong, phone: small, heat: heat + 2, sound: hum * .7, stir: loud, ward: 0, ripple: talk, swirl: 0, fault: 0, hand, poke }); }
     $("home").style.opacity = clamp(1 - where * 2.4).toFixed(2);
     space.begin({ width, height, sharpness });
 
